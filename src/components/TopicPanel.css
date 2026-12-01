@@ -1,6 +1,8 @@
-/* The topic panel (SPEC.md §7.2): a full-screen sheet, every topic on it at
-   once, the strands as columns. Tiles are finger targets; the chosen ones
-   are filled in ink. */
+/* The topic panel (SPEC.md §7.2): a full-screen sheet with every topic on
+   it at once. On a board each strand is a column and its tiles stretch, so
+   every column ends on the same line (Board paper 2's size contract):
+   strand headings 14px in a two-line band, tile names 18 to 20px on two
+   lines at most. Spacing is the --sp scale. Chosen tiles fill in ink. */
 
 .topic-panel-overlay {
   position: fixed;
@@ -18,8 +20,8 @@
 .topic-panel-header {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 18px 32px;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6);
   border-bottom: 2px solid var(--ink);
 }
 
@@ -37,7 +39,7 @@
 }
 
 .topic-panel-count {
-  margin-left: 6px;
+  margin-left: var(--sp-2);
   font-size: 17px;
   font-weight: 600;
   letter-spacing: 0;
@@ -49,7 +51,7 @@
 }
 
 .topic-panel-btn {
-  padding: 9px 16px;
+  padding: var(--sp-2) var(--sp-4);
   border: 2px solid var(--ink);
   background: transparent;
   color: var(--ink);
@@ -64,7 +66,7 @@
 }
 
 .topic-panel-btn--primary {
-  padding: 9px 20px;
+  padding: var(--sp-2) var(--sp-5);
   border-color: var(--slot-1);
   background: var(--slot-1);
   color: var(--ground);
@@ -77,46 +79,85 @@
 }
 
 .topic-panel-note {
-  padding: 10px 32px;
+  padding: var(--sp-2) var(--sp-6);
   border-bottom: 1px solid var(--hairline);
   font-size: 15px;
   color: var(--muted);
 }
 
-/* The columns. The body scrolls only if a topic's skills are opened past
-   the bottom of the screen, or on a small one. */
+/* ---- Body: columns, then the Problem solving strip ---- */
+
 .topic-panel-body {
   flex: 1;
+  min-height: 0;
   overflow: auto;
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
-  align-items: start;
-  gap: 0 clamp(16px, 1.5vw, 28px);
-  padding: 18px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6) var(--sp-5);
 }
 
+/* On a board nothing scrolls: the grid takes the height left and the
+   tiles share it. */
+.topic-panel-body.is-even {
+  overflow: hidden;
+}
+
+.topic-columns {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr));
+  gap: 0 var(--sp-4);
+  align-items: start;
+}
+
+.is-even .topic-columns {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.topic-column,
 .topic-strand {
-  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.topic-column > .topic-strand + .topic-strand {
+  margin-top: var(--sp-5);
+}
+
+.is-even .topic-strand {
+  flex: 1;
 }
 
 .topic-strand-head {
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
-  padding-bottom: 6px;
-  margin-bottom: 8px;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-1);
+  margin-bottom: var(--sp-2);
   border-bottom: 2px solid var(--ink);
 }
 
+/* A two-line band on a board, so every column's first tile starts on the
+   same line whether its heading wraps or not. */
+.is-even .topic-strand-head {
+  min-height: 46px;
+}
+
 .topic-strand-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
   text-transform: uppercase;
 }
 
 .topic-strand-all {
-  padding: 6px 2px 6px 16px;
+  flex: none;
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -126,18 +167,33 @@
   cursor: pointer;
 }
 
-.topic-item {
-  margin-bottom: clamp(4px, 0.55vh, 6px);
+.topic-strand-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
 }
 
-.topic-tile {
+.is-even .topic-strand-tiles {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---- Tiles ---- */
+
+.topic-item {
+  position: relative;
   display: flex;
-  min-height: clamp(40px, 4.8vh, 54px);
+  min-height: 64px;
   border: 2px solid var(--hairline);
   background: var(--ground);
 }
 
-.topic-item.is-selected .topic-tile {
+.is-even .topic-strand-tiles .topic-item {
+  flex: 1;
+  min-height: 0;
+}
+
+.topic-item.is-selected {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--ground);
@@ -147,9 +203,12 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 4px 6px 12px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  /* The + sits in the bottom-right corner, so the name has the tile's full
+     width and the longest wraps to two lines, not three. */
+  padding: var(--sp-3) var(--sp-3) var(--sp-2);
   border: 0;
   background: transparent;
   color: inherit;
@@ -161,6 +220,18 @@
 .topic-item:not(.is-selected) .topic-toggle:hover,
 .topic-item:not(.is-selected) .topic-expand-btn:hover {
   background: var(--surface);
+}
+
+.topic-name {
+  font-size: clamp(16px, 1.05vw, 20px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.topic-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
 }
 
 .topic-tick {
@@ -175,16 +246,23 @@
   font-weight: 800;
 }
 
-.topic-name {
-  font-size: clamp(15px, 0.9vw, 17px);
-  font-weight: 600;
-  line-height: 1.2;
+.topic-count {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.topic-item.is-selected .topic-count {
+  color: var(--hairline);
 }
 
 .topic-expand-btn {
-  flex: none;
+  position: absolute;
+  right: 0;
+  bottom: 0;
   width: 44px;
+  height: 36px;
   border: 0;
+  border-top: 1px solid var(--hairline);
   border-left: 1px solid var(--hairline);
   background: transparent;
   color: inherit;
@@ -195,18 +273,71 @@
 }
 
 .topic-item.is-selected .topic-expand-btn {
-  border-left-color: var(--muted);
+  border-color: var(--muted);
 }
 
-.topic-skill-list {
+/* The skills card: over the tiles below, or above for the bottom half of a
+   column, so it never reflows the grid. */
+.topic-skill-card {
+  position: absolute;
+  z-index: 2;
+  left: -2px;
+  top: calc(100% + 2px);
+  width: max(100% + 4px, 280px);
   margin: 0;
-  padding: 8px 8px 10px 40px;
-  border: 2px solid var(--hairline);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-6);
+  border: 2px solid var(--ink);
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(32, 30, 29, 0.18);
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: default;
+}
+
+.topic-skill-card.is-up {
+  top: auto;
+  bottom: calc(100% + 2px);
+}
+
+/* A card from the right-hand columns opens leftward, so it stays on screen. */
+.topic-column:nth-last-child(-n + 2) .topic-skill-card {
+  left: auto;
+  right: -2px;
+}
+
+/* ---- Problem solving: one strip under the grid ---- */
+
+.topic-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 2px solid var(--ink);
+}
+
+.topic-strip .topic-item {
+  width: calc((100% - 6 * var(--sp-4)) / 7);
+  min-height: 0;
+}
+
+.topic-strip .topic-toggle {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  padding: var(--sp-2) 52px var(--sp-2) var(--sp-3);
+}
+
+.topic-strip .topic-expand-btn {
+  top: 0;
+  height: auto;
   border-top: 0;
 }
 
-.topic-skill-row {
-  padding: 3px 0;
-  font-size: 14px;
-  color: var(--muted);
+.topic-strip .topic-foot {
+  order: -1;
+}
+
+.topic-strip .topic-count {
+  display: none;
 }
