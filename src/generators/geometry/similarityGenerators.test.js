@@ -62,13 +62,13 @@ describe('Similarity', () => {
     });
   });
 
-  it('is served by the catalogue, in its own Geometry topic', () => {
+  it('is served by the catalogue, in its own Measures topic', () => {
     SKILLS.forEach(({ id, check }) => {
       expect(getSkill(id).topic).toBe('Similarity');
       BANDS.forEach((band) => check(generateForSkill(id, band), band));
     });
-    expect(strandOf('Similarity')).toBe('Geometry');
-    const geo = topicGroups().find((g) => g.name === 'Geometry').topics;
-    expect(geo).toContain('Similarity');
+    // In Measures for its lengths, areas and volumes of similar shapes.
+    expect(strandOf('Similarity')).toBe('Measures');
+    expect(topicGroups().find((g) => g.name === 'Measures').topics).toContain('Similarity');
   });
 });

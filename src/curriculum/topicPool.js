@@ -23,13 +23,30 @@ const RENAMED = {
   Trigonometry: ['Pythagoras and trigonometry'],
   Sequences: ['Arithmetic and geometric sequences', 'Quadratic and cubic sequences'],
   'Formulae and simultaneous equations': ['Formulae', 'Simultaneous equations'],
-  Circles: ['Perimeter', 'Area'],
   'Problem solving': ['Angle facts', 'Simultaneous equations'],
   'Interval notation': ['Inequalities'],
+  // Board paper 2's regroup (Dec 2026). Circles is a tile again, holding the
+  // circle skills it once split into, so it is no longer renamed.
+  'Order of operations': ['Number skills'],
+  'Factors and multiples': ['Number skills'],
+  'Rational numbers': ['Fractions and decimals'],
+  'Profit and interest': ['Percentage change', 'Interest and growth'],
+  'Money and rates': ['Rates and speed'],
+  'Speed, distance and time': ['Rates and speed', 'Units and time'],
+  'Metric units': ['Units and time'],
+  Perimeter: ['Perimeter and area', 'Circles'],
+  Area: ['Perimeter and area', 'Circles'],
 };
 
-/** A saved pool with renamed topics replaced by their successors. */
-export const migratePool = (pool) => [...new Set(pool.flatMap((t) => RENAMED[t] ?? [t]))];
+/**
+ * A saved pool with renamed topics replaced by their successors, followed
+ * through more than one rename if a successor has since been renamed too.
+ */
+export const migratePool = (pool) => {
+  let out = pool;
+  for (let i = 0; i < 5 && out.some((t) => RENAMED[t]); i += 1) out = out.flatMap((t) => RENAMED[t] ?? [t]);
+  return [...new Set(out)];
+};
 
 /** Loads the selected topic pool. Returns [] if empty, missing, or unavailable. */
 export const loadPool = () => {
@@ -90,8 +107,12 @@ export const pickSwapTopic = (pool, allTopics, currentTopic, otherTopics) => {
   return _.sample(fresh.length > 0 ? fresh : notCurrent);
 };
 
-/** Topic panel columns for a window width: five on a board or laptop, fewer below. */
-export const columnCount = (w) => (w >= 1280 ? 5 : w >= 1000 ? 4 : w >= 700 ? 3 : 1);
+/**
+ * Topic panel layout for a window width. On a board (1800px and up) every
+ * strand has its own column and the columns end on one line; below that the
+ * strands are packed into fewer, taller columns that scroll.
+ */
+export const panelLayout = (w) => (w >= 1800 ? { even: true, columns: 0 } : { even: false, columns: w >= 1100 ? 4 : w >= 700 ? 3 : 1 });
 
 /**
  * Lays the panel's strands into `n` columns. Each strand, in panel order,

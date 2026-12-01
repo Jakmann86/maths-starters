@@ -40,10 +40,8 @@ describe('arcs and sectors', () => {
     });
   }));
 
-  it('follows the circle in Perimeter and in Area', () => {
-    const per = skillsInTopic('Perimeter'), area = skillsInTopic('Area');
-    expect(per[per.indexOf('circumference-circle') + 1]).toBe('arc-length');
-    expect(area[area.indexOf('area-circle') + 1]).toBe('sector-area');
+  it('follows the circle in Circles: its length, then its area', () => {
+    expect(skillsInTopic('Circles')).toEqual(['circumference-circle', 'arc-length', 'area-circle', 'sector-area']);
   });
 
   it('rejects every broken copy', () => {

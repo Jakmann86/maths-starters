@@ -36,9 +36,9 @@ describe('money and rates', () => {
     });
   }));
 
-  it('is its own topic in Number', () => {
-    expect(skillsInTopic('Money and rates')).toEqual(Object.keys(CHECKS));
-    expect(strandOf('Money and rates')).toBe('Number');
+  it('opens Rates and speed, before speed itself', () => {
+    expect(skillsInTopic('Rates and speed')).toEqual([...Object.keys(CHECKS), 'speed-distance-time', 'travel-graphs']);
+    expect(strandOf('Rates and speed')).toBe('Ratio and rates');
   });
 
   it('rejects every broken copy', () => {

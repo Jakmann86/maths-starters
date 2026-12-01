@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawBoxTopics, togglePool, pickSwapTopic, migratePool, packStrands, columnCount, setPoolTopics } from './topicPool.js';
+import { drawBoxTopics, togglePool, pickSwapTopic, migratePool, packStrands, panelLayout, setPoolTopics } from './topicPool.js';
 import { topics, topicGroups } from './skills.js';
 
 describe('drawBoxTopics', () => {
@@ -104,13 +104,22 @@ describe('migratePool', () => {
     expect(migratePool(['Volume', 'Statistics'])).toEqual(['Volume', 'Representing data', 'Averages']);
     expect(migratePool(['Pythagoras', 'Trigonometry'])).toEqual(['Pythagoras and trigonometry']);
     expect(migratePool(['Averages', 'Statistics'])).toEqual(['Averages', 'Representing data']);
+    // The Dec 2026 regroup: two tiles into one, one split into two.
+    expect(migratePool(['Order of operations', 'Factors and multiples'])).toEqual(['Number skills']);
+    expect(migratePool(['Area'])).toEqual(['Perimeter and area', 'Circles']);
+  });
+
+  it('keeps a kept name as it is, so an untick is not undone on reload', () => {
+    expect(migratePool(['Percentages', 'Probability', 'Circles'])).toEqual(['Percentages', 'Probability', 'Circles']);
   });
 
   it('leaves only topics the catalogue knows', () => {
     // Guards RENAMED itself: a successor misspelt there would drop silently.
     const all = topics();
     const old = ['Statistics', 'Angles', 'Pythagoras', 'Trigonometry', 'Sequences',
-      'Formulae and simultaneous equations', 'Circles', 'Problem solving'];
+      'Formulae and simultaneous equations', 'Problem solving', 'Interval notation',
+      'Order of operations', 'Factors and multiples', 'Rational numbers', 'Profit and interest',
+      'Money and rates', 'Speed, distance and time', 'Metric units', 'Perimeter', 'Area'];
     migratePool(old).forEach((t) => expect(all).toContain(t));
   });
 });
@@ -134,18 +143,11 @@ describe('packStrands', () => {
     });
   });
 
-  it('keeps the columns close in height on a board', () => {
-    const heights = packStrands(groups, 5).map((c) => c.reduce((h, g) => h + g.topics.length + 1.5, 0));
-    // No column more than half as tall again as the shortest that holds two
-    // strands, so the sheet reads as a block rather than one long column.
-    expect(Math.max(...heights)).toBeLessThanOrEqual(1.6 * Math.min(...heights.filter((h) => h > 6)));
-  });
-
-  it('uses five columns on a board or laptop and fewer below', () => {
-    expect(columnCount(1920)).toBe(5);
-    expect(columnCount(1366)).toBe(5);
-    expect(columnCount(1024)).toBe(4);
-    expect(columnCount(800)).toBe(3);
-    expect(columnCount(400)).toBe(1);
+  it('gives each strand its own even column on a board, and packs them below', () => {
+    expect(panelLayout(1920)).toEqual({ even: true, columns: 0 });
+    expect(panelLayout(1600)).toEqual({ even: false, columns: 4 });
+    expect(panelLayout(1366)).toEqual({ even: false, columns: 4 });
+    expect(panelLayout(800)).toEqual({ even: false, columns: 3 });
+    expect(panelLayout(400)).toEqual({ even: false, columns: 1 });
   });
 });

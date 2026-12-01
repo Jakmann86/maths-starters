@@ -50,10 +50,11 @@ describe('Profit and interest', () => {
     });
   });
 
-  it('is its own Number topic, in teaching order', () => {
-    Object.keys(KINDS).forEach((id) => expect(getSkill(id).topic).toBe('Profit and interest'));
-    // Growth and decay (percentGrowthGenerators) follows compound interest.
-    expect(skillsInTopic('Profit and interest')).toEqual([...Object.keys(KINDS), 'growth-decay']);
-    expect(strandOf('Profit and interest')).toBe('Number');
+  it('splits between Percentage change and Interest and growth', () => {
+    // Profit and loss is a percentage change in context; interest leads into
+    // growth and decay (percentGrowthGenerators), which follows it.
+    expect(skillsInTopic('Percentage change').at(-1)).toBe('profit-loss');
+    expect(skillsInTopic('Interest and growth')).toEqual(['simple-interest', 'compound-interest', 'growth-decay']);
+    Object.keys(KINDS).forEach((id) => expect(strandOf(getSkill(id).topic)).toBe('Ratio and rates'));
   });
 });

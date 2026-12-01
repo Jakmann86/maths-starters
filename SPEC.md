@@ -41,14 +41,13 @@ export const skills = {
 - `topic` groups skills. Skills sharing a topic must be interchangeable within
   a lesson, and their order in the file is the order ↻ cycles through.
 - `difficulties` lists only the bands the generator genuinely varies across.
-- `STRANDS` sets the topic panel's display order (Number, Algebra, Graphs and
-  functions, Geometry, Mensuration, Statistics and probability, Problem
-  solving), deliberately
-  separate from file order. Within a strand, topics follow the textbook: by
-  their home chapter in `haese-igcse.json` (the one holding most of their
-  skills), then the first section that uses one, with assumed-knowledge
-  topics that have no section (order of operations, fractions) first, and a topic gathered from several chapters on purpose (Compound shapes) last. `topicOrder.test.js` enforces it. A topic
-  missing from `STRANDS` lands in "Other".
+- `STRANDS` sets the topic panel's display order, deliberately separate from
+  file order: seven strands of six to eight tiles (Number, Ratio and rates,
+  Algebra, Graphs and sequences, Geometry, Measures, Statistics and
+  probability), then Problem solving as a one-tile strip. Each tile holds
+  three to nine skills. Within a strand the order is the teaching order,
+  not the textbook's. `topicOrder.test.js` holds the panel to that shape. A
+  topic missing from `STRANDS` lands in "Other".
 - `generateForSkill(id, band)` is the board's single entry point. It returns
   `null` for an unknown id rather than throwing.
 
@@ -219,15 +218,22 @@ fullscreen. See §5 for the actions.
 ### 7.2 Topic panel
 
 A full-screen sheet opened from the header's topics segment, with every
-topic on it at once: the strands (§2.1) laid out as columns (five on a board
-or laptop, `packStrands` in `topicPool.js`), so a topic is found by looking,
-not scrolling. Each topic is a toggle tile with a square tick box, filled in
-ink when chosen; its + lists the topic's skills in cycle order without
-changing the selection. A strand's heading has all / none for the whole
-strand. All / Clear / Done sit in the sheet's header. Each tap saves the
-pool (§2.3) and the sheet stays open, so several topics can be toggled in
-one visit. With nothing chosen a note says the board draws from every
-topic. Done draws a fresh four if the selection changed.
+topic on it at once. On a board (1800px wide and up) each strand is a
+column and its tiles stretch, so every column ends on the same line;
+Problem solving is a strip under the grid. Below that width the strands are
+packed into four, three or one taller columns that scroll (`panelLayout`
+and `packStrands` in `topicPool.js`). Sizes follow Board paper 2: strand
+headings 14px in a two-line band, tile names 16 to 20px on two lines at
+most, spacing from the `--sp` scale.
+
+Each topic is a toggle tile, filled in ink when chosen, with its skill
+count. Its + opens a card over the tiles listing the topic's skills in cycle
+order, without changing the selection or moving the grid. A strand's
+heading has all / none for the whole strand. All / Clear / Done sit in the
+sheet's header. Each tap saves the pool (§2.3) and the sheet stays open, so
+several topics can be toggled in one visit. With nothing chosen a note says
+the board draws from every topic. Done draws a fresh four if the selection
+changed.
 
 ### 7.3 Dev pages
 

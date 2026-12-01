@@ -39,7 +39,7 @@ describe('percentages of another, and growth and decay', () => {
 
   it('sits beside the skills it extends', () => {
     expect(skillsInTopic('Percentages').slice(0, 2)).toEqual(['percentage-of-amount', 'percentage-of-another']);
-    expect(skillsInTopic('Profit and interest').at(-1)).toBe('growth-decay');
+    expect(skillsInTopic('Interest and growth').at(-1)).toBe('growth-decay');
   });
 
   it('rejects every broken copy', () => {
