@@ -37,9 +37,9 @@ describe('metric units', () => {
     });
   }));
 
-  it('is its own topic, first in Mensuration', () => {
-    expect(skillsInTopic('Metric units')).toEqual(Object.keys(CHECKS));
-    expect(strandOf('Metric units')).toBe('Mensuration');
+  it('opens Units and time, first in Measures', () => {
+    expect(skillsInTopic('Units and time')).toEqual([...Object.keys(CHECKS), 'time']);
+    expect(strandOf('Units and time')).toBe('Measures');
   });
 
   it('rejects every broken copy', () => {

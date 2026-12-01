@@ -22,7 +22,16 @@ The direction is Modernist: flat, hard-edged, high contrast, no ornament.
 --slot-2: oklch(0.45 0.115 250)
 --slot-3: oklch(0.46 0.1 155)
 --slot-4: oklch(0.52 0.11 68)
+
+--sp-1: 4px   --sp-2: 8px   --sp-3: 12px   /* the spacing scale */
+--sp-4: 16px  --sp-5: 24px  --sp-6: 32px
 ```
+
+Every gap and padding in new CSS is a step of the spacing scale, not a
+one-off value (Board paper 2's size contract, Dec 2026). The topic panel is
+built on it. The board's slot and header CSS predate it and keep their
+values until they are moved over with a check on a real board, since their
+spacing feeds the type fit.
 
 Slot 1's vermilion doubles as the accent for focus rings, the primary button,
 and the expired-timer state. That overload is deliberate — do not introduce a
@@ -120,6 +129,14 @@ about as wide as "log2", not eight characters), so log questions size like
 any other line. A symbol puzzle's shapes (`\bigstar`, `\blacktriangle`,
 `\blacksquare`) count as one character each for the same reason; counted by
 their command names they set the puzzle at less than half its size.
+
+Board paper 2 (Dec 2026) settled two more: every instruction's floor is
+18px, the student minimum, where a long one used to drop to 17px; and the
+proposed rule that no box's question be more than 25% bigger than the
+smallest on screen waits for a test on a real board. Measured at 1920 with
+answers hidden, instruction, figure and question take a median 43% of a
+box's height; 195 of the 753 skill-band pairs go past 65%, nearly all of
+them figures drawn `big` (graphs, grids, 3D), which reach 80%.
 
 So the current `qSize()` behaviour (grow to fill the space) is not the final
 word. Expect a tighter range: a ceiling on how big a short question grows, a

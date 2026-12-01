@@ -46,8 +46,8 @@ describe('Quadratic graphs', () => {
     });
   });
 
-  it('is an Algebra topic in Haese order', () => {
+  it('is a Graphs and sequences topic in Haese order', () => {
     expect(skillsInTopic('Quadratic graphs')).toEqual(Object.keys(KINDS));
-    expect(strandOf('Quadratic graphs')).toBe('Graphs and functions');
+    expect(strandOf('Quadratic graphs')).toBe('Graphs and sequences');
   });
 });

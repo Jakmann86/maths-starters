@@ -885,20 +885,20 @@ export const skills = {
   },
   'direct-variation': {
     label: 'Direct variation',
-    topic: 'Ratio and proportion',
+    topic: 'Variation',
     generate: (opts) => variation.generateDirectVariation(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'inverse-variation': {
     label: 'Inverse variation',
-    topic: 'Ratio and proportion',
+    topic: 'Variation',
     generate: (opts) => variation.generateInverseVariation(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   // --- Best variation model from a table: Haese 30C, syllabus E2.8b ---
   'variation-model': {
     label: 'Variation from a table',
-    topic: 'Ratio and proportion',
+    topic: 'Variation',
     generate: (opts) => variationModel.generateVariationModel(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1100,31 +1100,31 @@ export const skills = {
   // --- Haese 9C / Rayner 4.1: area of plane shapes ---
   'area-rectangle': {
     label: 'Area of a rectangle',
-    topic: 'Area',
+    topic: 'Perimeter and area',
     generate: (opts) => area.generateAreaRectangle(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'area-triangle': {
     label: 'Area of a triangle',
-    topic: 'Area',
+    topic: 'Perimeter and area',
     generate: (opts) => area.generateAreaTriangle(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'area-parallelogram': {
     label: 'Area of a parallelogram',
-    topic: 'Area',
+    topic: 'Perimeter and area',
     generate: (opts) => area.generateAreaParallelogram(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'area-trapezium': {
     label: 'Area of a trapezium',
-    topic: 'Area',
+    topic: 'Perimeter and area',
     generate: (opts) => area.generateAreaTrapezium(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'area-kite': {
     label: 'Area of a kite',
-    topic: 'Area',
+    topic: 'Perimeter and area',
     generate: (opts) => area.generateAreaKite(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1132,21 +1132,30 @@ export const skills = {
   // --- Haese 9A, 9C, 11B-D: metric units, syllabus E6.1 ---
   'convert-units': {
     label: 'Converting units',
-    topic: 'Metric units',
+    topic: 'Units and time',
     generate: (opts) => metric.generateConvertUnits(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'convert-area-volume': {
     label: 'Area and volume units',
-    topic: 'Metric units',
+    topic: 'Units and time',
     generate: (opts) => metric.generateConvertAreaVolume(opts),
+    difficulties: ['foundation', 'core', 'stretch'],
+  },
+
+  // --- Time: syllabus E1.14, Haese assumed knowledge. In Units and time,
+  // after the unit conversions. ---
+  'time': {
+    label: 'Time',
+    topic: 'Units and time',
+    generate: (opts) => timeGen.generateTime(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
 
   // --- Haese 9B: perimeter ---
   'perimeter-rectangle': {
     label: 'Perimeter of a rectangle',
-    topic: 'Perimeter',
+    topic: 'Perimeter and area',
     generate: (opts) => perim.generatePerimeterRectangle(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1157,26 +1166,26 @@ export const skills = {
   // rectangle.
   'circumference-circle': {
     label: 'Circumference of a circle',
-    topic: 'Perimeter',
+    topic: 'Circles',
     generate: (opts) => perim.generateCircumferenceCircle(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'arc-length': {
     label: 'Arc length',
-    topic: 'Perimeter',
+    topic: 'Circles',
     generate: (opts) => sectors.generateArcLength(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
 
   'area-circle': {
     label: 'Area of a circle',
-    topic: 'Area',
+    topic: 'Circles',
     generate: (opts) => perim.generateAreaCircle(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'sector-area': {
     label: 'Area of a sector',
-    topic: 'Area',
+    topic: 'Circles',
     generate: (opts) => sectors.generateSectorArea(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1267,13 +1276,13 @@ export const skills = {
   },
   'percentage-change': {
     label: 'Increasing or decreasing by a percentage',
-    topic: 'Percentages',
+    topic: 'Percentage change',
     generate: (opts) => pct.generatePercentageChange(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'percentage-change-find': {
     label: 'Percentage change, profit and loss',
-    topic: 'Percentages',
+    topic: 'Percentage change',
     generate: (opts) => pct.generatePercentageChangeFind(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1281,31 +1290,31 @@ export const skills = {
   // --- Y9 do-nows: rational numbers ---
   'decimal-percent-to-fraction': {
     label: 'Decimals and percentages to fractions',
-    topic: 'Rational numbers',
+    topic: 'Fractions and decimals',
     generate: (opts) => rational.generateDecimalPercentToFraction(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'fraction-to-decimal-percent': {
     label: 'Fractions to decimals and percentages',
-    topic: 'Rational numbers',
+    topic: 'Fractions and decimals',
     generate: (opts) => rational.generateFractionToDecimalPercent(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'recurring-decimals': {
     label: 'Recurring decimals to fractions',
-    topic: 'Rational numbers',
+    topic: 'Fractions and decimals',
     generate: (opts) => rational.generateRecurringDecimals(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'negative-fractions-add': {
     label: 'Adding and subtracting negative fractions',
-    topic: 'Rational numbers',
+    topic: 'Fractions and decimals',
     generate: (opts) => rational.generateNegativeFractionsAdd(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'negative-fractions-multiply': {
     label: 'Multiplying and dividing negative fractions',
-    topic: 'Rational numbers',
+    topic: 'Fractions and decimals',
     generate: (opts) => rational.generateNegativeFractionsMultiply(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1313,13 +1322,13 @@ export const skills = {
   // --- Y9 do-nows: order of operations ---
   'order-of-operations': {
     label: 'Order of operations',
-    topic: 'Order of operations',
+    topic: 'Number skills',
     generate: (opts) => bidmas.generateOrderOfOperations(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'order-of-operations-tiles': {
     label: 'Number cards: make it true',
-    topic: 'Order of operations',
+    topic: 'Number skills',
     generate: (opts) => bidmas.generateNumberCards(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1327,13 +1336,13 @@ export const skills = {
   // --- Factors and multiples: Haese Assumed Knowledge B-C, syllabus E1.1 ---
   'prime-factors': {
     label: 'Prime factors',
-    topic: 'Factors and multiples',
+    topic: 'Number skills',
     generate: (opts) => factors.generatePrimeFactors(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'hcf-lcm': {
     label: 'HCF and LCM',
-    topic: 'Factors and multiples',
+    topic: 'Number skills',
     generate: (opts) => factors.generateHcfLcm(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1341,13 +1350,13 @@ export const skills = {
   // --- Money and rates: syllabus E1.11 and E1.15, Rayner 2 ---
   'exchange-rates': {
     label: 'Exchange rates',
-    topic: 'Money and rates',
+    topic: 'Rates and speed',
     generate: (opts) => rates.generateExchangeRates(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'rates': {
     label: 'Rates: pay, flow and fuel',
-    topic: 'Money and rates',
+    topic: 'Rates and speed',
     generate: (opts) => rates.generateRates(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1409,44 +1418,37 @@ export const skills = {
   // --- Haese 10B, 10C, 10F: profit and interest; 10G, 10H: speed ---
   'profit-loss': {
     label: 'Profit and loss',
-    topic: 'Profit and interest',
+    topic: 'Percentage change',
     generate: (opts) => money.generateProfitLoss(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'simple-interest': {
     label: 'Simple interest',
-    topic: 'Profit and interest',
+    topic: 'Interest and growth',
     generate: (opts) => money.generateSimpleInterest(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'compound-interest': {
     label: 'Compound interest',
-    topic: 'Profit and interest',
+    topic: 'Interest and growth',
     generate: (opts) => money.generateCompoundInterest(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'growth-decay': {
     label: 'Growth and decay',
-    topic: 'Profit and interest',
+    topic: 'Interest and growth',
     generate: (opts) => pctGrowth.generateGrowthDecay(opts),
-    difficulties: ['foundation', 'core', 'stretch'],
-  },
-  // --- Time: syllabus E1.14, Haese assumed knowledge ---
-  'time': {
-    label: 'Time',
-    topic: 'Speed, distance and time',
-    generate: (opts) => timeGen.generateTime(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'speed-distance-time': {
     label: 'Speed, distance and time',
-    topic: 'Speed, distance and time',
+    topic: 'Rates and speed',
     generate: (opts) => speed.generateSpeedDistanceTime(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'travel-graphs': {
     label: 'Travel graphs',
-    topic: 'Speed, distance and time',
+    topic: 'Rates and speed',
     generate: (opts) => speed.generateTravelGraphs(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1625,13 +1627,13 @@ export const skills = {
   },
   'sample-spaces': {
     label: 'Sample spaces',
-    topic: 'Probability',
+    topic: 'Combined events',
     generate: (opts) => probMore.generateSampleSpaces(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'independent-events': {
     label: 'Independent events',
-    topic: 'Probability',
+    topic: 'Combined events',
     generate: (opts) => probMore.generateIndependentEvents(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1639,7 +1641,7 @@ export const skills = {
   // --- Haese 25H-I: tree diagrams ---
   'tree-diagrams': {
     label: 'Tree diagrams',
-    topic: 'Probability',
+    topic: 'Combined events',
     generate: (opts) => trees.generateTreeDiagrams(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1647,7 +1649,7 @@ export const skills = {
   // --- Haese 25J: mutually exclusive or not ---
   'either-or': {
     label: 'Either or: the addition rule',
-    topic: 'Probability',
+    topic: 'Combined events',
     generate: (opts) => probMore.generateEitherOr(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1833,59 +1835,69 @@ export const generateForSkill = (id, wanted = 'core') => {
  * topicOrder.test.js holds the panel to these rules.
  */
 export const STRANDS = [
+  // Seven strands of six to eight tiles (Board paper 2, Dec 2026), so the
+  // panel's columns end on one line. Each tile holds 3 to 9 skills. The order
+  // within a strand is the teaching order, not the textbook's.
   {
     name: 'Number',
-    topics: [
-      'Order of operations',
-      'Factors and multiples',
-      'Money and rates',
-      'Rational numbers',
-      'Surds',
-      'Indices',
-      'Standard form',
-      'Percentages',
-      'Profit and interest',
-      'Speed, distance and time',
-      'Logarithms',
-    ],
+    topics: ['Number skills', 'Fractions and decimals', 'Indices', 'Standard form', 'Surds', 'Logarithms'],
+  },
+  // Ratio, percentages, money and speed together: one strand for the
+  // multiplicative reasoning that was spread over three.
+  {
+    name: 'Ratio and rates',
+    topics: ['Ratio and proportion', 'Variation', 'Percentages', 'Percentage change', 'Interest and growth', 'Rates and speed'],
   },
   {
     name: 'Algebra',
     topics: [
       'Expanding brackets',
       'Factorising',
-      'Inequalities',
+      'Algebraic fractions',
       'Equations',
+      'Quadratic equations',
+      'Inequalities',
       'Formulae',
       'Simultaneous equations',
-      'Algebraic fractions',
-      'Quadratic equations',
-      'Arithmetic and geometric sequences',
-      'Quadratic and cubic sequences',
-      'Ratio and proportion',
     ],
   },
-  // Split from Algebra so neither group is too long to scan in the panel.
-  { name: 'Graphs and functions', topics: ['Functions', 'Quadratic graphs', 'Graphs of functions'] },
+  // Both line tiles sit here, so perpendicular lines have one strand.
+  {
+    name: 'Graphs and sequences',
+    topics: [
+      'Functions',
+      'Quadratic graphs',
+      'Graphs of functions',
+      'Coordinate geometry',
+      'Straight-line graphs',
+      'Arithmetic and geometric sequences',
+      'Quadratic and cubic sequences',
+    ],
+  },
   {
     name: 'Geometry',
     topics: [
       'Angle facts',
       'Parallel lines and polygons',
+      'Circle theorems',
       'Pythagoras and trigonometry',
-      'Coordinate geometry',
-      'Straight-line graphs',
-      'Similarity',
+      'Further trigonometry',
       'Transformations',
       'Vectors',
-      'Circle theorems',
-      'Further trigonometry',
     ],
   },
-  { name: 'Mensuration', topics: ['Metric units', 'Perimeter', 'Area', 'Surface area', 'Volume', 'Compound shapes'] },
+  // Similarity is here for its lengths, areas and volumes of similar shapes.
+  {
+    name: 'Measures',
+    topics: ['Units and time', 'Perimeter and area', 'Circles', 'Surface area', 'Volume', 'Compound shapes', 'Similarity'],
+  },
   // Sets sits here rather than in Number: Venn diagrams lead into
   // probability from a diagram, and the scheme teaches them together.
-  { name: 'Statistics and probability', topics: ['Sets', 'Representing data', 'Averages', 'Spread', 'Scatter graphs', 'Probability'] },
+  {
+    name: 'Statistics and probability',
+    topics: ['Sets', 'Representing data', 'Averages', 'Spread', 'Scatter graphs', 'Probability', 'Combined events'],
+  },
+  // A strip under the grid in the panel, ready to grow into a strand.
   { name: 'Problem solving', topics: ['Puzzles'] },
 ];
 

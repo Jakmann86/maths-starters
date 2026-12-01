@@ -48,11 +48,9 @@ describe('Probability: experiments, tables and sample spaces', () => {
     });
   });
 
-  it('sits in the Probability topic in Haese order, tree diagrams among them', () => {
-    expect(skillsInTopic('Probability')).toEqual([
-      'simple-probability', 'relative-frequency', 'two-way-tables', 'expectation', 'sample-spaces',
-      'independent-events', 'tree-diagrams', 'either-or',
-    ]);
-    Object.keys(KINDS).forEach((id) => expect(getSkill(id).topic).toBe('Probability'));
+  it('splits into Probability, then Combined events with tree diagrams among them', () => {
+    expect(skillsInTopic('Probability')).toEqual(['simple-probability', 'relative-frequency', 'two-way-tables', 'expectation']);
+    expect(skillsInTopic('Combined events')).toEqual(['sample-spaces', 'independent-events', 'tree-diagrams', 'either-or']);
+    Object.keys(KINDS).forEach((id) => expect(['Probability', 'Combined events']).toContain(getSkill(id).topic));
   });
 });

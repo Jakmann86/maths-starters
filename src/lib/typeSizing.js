@@ -2,9 +2,11 @@
 // line length, in cqh/cqi units — see DESIGN.md "Type sizing is computed, not
 // scaled". Do not replace with a fixed type scale.
 
+// The floor is 18px for every instruction, the student minimum in
+// CLAUDE.md (Board paper 2's size contract); a long one used to drop to 17.
 export function iSize(instr) {
   return String(instr || '').length > 44
-    ? 'clamp(17px,min(6cqh,3cqi),27px)'
+    ? 'clamp(18px,min(6cqh,3cqi),27px)'
     : 'clamp(19px,min(7cqh,3.6cqi),32px)';
 }
 

@@ -51,9 +51,10 @@ describe('ratio', () => {
     });
   }));
 
-  it('opens Ratio and proportion, before variation', () => {
-    expect(skillsInTopic('Ratio and proportion')).toEqual([...Object.keys(CHECKS), 'direct-variation', 'inverse-variation', 'variation-model']);
-    expect(strandOf('Ratio and proportion')).toBe('Algebra');
+  it('is Ratio and proportion, with variation a tile of its own beside it', () => {
+    expect(skillsInTopic('Ratio and proportion')).toEqual(Object.keys(CHECKS));
+    expect(skillsInTopic('Variation')).toEqual(['direct-variation', 'inverse-variation', 'variation-model']);
+    expect(strandOf('Ratio and proportion')).toBe('Ratio and rates');
   });
 
   it('rejects every broken copy', () => {

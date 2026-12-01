@@ -40,9 +40,9 @@ describe('factors and multiples', () => {
     });
   }));
 
-  it('is its own topic in Number', () => {
-    expect(skillsInTopic('Factors and multiples')).toEqual(Object.keys(CHECKS));
-    expect(strandOf('Factors and multiples')).toBe('Number');
+  it('follows order of operations in Number skills', () => {
+    expect(skillsInTopic('Number skills')).toEqual(['order-of-operations', 'order-of-operations-tiles', ...Object.keys(CHECKS)]);
+    expect(strandOf('Number skills')).toBe('Number');
   });
 
   it('rejects every broken copy', () => {
