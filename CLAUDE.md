@@ -254,7 +254,10 @@ Established conventions:
   generator keeps legible, so an obtuse answer never looks acute. Angles
   under 30° in `angle-rays` are drawn at 30° and still labelled true.
   `parallel-transversal` keeps fixed geometry, so its generator puts each
-  angle in a wedge of its own kind.
+  angle in a wedge of its own kind. The circle-theorem figures are drawn to
+  the true angles too, from a `drawn` field, each held to a range with room
+  for its labels (a cyclic quadrilateral's angles to 60°–120°, so acute
+  stays acute).
 - **The compound L-shape (`l-shape`) is drawn roughly to scale** from a
   `dims` field, at the user's request: a missing side drawn shorter than a
   labelled one it exceeds misleads. Each side is drawn its length plus a

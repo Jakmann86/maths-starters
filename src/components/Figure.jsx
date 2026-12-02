@@ -324,7 +324,7 @@ function tickMark(p1, p2, keySuffix) {
 // wrong, complementary-sized notch. The label sits at the wedge's true
 // angular midpoint (interpolating degrees directly, which stays correct
 // past 180° — unlike averaging the two end unit vectors).
-function pointAngleMarker(cx, cy, deg1, deg2, gapDeg, label, keyBase, labelColor = 'var(--ink)') {
+function pointAngleMarker(cx, cy, deg1, deg2, gapDeg, label, keyBase, labelColor = 'var(--ink)', prefer = 0.5) {
   const r = 26;
   const raw = ((deg2 - deg1) % 360 + 360) % 360;
   const dir = Math.abs(raw - gapDeg) < Math.abs(360 - raw - gapDeg) ? 1 : -1;
@@ -342,7 +342,7 @@ function pointAngleMarker(cx, cy, deg1, deg2, gapDeg, label, keyBase, labelColor
   // an obtuse or reflex angle, further out for a sharp one. A fixed radius
   // grown only by text length left a 120° label floating far from its arc.
   const text = plainAngleLabel(label);
-  const [lx, ly] = fitAngleLabel(cx, cy, deg1, dir * gapDeg, text, 16, r, 0.5, 0.8);
+  const [lx, ly] = fitAngleLabel(cx, cy, deg1, dir * gapDeg, text, 16, r, prefer, 0.8);
   nodes.push(figLabel(`${keyBase}-lbl`, lx, ly, text, 'middle', labelColor, 16));
   return nodes;
 }
@@ -386,6 +386,22 @@ const onCircle = (degrees, rotate = 0) => {
 const circleOutline = () => (
   <circle key="o" cx={CIRC.cx} cy={CIRC.cy} r={CIRC.r} fill="none" stroke="var(--ink)" strokeWidth={3} />
 );
+// Circle-theorem figures are drawn to their true angles (from the
+// generator's `drawn` field), so a 128° angle looks obtuse and a 20° one
+// sharp, held within a range where every arc keeps room for its label.
+const clampAngle = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// An angle mark on a circle-theorem figure: its label placed clear of both
+// arms (fitAngleLabel) at 17px, a little larger than the default.
+const circleAngle = (vertex, p1, p2, label, key, color, r = 22, prefer = 0.5) => angleMarker(vertex, p1, p2, label, key, color, { fit: true, fontSize: 17, prefer, pad: 4 }, r);
+// Three angles of a triangle as drawn: none under `lo`, the extra taken from
+// the largest, so the drawing stays a triangle with room for every label.
+const drawnTriangle = (angles, lo = 32) => {
+  const out = angles.map((v) => Math.max(v, lo));
+  const over = out.reduce((a, b) => a + b, 0) - 180;
+  const big = out.indexOf(Math.max(...out));
+  out[big] -= over;
+  return out;
+};
 // The text in a Venn diagram's regions, shared by the two- and three-set
 // branches. `regions` is drawn in ink, except the `unknown` region in the slot
 // colour. `solution` is the reveal, as `magic-square` does it: a region's
@@ -1591,9 +1607,11 @@ export default function Figure({ fig, color, shown }) {
     // angle ACB is a right angle and the two remaining angles sum to 90. That
     // right angle is deliberately never marked on the figure — recalling it
     // from "AB is a diameter" is the theorem being tested, not something the
-    // diagram should hand over.
+    // diagram should hand over. C sits where the angle at A is its true size
+    // (`drawn.A`, held to 30°–60°): angle CAB is half the arc CB.
     const rot = fig.rotate ?? 0;
-    const A = onCircle(180, rot), B = onCircle(0, rot), C = onCircle(240, rot);
+    const a = clampAngle(fig.drawn?.A ?? 30, 30, 60);
+    const A = onCircle(180, rot), B = onCircle(0, rot), C = onCircle(2 * a, rot);
     const O = [CIRC.cx, CIRC.cy];
     const colA = fig.unknown === 'A' || fig.unknown === 'both' ? color : 'var(--ink)';
     const colB = fig.unknown === 'B' || fig.unknown === 'both' ? color : 'var(--ink)';
@@ -1604,9 +1622,9 @@ export default function Figure({ fig, color, shown }) {
       figLine('cb', C[0], C[1], B[0], B[1]),
       <circle key="ctr" cx={O[0]} cy={O[1]} r={4} fill="var(--ink)" />,
     ];
-    if (fig.angleA) nodes.push(...angleMarker(A, C, B, fig.angleA, 'sa', colA, {}, 22));
-    if (fig.angleB) nodes.push(...angleMarker(B, C, A, fig.angleB, 'sb', colB, {}, 22));
-    return svgWrap(nodes, 240, 240, 'csc', fig.big, shown);
+    if (fig.angleA) nodes.push(...circleAngle(A, C, B, fig.angleA, 'sa', colA, 26));
+    if (fig.angleB) nodes.push(...circleAngle(B, C, A, fig.angleB, 'sb', colB, 26));
+    return svgWrap(nodes, 220, 220, 'csc', fig.big, shown);
   }
 
   if (fig.type === 'circle-semicircle-exterior') {
@@ -1620,9 +1638,12 @@ export default function Figure({ fig, color, shown }) {
     const CX = 140, CY = 140, R = 88, EXT = 40;
     const pt = (d) => [CX + R * Math.cos((d * Math.PI) / 180), CY + R * Math.sin((d * Math.PI) / 180)];
     const rot = fig.rotate ?? 0;
-    const A = pt(180 + rot), B = pt(0 + rot), C = pt(240 + rot);
-    const O = [CX, CY];
     const givenAtA = fig.given === 'A';
+    // C sits where the angle at the far end U is its true size (`drawn.x`,
+    // held to 30°–60°): the angle at U is half the arc from C to G.
+    const ux = clampAngle(fig.drawn?.x ?? 30, 30, 60);
+    const A = pt(180 + rot), B = pt(0 + rot), C = pt((givenAtA ? 180 - 2 * ux : 2 * ux) + rot);
+    const O = [CX, CY];
     const G = givenAtA ? A : B;
     const U = givenAtA ? B : A;
     const D = [O[0] + (G[0] - O[0]) * ((R + EXT) / R), O[1] + (G[1] - O[1]) * ((R + EXT) / R)];
@@ -1634,34 +1655,27 @@ export default function Figure({ fig, color, shown }) {
       figLine('cb', C[0], C[1], B[0], B[1]),
       <circle key="ctr" cx={O[0]} cy={O[1]} r={4} fill="var(--ink)" />,
     ];
-    nodes.push(...angleMarker(G, D, C, fig.exterior, 'ext', 'var(--ink)', {}, 22));
-    nodes.push(...angleMarker(U, C, G, 'x', 'unk', color, {}, 22));
+    // Leaning toward the extension, outside the circle, which crosses the
+    // other half of the wedge.
+    nodes.push(...circleAngle(G, D, C, fig.exterior, 'ext', 'var(--ink)', 28, 0.15));
+    nodes.push(...circleAngle(U, C, G, 'x', 'unk', color, 26));
     return svgWrap(nodes, 280, 280, 'csce', fig.big, shown);
   }
 
   if (fig.type === 'circle-angle-centre') {
-    // A and B on the circle, P on the major arc. The drawn angle at O really
-    // is twice the drawn angle at P.
+    // A and B on the circle, P on the major arc, drawn to the true angle at P
+    // (`drawn.P`, held to 25°–75°): A and B sit either side of the point
+    // opposite P, 2P apart, so the angle at O really is twice the angle at
+    // P. The triangle ABP is then acute and O is inside it. The centre is a
+    // dot, as on the semi-circle figure, with no letter to crowd the arcs.
     const rot = fig.rotate ?? 0;
-    const A = onCircle(150, rot), B = onCircle(30, rot), P = onCircle(270, rot);
+    // A reflex question keeps P's angle wide (70°–80°), so the chords from P
+    // stand far enough off O for the reflex label to sit between them.
+    const th = fig.reflex ? clampAngle(fig.drawn?.P ?? 75, 70, 80) : clampAngle(fig.drawn?.P ?? 60, 25, 75);
+    const A = onCircle(90 + th, rot), B = onCircle(90 - th, rot), P = onCircle(270, rot);
     const O = [CIRC.cx, CIRC.cy];
     const colC = fig.unknown === 'centre' ? color : 'var(--ink)';
     const colP = fig.unknown === 'circumference' ? color : 'var(--ink)';
-    // A, B and P sit exactly 120deg apart (150, 30, 270), and O sits inside
-    // triangle ABP (it's the circumcentre of an equilateral triangle, which
-    // coincides with the centroid) — so a ray from O clears every drawn line
-    // (OA, OB, PA, PB) at any radius only along local 90deg, which points at
-    // the midpoint of the one side that's never drawn, AB. Every other
-    // direction is safe only inside the triangle's inradius (~44 units)
-    // before it runs into PA or PB. Local 90 is exactly where the reflex
-    // centre-angle label sits below (it's the only radius-independent clear
-    // spot), so O keeps to 210 — inside the inradius, and clear of the
-    // number in both the reflex and non-reflex case — turned by `rot` with
-    // the rest of the figure, rather than a fixed screen-space offset that
-    // drifts onto a ray at some rotations (it used to sit almost on top of
-    // line OB at rotate=90).
-    const oGap = (210 + rot) * (Math.PI / 180);
-    const oLabelPos = [O[0] + Math.cos(oGap) * 20, O[1] + Math.sin(oGap) * 20 + 5];
     const nodes = [
       circleOutline(),
       figLine('oa', O[0], O[1], A[0], A[1]),
@@ -1669,59 +1683,57 @@ export default function Figure({ fig, color, shown }) {
       figLine('pa', P[0], P[1], A[0], A[1]),
       figLine('pb', P[0], P[1], B[0], B[1]),
       <circle key="ctr" cx={O[0]} cy={O[1]} r={4} fill="var(--ink)" />,
-      figLabel('ol', oLabelPos[0], oLabelPos[1], 'O', 'middle'),
     ];
     if (fig.centre) {
-      // The reflex case sweeps the long way round, past P. pointAngleMarker
-      // already sets the SVG large-arc flag from gapDeg, so the arc itself
-      // is drawn the same way either way.
-      const gap = fig.reflex ? 240 : 120;
-      const marker = pointAngleMarker(O[0], O[1], 150 + rot, 30 + rot, gap, fig.centre, 'ac', colC);
       if (fig.reflex) {
-        // pointAngleMarker's own label sits at the sweep's true angular
-        // midpoint — which, for this fixed A/B/P configuration, is exactly
-        // P's own direction from O (the reflex angle is defined to sweep
-        // past P), the same spot the circumference angle's own label sits.
-        // Worse, that whole direction sits inside the triangle's inradius,
-        // so any offset from it still runs into PA or PB once the label is
-        // wide enough to need real space (a bug that reached every rotation,
-        // not just some). Keep the arc pointAngleMarker drew, but place the
-        // label at local 90deg instead — the one direction clear of every
-        // drawn line at any radius (see the comment above `oGap`) — rather
-        // than anywhere within the sweep itself.
-        const text = plainAngleLabel(fig.centre);
-        const labelDeg = 90 + rot;
-        const labelR = 26 + 12 + Math.max(0, text.length - 1) * 6;
-        const lx = O[0] + Math.cos((labelDeg * Math.PI) / 180) * labelR;
-        const ly = O[1] + Math.sin((labelDeg * Math.PI) / 180) * labelR;
-        nodes.push(marker[0], figLabel('ac-lbl', lx, ly + 5, text, 'middle', colC, 16));
+        // The reflex angle sweeps the long way round, past P, so the chords
+        // from P cross it. A small arc, and the label in the clear space
+        // between OA, the chord AP and the line toward P.
+        const r = 14, rad = (d) => ((d + rot) * Math.PI) / 180;
+        const from = [O[0] + r * Math.cos(rad(90 + th)), O[1] + r * Math.sin(rad(90 + th))];
+        const to = [O[0] + r * Math.cos(rad(90 - th)), O[1] + r * Math.sin(rad(90 - th))];
+        nodes.push(<path key="ac-arc" d={`M ${from[0]} ${from[1]} A ${r} ${r} 0 1 1 ${to[0]} ${to[1]}`} fill="none" stroke={colC} strokeWidth={3} />);
+        const mid = rad((90 + th + 270) / 2);
+        nodes.push(figLabel('ac-lbl', O[0] + 33 * Math.cos(mid), O[1] + 33 * Math.sin(mid) + 6, plainAngleLabel(fig.centre), 'middle', colC, 16));
       } else {
-        nodes.push(...marker);
+        nodes.push(...pointAngleMarker(O[0], O[1], 90 + th + rot, 90 - th + rot, 2 * th, fig.centre, 'ac', colC));
       }
     }
-    if (fig.circumference) nodes.push(...angleMarker(P, A, B, fig.circumference, 'ap', colP, {}, 24));
-    return svgWrap(nodes, 240, 240, 'cac', fig.big, shown);
+    if (fig.circumference) nodes.push(...circleAngle(P, A, B, fig.circumference, 'ap', colP, 30));
+    return svgWrap(nodes, 220, 220, 'cac', fig.big, shown);
   }
 
   if (fig.type === 'cyclic-quadrilateral') {
     // Four points in order round the circle, so a is opposite c and b is
-    // opposite d.
+    // opposite d. Drawn to the true angles at A and B (`drawn.a`, `drawn.b`,
+    // held to 60°–120°, so acute stays acute and no side shrinks away): with arcs AB = p, BC = q, CD = r, DA = s, the angle
+    // at A is (q + r) / 2 and at B (r + s) / 2. r is chosen to keep the
+    // shortest arc as long as it can be, so no side shrinks to nothing.
     const rot = fig.rotate ?? 0;
-    const V = [200, 290, 20, 110].map((d) => onCircle(d, rot));
+    const a = clampAngle(fig.drawn?.a ?? 90, 60, 120), b = clampAngle(fig.drawn?.b ?? 90, 60, 120);
+    let best = null;
+    for (let r = 10; r < Math.min(2 * a, 2 * b); r += 1) {
+      const arcs = [360 - 2 * a - 2 * b + r, 2 * a - r, r, 2 * b - r];
+      if (!best || Math.min(...arcs) > Math.min(...best)) best = arcs;
+    }
+    const [p, q, r] = best;
+    // A at the lower left, then round clockwise on the page.
+    const start = 135 + rot;
+    const V = [0, p, p + q, p + q + r].map((d) => onCircle(start + d));
     const keys = ['a', 'b', 'c', 'd'];
     const unknown = fig.unknown ?? [];
     const nodes = [
       circleOutline(),
-      <polygon key="q" points={V.map((p) => p.join(',')).join(' ')} fill="none" stroke="var(--ink)" strokeWidth={3} strokeLinejoin="round" />,
+      <polygon key="q" points={V.map((pt) => pt.join(',')).join(' ')} fill="none" stroke="var(--ink)" strokeWidth={3} strokeLinejoin="round" />,
     ];
     V.forEach((v, i) => {
       const label = fig[keys[i]];
       if (!label) return;
       const prev = V[(i + 3) % 4], next = V[(i + 1) % 4];
       const col = unknown.includes(keys[i]) ? color : 'var(--ink)';
-      nodes.push(...angleMarker(v, prev, next, label, `cq${i}`, col, {}, 20));
+      nodes.push(...circleAngle(v, prev, next, label, `cq${i}`, col, 22));
     });
-    return svgWrap(nodes, 240, 240, 'cqd', fig.big, shown);
+    return svgWrap(nodes, 220, 220, 'cqd', fig.big, shown);
   }
 
   if (fig.type === 'cyclic-quadrilateral-centre') {
@@ -1742,7 +1754,12 @@ export default function Figure({ fig, color, shown }) {
     // at B or D, so a construction line for AC adds clutter without adding
     // information the student needs.
     const rot = fig.rotate ?? 0;
-    const A = onCircle(200, rot), B = onCircle(220, rot), C = onCircle(320, rot), D = onCircle(90, rot);
+    // Drawn to the true centre angle (`drawn.m`, held to 70°–160°): A and C
+    // sit m apart across the top, B on that arc off its middle, D on the
+    // other arc off its middle, so no vertex's label lands on O's.
+    const m = clampAngle(fig.drawn?.m ?? 120, 70, 160);
+    const A = onCircle(270 - m / 2, rot), B = onCircle(270 - m / 2 + m * 0.3, rot), C = onCircle(270 + m / 2, rot);
+    const D = onCircle(90 + (360 - m) * 0.12, rot);
     const O = [CIRC.cx, CIRC.cy];
     const colB = fig.unknown === 'B' ? color : 'var(--ink)';
     const colD = fig.unknown === 'D' ? color : 'var(--ink)';
@@ -1753,32 +1770,49 @@ export default function Figure({ fig, color, shown }) {
       figLine('oc', O[0], O[1], C[0], C[1]),
       <circle key="ctr" cx={O[0]} cy={O[1]} r={4} fill="var(--ink)" />,
     ];
-    nodes.push(...pointAngleMarker(O[0], O[1], 200 + rot, 320 + rot, 120, fig.centreAngle, 'cqc-o', 'var(--ink)'));
+    nodes.push(...pointAngleMarker(O[0], O[1], 270 - m / 2 + rot, 270 + m / 2 + rot, m, fig.centreAngle, 'cqc-o', 'var(--ink)'));
     // A and B are only 20° apart, so chord BA is short (~30 units at this
     // radius) — angleMarker's usual radius pushes the label past A into the
     // cluster of lines meeting there (AB, AC, AD all converge on that one
     // nearby point). A smaller radius keeps the label well inside segment
     // BA instead of spilling past it. D has no such neighbour, so it keeps
     // the normal radius.
-    if (fig.unknown === 'B') nodes.push(...angleMarker(B, A, C, 'x', 'cqc-b', colB, {}, 8));
-    else nodes.push(...angleMarker(D, C, A, 'x', 'cqc-d', colD, {}, 20));
+    if (fig.unknown === 'B') nodes.push(...circleAngle(B, A, C, 'x', 'cqc-b', colB, 18));
+    else nodes.push(...circleAngle(D, C, A, 'x', 'cqc-d', colD, 24));
     return svgWrap(nodes, 240, 240, 'cqc', fig.big, shown);
   }
 
   if (fig.type === 'circle-same-segment') {
-    // AB is a chord; C and D both sit on the same major arc, so angle ACB
-    // equals angle ADB (angles subtended by the same arc/in the same
-    // segment). Foundation/core label only angleC and angleD — the theorem
-    // alone. Stretch also labels angleA and/or angleB (angle BAD / angle
-    // ABD) to chain the theorem into a triangle angle sum in ABD or ABC;
-    // whichever of C/D isn't the Stretch source stays unlabelled, since its
-    // value is only an intermediate step.
+    // AB is a chord; C and D both sit on the same arc, so angle ACB equals
+    // angle ADB (angles subtended by the same arc). Drawn to the true angle
+    // (`drawn.C`, held to 30°–140°): A and B sit 2C apart across the
+    // bottom, C and D on the arc above. At Stretch the triangle ABT is drawn
+    // to its true angles too (`drawn.A`, `drawn.B`): the angle at B is half
+    // the arc from A to T, which places T, and the other apex sits in the
+    // larger gap left.
+    // Foundation/Core label only angleC and angleD — the theorem alone.
+    // Stretch also labels angleA and/or angleB (angle BAD / angle ABD) to
+    // chain the theorem into a triangle angle sum; whichever of C/D isn't
+    // the Stretch source stays unlabelled.
     const rot = fig.rotate ?? 0;
-    const A = onCircle(200, rot), B = onCircle(340, rot), C = onCircle(55, rot), D = onCircle(125, rot);
+    const stretch = fig.drawn?.A !== undefined;
+    const [ta, , angB] = stretch
+      ? drawnTriangle([fig.drawn.C, fig.drawn.A, fig.drawn.B])
+      : [clampAngle(fig.drawn?.C ?? 50, 30, 140), 0, 0];
+    const phiA = 90 + ta, phiB = 90 - ta + 360;
+    let phiC, phiD;
+    if (stretch) {
+      const phiT = phiA + 2 * angB;
+      // The other apex: the middle of the larger gap either side of T.
+      const phiS = phiT - phiA > phiB - phiT ? (phiA + phiT) / 2 : (phiT + phiB) / 2;
+      [phiC, phiD] = fig.target === 'C' ? [phiT, phiS] : [phiS, phiT];
+    } else {
+      const spread = (180 - ta) * 0.5;
+      phiC = 270 + spread;
+      phiD = 270 - spread;
+    }
+    const [A, B, C, D] = [phiA, phiB, phiC, phiD].map((d) => onCircle(d, rot));
     const col = (key) => (fig.unknown === key ? color : 'var(--ink)');
-    // At Stretch, angleA/angleB close a triangle ABC or ABD — whichever apex
-    // is `fig.target` — so they need that apex as their second ray, not a
-    // fixed one.
     const T = fig.target === 'C' ? C : D;
     const nodes = [
       circleOutline(),
@@ -1788,17 +1822,14 @@ export default function Figure({ fig, color, shown }) {
       figLine('ad', A[0], A[1], D[0], D[1]),
       figLine('db', D[0], D[1], B[0], B[1]),
     ];
-    if (fig.angleC) nodes.push(...angleMarker(C, A, B, fig.angleC, 'ssc', col('C'), {}, 20));
-    if (fig.angleD) nodes.push(...angleMarker(D, A, B, fig.angleD, 'ssd', col('D'), {}, 20));
+    if (fig.angleC) nodes.push(...circleAngle(C, A, B, fig.angleC, 'ssc', col('C'), 24));
+    if (fig.angleD) nodes.push(...circleAngle(D, A, B, fig.angleD, 'ssd', col('D'), 24));
     // angleA/angleB (Stretch only) span from the chord AB to the target
-    // apex — a wedge that, for one of the two apex choices, sweeps straight
-    // over the other apex's own ray (C and D project in the same angular
-    // order from A or B as they sit on the arc). A plain bisector then lands
-    // the label right on that crossing ray. Weighting toward the target apex
-    // clears it in both cases without narrowing the drawn arc.
-    if (fig.angleA) nodes.push(...angleMarker(A, B, T, fig.angleA, 'ssa', col('A'), { bisFrac: 0.7 }, 20));
-    if (fig.angleB) nodes.push(...angleMarker(B, A, T, fig.angleB, 'ssb', col('B'), { bisFrac: 0.7 }, 20));
-    return svgWrap(nodes, 240, 240, 'css', fig.big, shown);
+    // apex, a wedge the other apex's line can cross; leaning the label
+    // toward AB keeps it off that line.
+    if (fig.angleA) nodes.push(...circleAngle(A, B, T, fig.angleA, 'ssa', col('A'), 24, 0.25));
+    if (fig.angleB) nodes.push(...circleAngle(B, A, T, fig.angleB, 'ssb', col('B'), 24, 0.25));
+    return svgWrap(nodes, 220, 220, 'css', fig.big, shown);
   }
 
   if (fig.type === 'circle-tangent-kite') {
@@ -1837,7 +1868,11 @@ export default function Figure({ fig, color, shown }) {
     // barely moves (272x339 against 232x284), so the figure still fills its
     // slot the same way and the labels land at about 85% of the angle
     // figure's on-screen size.
-    const R = fig.lengths === true ? 90 : 70, THETA = 55, PAD = 46;
+    // An angle question is drawn to the true angle at P (`drawn.P`, held to
+    // 50°–110°, so an acute angle stays acute and an obtuse one obtuse while
+    // P stays near the circle): half the angle at O is 90 − P/2.
+    const R = fig.lengths === true ? 90 : 70, PAD = 46;
+    const THETA = fig.lengths === true || fig.drawn?.P === undefined ? 55 : 90 - clampAngle(fig.drawn.P, 50, 110) / 2;
     const rot = fig.rotate ?? 0;
     const axisRad = ((270 + rot) * Math.PI) / 180;
     const ptLocal = (d) => [R * Math.cos((d * Math.PI) / 180), R * Math.sin((d * Math.PI) / 180)];
@@ -1955,14 +1990,14 @@ export default function Figure({ fig, color, shown }) {
     // a bigger radius here (as elsewhere) pushes both labels toward that
     // same midpoint and they collide. A small radius keeps each label
     // hugging its own vertex instead.
-    if (fig.centre) nodes.push(...angleMarker(O, A, B, fig.centre, 'tkc', col('centre'), {}, 8));
-    if (fig.external) nodes.push(...angleMarker(P, A, B, fig.external, 'tke', col('external'), {}, 8));
+    if (fig.centre) nodes.push(...circleAngle(O, A, B, fig.centre, 'tkc', col('centre'), 16));
+    if (fig.external) nodes.push(...circleAngle(P, A, B, fig.external, 'tke', col('external'), 22));
     // Angle OAB is fixed by THETA at 90-55 = 35° regardless of what the
     // label says (schematic geometry, SPEC #7) — a shallow angle with AB
     // sitting close to the bisector. The usual small radius puts the label
     // close enough to the AB line that it visually crosses it; a bigger
     // radius here buys the vertical clearance that shallow angle needs.
-    if (fig.base) nodes.push(...angleMarker(A, O, B, fig.base, 'tka', col('base'), {}, 34));
+    if (fig.base) nodes.push(...circleAngle(A, O, B, fig.base, 'tka', col('base'), 22));
     return svgWrap(nodes, maxX - minX, maxY - minY, 'tk', fig.big, shown);
   }
 
@@ -1980,10 +2015,19 @@ export default function Figure({ fig, color, shown }) {
     // intermediate value. Own coordinate frame, the same reason
     // circle-semicircle-exterior uses one — the tangent line needs room to
     // extend past the circle on every rotation.
-    const CX = 140, CY = 140, R = 88, L = 75;
+    const CX = 140, CY = 140, R = 88, L = 95;
     const rot = fig.rotate ?? 0;
     const pt = (d) => [CX + R * Math.cos((d * Math.PI) / 180), CY + R * Math.sin((d * Math.PI) / 180)];
-    const A = pt(270 + rot), B = pt(190 + rot), C = pt(350 + rot);
+    // Drawn to the true angles. The tangent touches at A, at the top. The
+    // tangent-chord angle on the left equals angle ACB (`drawn.C`), half the
+    // arc AB on that side, which places B. C is half-way round the other
+    // arc, or at Stretch where the angle at B (`drawn.B`, half the arc AC)
+    // puts it.
+    const stretch = fig.drawn?.B !== undefined;
+    const [tc, tb] = stretch ? drawnTriangle([fig.drawn.C, fig.drawn.B, 180 - fig.drawn.C - fig.drawn.B], 36) : [clampAngle(fig.drawn?.C ?? 40, 34, 130)];
+    const phiB = 270 - 2 * tc;
+    const phiC = stretch ? 270 + 2 * tb : (270 + phiB + 360) / 2;
+    const A = pt(270 + rot), B = pt(phiB + rot), C = pt(phiC + rot);
     const dirRad = (rot * Math.PI) / 180;
     const dir = [Math.cos(dirRad), Math.sin(dirRad)];
     const RR = [A[0] + L * dir[0], A[1] + L * dir[1]];
@@ -1996,10 +2040,10 @@ export default function Figure({ fig, color, shown }) {
       figLine('bc', B[0], B[1], C[0], C[1]),
       figLine('ca', C[0], C[1], A[0], A[1]),
     ];
-    if (fig.tangentAngle) nodes.push(...angleMarker(A, LR, B, fig.tangentAngle, 'asat', col('tangent'), {}, 26));
-    if (fig.angleACB) nodes.push(...angleMarker(C, A, B, fig.angleACB, 'asac', col('ACB'), {}, 20));
-    if (fig.angleABC) nodes.push(...angleMarker(B, A, C, fig.angleABC, 'asab', col('ABC'), {}, 20));
-    if (fig.angleBAC) nodes.push(...angleMarker(A, B, C, fig.angleBAC, 'asaa', col('BAC'), {}, 16));
+    if (fig.tangentAngle) nodes.push(...circleAngle(A, LR, B, fig.tangentAngle, 'asat', col('tangent'), 30, 0.3));
+    if (fig.angleACB) nodes.push(...circleAngle(C, A, B, fig.angleACB, 'asac', col('ACB'), 24));
+    if (fig.angleABC) nodes.push(...circleAngle(B, A, C, fig.angleABC, 'asab', col('ABC'), 24));
+    if (fig.angleBAC) nodes.push(...circleAngle(A, B, C, fig.angleBAC, 'asaa', col('BAC'), 22));
     return svgWrap(nodes, 280, 280, 'asa', fig.big, shown);
   }
 
