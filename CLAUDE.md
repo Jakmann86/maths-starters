@@ -249,6 +249,12 @@ Established conventions:
   under 30° in `angle-rays` are drawn at 30° and still labelled true.
   `parallel-transversal` keeps fixed geometry, so its generator puts each
   angle in a wedge of its own kind.
+- **The compound L-shape (`l-shape`) is drawn roughly to scale** from a
+  `dims` field, at the user's request: a missing side drawn shorter than a
+  labelled one it exceeds misleads. Each side is drawn its length plus a
+  constant, then the shape scaled to fit, so every pair of sides keeps its
+  order without a short side shrinking to a sliver. The generator keeps the
+  sides within four times each other and the shape no taller than wide.
 - **Data displays are the exception.** `coordinate-grid`, `transform-grid`,
   `stem-leaf`, `pie-chart`, `scatter`, `travel-graph` and `number-line` are
   drawn to the data, because there the geometry *is* the data: a pie

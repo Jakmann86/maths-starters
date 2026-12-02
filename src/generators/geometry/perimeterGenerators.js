@@ -126,13 +126,20 @@ export const generateAreaCircle = (options = {}) => {
 // as the bounding rectangle, which is worth showing in the working.
 // Area = ab + (a + c)d, splitting into the upper and lower rectangles.
 
+//
+// The figure is drawn roughly to scale from `dims`, so the lengths are kept
+// within four times each other (a 2 cm side beside an 18 cm one draws as a
+// sliver), and the shape is never taller than it is wide, which a slot
+// shrinks: a + c, along the top and bottom, is at least b + d.
 const lshape = () => {
-  const a = _.random(2, 18);
-  const b = _.random(2, 18);
-  const c = _.random(2, 18);
-  const d = _.random(2, 18);
-  return [a, b, c, d];
+  for (;;) {
+    let [a, b, c, d] = _.times(4, () => _.random(2, 18));
+    if (Math.max(a, b, c, d) > 4 * Math.min(a, b, c, d)) continue;
+    if (a + c < b + d) [a, b, c, d] = [b, a, d, c];
+    return [a, b, c, d];
+  }
 };
+const lfig = (a, b, c, d, u) => ({ type: 'l-shape', big: true, a: lbl(a, u), b: lbl(b, u), c: lbl(c, u), d: lbl(d, u), dims: { a, b, c, d } });
 
 export const generatePerimeterCompound = (options = {}) => {
   const { difficulty = 'foundation' } = options;
@@ -144,7 +151,7 @@ export const generatePerimeterCompound = (options = {}) => {
     const which = _.sample(['a', 'b', 'c', 'd']);
     const vals = { a, b, c, d };
     const others = ['a', 'b', 'c', 'd'].filter((k) => k !== which).reduce((s, k) => s + vals[k], 0);
-    const fig = { type: 'l-shape', a: lbl(a, u), b: lbl(b, u), c: lbl(c, u), d: lbl(d, u), given: `P = ${P} ${u}`, unknown: which };
+    const fig = { ...lfig(a, b, c, d, u), given: `P = ${P} ${u}`, unknown: which };
     fig[which] = 'x';
     return {
       instruction: 'Find the missing length',
@@ -161,7 +168,7 @@ export const generatePerimeterCompound = (options = {}) => {
     answer: String(P),
     answerUnits: `\\text{${u}}`,
     workingOut: `\\text{the two unmarked sides are } ${a} + ${c} = ${a + c} \\text{ and } ${b} + ${d} = ${b + d}${NL}P = 2 \\times ${a + c} + 2 \\times ${b + d}${NL}P = ${P}`,
-    visualization: { type: 'l-shape', a: lbl(a, u), b: lbl(b, u), c: lbl(c, u), d: lbl(d, u) },
+    visualization: lfig(a, b, c, d, u),
     metadata: { topic: 'perimeter-compound', difficulty },
   };
 };
@@ -175,7 +182,7 @@ export const generateAreaCompound = (options = {}) => {
   if (difficulty === 'core') {
     const which = _.sample(['a', 'b', 'c', 'd']);
     const vals = { a, b, c, d };
-    const fig = { type: 'l-shape', a: lbl(a, u), b: lbl(b, u), c: lbl(c, u), d: lbl(d, u), given: `A = ${A} ${u}²`, unknown: which };
+    const fig = { ...lfig(a, b, c, d, u), given: `A = ${A} ${u}²`, unknown: which };
     fig[which] = 'x';
     return {
       instruction: 'Find the missing length',
@@ -199,7 +206,7 @@ export const generateAreaCompound = (options = {}) => {
     answer: String(A),
     answerUnits: `\\text{${u}}^2`,
     workingOut: `\\text{split into two rectangles}${NL}\\text{upper} = ${a} \\times ${b} = ${a * b}, \\text{lower} = ${a + c} \\times ${d} = ${(a + c) * d}${NL}A = ${a * b} + ${(a + c) * d} = ${A}`,
-    visualization: { type: 'l-shape', a: lbl(a, u), b: lbl(b, u), c: lbl(c, u), d: lbl(d, u) },
+    visualization: lfig(a, b, c, d, u),
     metadata: { topic: 'area-compound', difficulty },
   };
 };

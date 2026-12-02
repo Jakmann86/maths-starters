@@ -459,6 +459,15 @@ area given, find the angle, which has two values.
 triangles sharing a side (Example 11, cosine rule then sine rule). Haese's
 advice for a choice: use the cosine rule, since it has no ambiguous case.
 
+## Compound shapes — Haese 9B–9C
+
+The L-shaped hexagon, four sides labelled and the bottom and left left for
+the student to work out. Foundation: the perimeter or area. Core: one side
+x, from the given perimeter or area. The sides run 2 to 18, within four
+times each other, and the shape is drawn roughly to scale (CLAUDE.md §7),
+so a 16 cm side is never drawn shorter than a 7 cm one. It is never taller
+than it is wide; the sides are swapped round to keep it so.
+
 ## Compound solids — Haese 11E
 
 Haese finds the volume and surface area of a compound solid part by part:
