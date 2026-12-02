@@ -17,10 +17,14 @@ const KINDS = { foundation: ['two lines'], core: ['three lines'], stretch: ['int
 // Distinct questions in 6,000. Foundation is a whole pool of 400 and every
 // one is seen: two lines at 2 to 6, each solid or dashed, R on either side
 // of each. A real ceiling: the lines must sit far enough in for R to be
-// read, and two lines have no more to them. Core sees about 1,600 triangles
-// and Stretch, which also wants two to eight points with a dashed edge that
-// matters, about 990.
-const FLOOR = { foundation: 395, core: 1450, stretch: 900 };
+// read, and two lines have no more to them. Core is a whole pool too, of
+// 368 triangles, all seen: its sloping line must cross the y-axis on the
+// grid so the intercept is read off, and with a gradient of 1 or 2 and the
+// triangle inside the window that leaves no more (a gradient of 3 leaves no
+// triangle with room for its label). Stretch, whose line may cross off the
+// grid and which also wants two to eight points with a dashed edge that
+// matters, sees about 990.
+const FLOOR = { foundation: 395, core: 360, stretch: 900 };
 
 const flipSym = (s, from, to) => {
   const hits = [...s.matchAll(new RegExp(from.map((f) => f.replace(/\\/g, '\\\\')).join('|'), 'g'))];

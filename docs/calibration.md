@@ -900,12 +900,18 @@ The grid is the first quadrant, 0 to 8, so R never straddles an axis.
 
 Foundation: one vertical and one horizontal line, R in a corner (Rayner
 questions 1–2). Core: a third line sloping at ±1 or ±2, closing R into a
-triangle (questions 4–5), all three inequalities to write. Stretch: the
-same kind of triangle, list the points with integer coordinates in R
-(Haese 32C), two to eight of them, with at least one point on a dashed
-edge, kept out. Sloping boundaries are written y ≤ mx + c; Rayner's
-x + y ≤ 7 form is the teacher's to accept. Foundation is a whole pool of
-400: two lines at 2 to 6, each solid or dashed, R on either side.
+triangle (questions 4–5), all three inequalities to write. The sloping
+line crosses the y-axis on the grid, at 1 to 7, so students read the
+intercept off it rather than work it back from the gradient (the user's
+call). Stretch: the same kind of triangle, list the points with integer
+coordinates in R (Haese 32C), two to eight of them, with at least one point
+on a dashed edge, kept out; here the sloping line may cross the y-axis off
+the grid. Sloping boundaries are written y ≤ mx + c; Rayner's x + y ≤ 7
+form is the teacher's to accept. Foundation is a whole pool of 400: two
+lines at 2 to 6, each solid or dashed, R on either side. Core is a whole
+pool of 368 triangles: with the intercept on the grid and the triangle
+inside it, there are no more (a gradient of 3 leaves none with room for
+the label).
 
 ## Variation from a table — Haese 30C, Rayner 8 (variation)
 

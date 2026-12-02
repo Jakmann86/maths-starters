@@ -9,9 +9,12 @@
 //   foundation  R between a vertical and a horizontal line: write down the
 //               two inequalities
 //   core        R a triangle, a vertical, a horizontal and a sloping line:
-//               write down the three inequalities
+//               write down the three inequalities. The sloping line crosses
+//               the y-axis on the grid, so its intercept is read off, not
+//               worked back from the gradient
 //   stretch     the same kind of triangle: list the points with integer
-//               coordinates in R, where a dashed edge keeps its points out
+//               coordinates in R, where a dashed edge keeps its points out;
+//               the sloping line may cross the y-axis off the grid
 //
 // Solid lines are ≤ or ≥, dashed lines < or >. Every line is drawn to the
 // grid, so its equation is read off it.
@@ -74,14 +77,15 @@ function labelSpot(bs) {
  * meet in three corners; R is that triangle when the corners' centroid is in
  * R (three half-planes that miss their own corners' middle run off to
  * infinity). The label goes at the incentre, the point furthest from all
- * three sides.
+ * three sides. With seenIntercept the sloping line meets the y-axis inside
+ * the window, at (0, 1) to (0, 7).
  */
-function triangle() {
+function triangle(seenIntercept) {
   const [x0, x1, y0, y1] = WINDOW;
   for (;;) {
     const v = { kind: 'x', k: _.random(1, 7), keep: _.random(0, 1) === 1, strict: _.random(0, 1) === 1 };
     const h = { kind: 'y', k: _.random(1, 7), keep: _.random(0, 1) === 1, strict: _.random(0, 1) === 1 };
-    const s = { kind: 'slope', m: _.sample([1, -1, 2, -2]), c: _.random(-6, 14), keep: _.random(0, 1) === 1, strict: _.random(0, 1) === 1 };
+    const s = { kind: 'slope', m: _.sample([1, -1, 2, -2]), c: seenIntercept ? _.random(1, 7) : _.random(-6, 14), keep: _.random(0, 1) === 1, strict: _.random(0, 1) === 1 };
     const bs = [v, h, s];
     const P = [[v.k, h.k], [v.k, s.m * v.k + s.c], [(h.k - s.c) / s.m, h.k]];
     // Corners strictly inside the window, so R stays off the axes and edges.
@@ -122,7 +126,7 @@ export const generateInequalityRegions = (options = {}) => {
       };
     }
 
-    const { bs, label } = triangle();
+    const { bs, label } = triangle(difficulty === 'core');
     if (difficulty === 'core') {
       const answer = bs.map(ineq).join(', \\ ');
       return {
