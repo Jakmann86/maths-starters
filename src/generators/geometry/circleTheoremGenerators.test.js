@@ -446,3 +446,51 @@ describe('alternate-segment', () => {
     console.log(`alternate-segment/stretch: ${distinct.size} distinct`);
   });
 });
+
+// Each figure is drawn to the true angles in `drawn`. Those numbers must be
+// the angles the labels say, at the answer's x: otherwise the drawing and
+// the question disagree about which angle is which.
+describe('the drawing matches the labels', () => {
+  const GENS = {
+    'angle-in-semicircle': generateAngleInSemicircle,
+    'angle-at-centre': generateAngleAtCentre,
+    'cyclic-quadrilateral': generateCyclicQuadrilateral,
+    'angle-same-segment': generateAngleSameSegment,
+    'tangents-from-point': generateTangentsFromPoint,
+    'alternate-segment': generateAlternateSegment,
+  };
+  const at = (label, x) => (label == null ? null : evalAngle(label, x));
+  Object.entries(GENS).forEach(([id, gen]) => it.each(BANDS)(`${id} %s`, (difficulty) => {
+    for (let i = 0; i < 2000; i += 1) {
+      const q = gen({ difficulty });
+      const f = q.visualization;
+      const x = answerX(q.answer);
+      const d = f.drawn;
+      expect(d, id).toBeTruthy();
+      switch (f.type) {
+        case 'circle-semicircle': expect(d.A).toBe(at(f.angleA, x)); break;
+        case 'circle-semicircle-exterior': expect(d.x).toBe(x); break;
+        case 'circle-angle-centre': expect(d.P).toBe(at(f.circumference, x)); break;
+        case 'cyclic-quadrilateral':
+          expect(d.a).toBe(f.a ? at(f.a, x) : 180 - at(f.c, x));
+          expect(d.b).toBe(at(f.b, x));
+          break;
+        case 'cyclic-quadrilateral-centre': expect(d.m).toBe(at(f.centreAngle, x)); break;
+        case 'circle-same-segment':
+          expect(d.C).toBe(at(f.angleC ?? f.angleD, x));
+          if (difficulty === 'stretch') {
+            expect(d.A + d.B + d.C).toBe(180);
+            if (f.angleA) expect(d.A).toBe(at(f.angleA, x));
+            if (f.angleB) expect(d.B).toBe(at(f.angleB, x));
+          }
+          break;
+        case 'circle-tangent-kite': expect(d.P).toBe(f.external ? at(f.external, x) : 180 - at(f.centre, x)); break;
+        case 'circle-alternate-segment':
+          expect(d.C).toBe(at(f.tangentAngle ?? f.angleACB, x));
+          if (difficulty === 'stretch') expect(d.B).toBe(at(f.angleABC, x));
+          break;
+        default: throw new Error(f.type);
+      }
+    }
+  }));
+});
