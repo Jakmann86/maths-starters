@@ -102,6 +102,16 @@ export function checkConvertArea(q, band) {
     const ratio = UNITS[c.from][1] / UNITS[c.to][1];
     const calc = ratio > 1 ? `${num(c.x)} \\times ${num(ratio)} = ${q.answer}` : `${num(c.x)} \\div ${num(1 / ratio)} = ${q.answer}`;
     must(close(Number(q.answer), c.value) && w[1] === calc, `the calculation: ${calc}`);
+    // The rule, rebuilt from the unit table: big numbers pass a relative
+    // tolerance with a digit wrong, so it is compared exactly.
+    const [lo, hi] = [c.from, c.to].sort((u, v) => UNITS[u][1] - UNITS[v][1]);
+    const tex = (u) => `\\text{${u.replace('^2', '')}}^2`;
+    const per = (u, v) => num(UNITS[v][1] / UNITS[u][1]);
+    const steps2 = AREA_LADDER.slice(AREA_LADDER.indexOf(lo), AREA_LADDER.indexOf(hi) + 1);
+    const rule = steps2.length === 2
+      ? `1\\ ${tex(hi)} = ${per(lo, hi)}\\ ${tex(lo)}`
+      : `1\\ ${tex(hi)} = ${per(steps2[1], hi)}\\ ${tex(steps2[1])} = ${per(steps2[1], hi)} \\times ${per(lo, steps2[1])} = ${per(lo, hi)}\\ ${tex(lo)}`;
+    must(w[0] === rule, `the rule: ${rule}`);
     const apart = Math.abs(AREA_LADDER.indexOf(c.from) - AREA_LADDER.indexOf(c.to));
     must(apart === (band === 'foundation' ? 1 : 2), `${band === 'foundation' ? 'one step' : 'two steps'}: ${c.from} to ${c.to}`);
     return { kind: UNITS[c.to][1] < UNITS[c.from][1] ? 'to a smaller unit' : 'to a larger unit' };
