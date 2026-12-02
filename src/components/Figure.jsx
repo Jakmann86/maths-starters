@@ -2151,7 +2151,8 @@ export default function Figure({ fig, color, shown }) {
     const s = Math.min(250 / (f('a') + f('c')), 165 / (f('b') + f('d')));
     const [wa, hb, wc, hd] = ['a', 'b', 'c', 'd'].map((k) => f(k) * s);
     const FS = 20;
-    const wOf = (t) => (t ? labelWidthEm(String(t)) * FS : 0);
+    // KaTeX_Main's m is wider than labelWidthEm allows for a letter.
+    const wOf = (t) => (t ? (labelWidthEm(String(t)) + 0.3 * (String(t).match(/m/g) ?? []).length) * FS : 0);
     const L = 20, T = 30;
     const A = [L, T], B = [L + wa, T], C = [L + wa, T + hb], D = [L + wa + wc, T + hb], E = [L + wa + wc, T + hb + hd], F = [L, T + hb + hd];
     const unknown = fig.unknown ?? null;
@@ -2167,18 +2168,16 @@ export default function Figure({ fig, color, shown }) {
       />,
     ];
     // b beside the inner edge, c over the step. When the notch is short the
-    // two can meet, and then c moves right, clear of b.
-    const bBox = { x0: C[0] + 8, x1: C[0] + 8 + wOf(fig.b), y: T + hb / 2 + 7 };
-    let cx = C[0] + wc / 2, cAnchor = 'middle';
+    // two would meet, so b rises toward the top of its edge, a line clear of
+    // c (the notch is never under 47 units, so it stays beside its edge).
     const cY = C[1] - 9;
-    if (fig.b && fig.c && Math.abs(cY - bBox.y) < 22 && cx - wOf(fig.c) / 2 < bBox.x1 + 8) {
-      cx = bBox.x1 + 12;
-      cAnchor = 'start';
-    }
-    const cRight = cAnchor === 'start' ? cx + wOf(fig.c) : cx + wOf(fig.c) / 2;
+    const bY = Math.min(T + hb / 2 + 7, cY - 24);
+    // Centred on the step, but never reaching back over the inner edge.
+    const cX = Math.max(C[0] + wc / 2, C[0] + 6 + wOf(fig.c) / 2);
+    const cRight = cX + wOf(fig.c) / 2;
     if (fig.a) nodes.push(figLabel('la', L + wa / 2, T - 9, fig.a, 'middle', col('a')));
-    if (fig.b) nodes.push(figLabel('lb', bBox.x0, bBox.y, fig.b, 'start', col('b')));
-    if (fig.c) nodes.push(figLabel('lc', cx, cY, fig.c, cAnchor, col('c')));
+    if (fig.b) nodes.push(figLabel('lb', C[0] + 8, bY, fig.b, 'start', col('b')));
+    if (fig.c) nodes.push(figLabel('lc', cX, cY, fig.c, 'middle', col('c')));
     if (fig.d) nodes.push(figLabel('ld', E[0] + 8, D[1] + hd / 2 + 7, fig.d, 'start', col('d')));
     if (fig.given) {
       // Inside the shape: in the lower part when it is tall enough for a
