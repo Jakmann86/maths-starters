@@ -105,7 +105,7 @@ export default function Slot({ label, colorVar, data, revealed, onRegenSame, onR
 }
 
 function SlotContent({ data, colorVar, revealed }) {
-  const { instr, q, qProse, qCompact, qScale, a, fig, parts } = data;
+  const { instr, q, qProse, qWorded, qCompact, qScale, a, fig, parts } = data;
   const rowRef = useRef(null);
   const qRef = useRef(null);
   useFitToBox(qRef, rowRef, parts ? null : q, revealed);
@@ -131,8 +131,10 @@ function SlotContent({ data, colorVar, revealed }) {
               </div>
             ) : (
               <div ref={qRef} style={{ fontSize: `calc(${qProse ? pSize() : qSize(q, instr, qCompact, Boolean(fig), qScale)} * var(--fit, 1))` }}>
-                {qProse
-                  ? <Prose text={q} />
+                {/* A worded questionMath keeps its display size (qSize, from
+                    the LaTeX) but is set as prose, like questionText. */}
+                {qProse || qWorded
+                  ? <Prose text={qProse ? q : qWorded} />
                   : <MathDisplay math={q} />}
               </div>
             )}
