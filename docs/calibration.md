@@ -841,12 +841,20 @@ conversion first, the number of pieces from a plank, glasses from a jug or
 bags from a sack (11C.1 question 3). Never exactly one unit, which reads as
 a definition rather than a question.
 
-**Area and volume units** — 9C.1, 11B.1, 11C.2. Foundation: area units, the
-length factor squared (1 m² = 100 × 100 cm²). Core: volume units, the length
-factor cubed, or volume to capacity (1 litre = 1000 cm³, 1 m³ = 1000
-litres). Stretch: a rectangle's area in cm² with one side in metres (9C.1
-question 3), or a tank's capacity in litres with one edge in metres
-(Example 12). Hectares are left out: the syllabus does not use them.
+**Area units** — 9C.1, syllabus E6.1 ("cm² ↔ m²"). Its own skill since
+the user asked for more area conversion. Foundation: one step along km²,
+m², cm², mm², the length factor squared (1 m² = 100 × 100 cm²). Core: two
+steps through the unit between, mm² and m² (and now and then cm² and km²),
+the rule written out step by step. Stretch: a field's area in m² with one
+side in kilometres, a sheet's area in m² from centimetres (9C.1 question
+3), or how many square tiles of so many cm² cover so many m² (question 5).
+Hectares are left out: the syllabus does not use them.
+
+**Volume and capacity units** (`convert-area-volume`, the id older than the
+split) — 11B.1, 11C.2. Foundation: volume units, the length factor cubed.
+Core: volume to capacity (1 litre = 1000 cm³, 1 m³ = 1000 litres).
+Stretch: a tank's capacity in litres with one edge in metres (Example 12),
+or a box's volume in m³ from edges in centimetres.
 
 ## Equations with x in the denominator — Haese 3B
 

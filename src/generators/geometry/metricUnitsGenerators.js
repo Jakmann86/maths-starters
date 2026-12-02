@@ -5,9 +5,11 @@
 //
 //   convert-units        length, mass and capacity: one step, then two
 //                        steps, then a problem needing a conversion first
-//   convert-area-volume  area units, then volume units and capacity, then
-//                        an area or a tank's capacity from sides in
-//                        different units
+//   convert-area         area units: one step, two steps, then a field,
+//                        a sheet or a floor of tiles
+//   convert-area-volume  volume units, then volume and capacity, then a
+//                        tank's capacity or a box's volume from edges in
+//                        other units
 //
 // Every amount is made as a whole number of the smallest unit in play and
 // divided down, so no conversion is a floating-point accident.
@@ -129,18 +131,111 @@ export const generateConvertUnits = (options = {}) => {
   }
 };
 
+/* --------------------------------------------------------- convert-area */
+//
+// Area units, Haese 9C and syllabus E6.1 ("between different units of
+// area, e.g. cm² ↔ m²"): the chain km², m², cm², mm², each step a length
+// step squared. Hectares are left out, as the syllabus leaves them out.
+//
+//   foundation  one step along the chain, either way
+//   core        two steps, through the unit between: mm² and m², cm² and
+//               km²
+//   stretch     a problem: a rectangle's area in a unit its sides are not
+//               in (a field in m² with one side in km, a sheet in m² from
+//               centimetres), or how many tiles of so many cm² cover so
+//               many m²
+
+// The chain, largest first, and how many of the next unit make one.
+const AREA_CHAIN = [['km', 1000000], ['m', 10000], ['cm', 100], ['mm', null]];
+const areaTex = (unit) => `\\text{${unit}}^2`;
+const areaAmt = (v, unit) => `${num(v)}\\ ${areaTex(unit)}`;
+
+export const generateConvertArea = (options = {}) => {
+  const { difficulty = 'core' } = options;
+  const metadata = { topic: 'convert-area', difficulty };
+  const down = _.random(0, 1) === 1;
+
+  for (;;) {
+    if (difficulty !== 'stretch') {
+      const span = difficulty === 'foundation' ? 1 : 2;
+      const i = _.random(0, AREA_CHAIN.length - 1 - span);
+      const large = AREA_CHAIN[i][0], small = AREA_CHAIN[i + span][0];
+      const steps = AREA_CHAIN.slice(i, i + span).map((c) => c[1]);
+      const per = steps.reduce((a, b) => a * b, 1);
+      // Made as a whole number of the small unit, then divided down.
+      const S = _.random(2, 999) * 10 ** _.random(0, 7);
+      const L = S / per;
+      if (!places(L, 4) || L < 0.0001 || L === 1 || S > 99000000 || L > 9999) continue;
+      const rule = span === 1
+        ? `1\\ ${areaTex(large)} = ${per}\\ ${areaTex(small)}`
+        : `1\\ ${areaTex(large)} = ${steps[0]}\\ ${areaTex(AREA_CHAIN[i + 1][0])} = ${steps.join(' \\times ')} = ${per}\\ ${areaTex(small)}`;
+      return {
+        instruction: 'Convert',
+        questionMath: down ? `${areaAmt(L, large)} \\to ${areaTex(small)}` : `${areaAmt(S, small)} \\to ${areaTex(large)}`,
+        answer: num(down ? S : L), answerUnits: areaTex(down ? small : large),
+        workingOut: [rule, down ? `${num(L)} \\times ${per} = ${num(S)}` : `${num(S)} \\div ${per} = ${num(L)}`].join(NL),
+        metadata,
+      };
+    }
+
+    const kind = _.random(0, 2);
+    if (kind === 0) {
+      // A field: one side in kilometres, one in metres; its area in m².
+      const a = _.random(2, 30) * 100, b = _.random(3, 90) * 10; // m
+      const km = a / 1000;
+      if (!places(km, 2)) continue;
+      const [l, w] = _.shuffle([`${num(km)} km`, `${b} m`]);
+      return {
+        instruction: 'Find the area of the field, in square metres',
+        answer: String(a * b), answerUnits: areaTex('m'),
+        workingOut: [`${amount(km, 'km')} = ${amount(a, 'm')}`, `A = ${a} \\times ${b} = ${a * b}`].join(NL),
+        visualization: { type: 'rectangle', l, w },
+        metadata,
+      };
+    }
+    if (kind === 1) {
+      // A sheet measured in centimetres; its area in square metres.
+      const a = _.random(4, 40) * 10, b = _.random(4, 40) * 10; // cm
+      const m2 = (a * b) / 10000;
+      if (a === b || !places(m2, 3)) continue;
+      return {
+        instruction: 'Find the area of the rectangle, in square metres',
+        answer: num(m2), answerUnits: areaTex('m'),
+        workingOut: [
+          `${amount(a, 'cm')} = ${amount(a / 100, 'm')}, \\ ${amount(b, 'cm')} = ${amount(b / 100, 'm')}`,
+          `A = ${num(a / 100)} \\times ${num(b / 100)} = ${num(m2)}`,
+        ].join(NL),
+        visualization: { type: 'rectangle', l: `${a} cm`, w: `${b} cm` },
+        metadata,
+      };
+    }
+    // How many square tiles of so many cm² cover a floor of so many m².
+    const side = _.sample([10, 20, 25, 40, 50]); // cm
+    const tile = side * side;
+    const floor = _.random(4, 60) / 2; // m², whole or a half
+    const count = (floor * 10000) / tile;
+    if (!Number.isInteger(count) || count > 2000) continue;
+    return {
+      instruction: 'Find how many',
+      questionText: `Square tiles each have an area of ${tile} cm². How many tiles are needed to cover a floor of ${num(floor)} m²?`,
+      answer: String(count), answerUnits: 'tiles',
+      workingOut: [`${areaAmt(floor, 'm')} = ${num(floor)} \\times 10000 = ${areaAmt(floor * 10000, 'cm')}`, `${num(floor * 10000)} \\div ${tile} = ${count}`].join(NL),
+      metadata,
+    };
+  }
+};
+
 /* -------------------------------------------------- convert-area-volume */
 //
-//   foundation  area units: the length factor, squared
-//   core        volume units (the length factor, cubed), or volume and
-//               capacity: 1 litre = 1000 cm³, 1 m³ = 1000 litres
-//   stretch     a rectangle's area, or a tank's capacity in litres, from
-//               sides given in different units
+// Volume and capacity units, Haese 11B-11C (the skill id is older than the
+// split: area units are convert-area now).
+//
+//   foundation  volume units: the length factor, cubed
+//   core        volume and capacity: 1 litre = 1000 cm³, 1 m³ = 1000 litres
+//   stretch     a tank's capacity in litres from edges in different units,
+//               or a box's volume in m³ from edges in centimetres
 
-// [small, large, length factor]
-const AREA = [['mm', 'cm', 10], ['cm', 'm', 100], ['m', 'km', 1000]];
 const VOLUME = [['mm', 'cm', 10], ['cm', 'm', 100]];
-const sq = (unit) => `\\text{${unit}}^2`;
 const cu = (unit) => `\\text{${unit}}^3`;
 
 export const generateConvertAreaVolume = (options = {}) => {
@@ -150,22 +245,18 @@ export const generateConvertAreaVolume = (options = {}) => {
   const pick = _.random(0, 1);
 
   for (;;) {
-    if (difficulty === 'foundation' || (difficulty === 'core' && pick === 0)) {
-      const area = difficulty === 'foundation';
-      const [small, large, f] = _.sample(area ? AREA : VOLUME);
-      const power = area ? 2 : 3;
-      const per = f ** power;
-      const S = _.random(2, 999) * 10 ** _.random(0, power === 2 ? 4 : 5);
+    if (difficulty === 'foundation') {
+      const [small, large, f] = _.sample(VOLUME);
+      const per = f ** 3;
+      const S = _.random(2, 999) * 10 ** _.random(0, 5);
       const L = S / per;
-      if (!places(L, 3) || L < 0.01 || L === 1 || S > (area ? 500000 : 5000000)) continue;
-      const mark = area ? sq : cu;
-      const factors = Array(power).fill(f).join(' \\times ');
+      if (!places(L, 3) || L < 0.01 || L === 1 || S > 5000000) continue;
       return {
         instruction: 'Convert',
-        questionMath: down ? `${num(L)}\\ ${mark(large)} \\to ${mark(small)}` : `${num(S)}\\ ${mark(small)} \\to ${mark(large)}`,
-        answer: num(down ? S : L), answerUnits: mark(down ? small : large),
+        questionMath: down ? `${num(L)}\\ ${cu(large)} \\to ${cu(small)}` : `${num(S)}\\ ${cu(small)} \\to ${cu(large)}`,
+        answer: num(down ? S : L), answerUnits: cu(down ? small : large),
         workingOut: [
-          `1\\ ${mark(large)} = ${factors} = ${per}\\ ${mark(small)}`,
+          `1\\ ${cu(large)} = ${f} \\times ${f} \\times ${f} = ${per}\\ ${cu(small)}`,
           down ? `${num(L)} \\times ${per} = ${num(S)}` : `${num(S)} \\div ${per} = ${num(L)}`,
         ].join(NL),
         metadata,
@@ -191,19 +282,19 @@ export const generateConvertAreaVolume = (options = {}) => {
 
     // stretch
     if (pick === 0) {
-      // A rectangle, one side in metres and one in centimetres, its area
-      // in square centimetres.
-      const a = _.random(2, 40) * 5; // cm, given in metres
-      const b = _.random(2, 90); // cm
-      const m = a / 100;
-      if (a === b || !places(m, 2)) continue;
-      const area = a * b;
-      const [l, w] = _.shuffle([`${num(m)} m`, `${b} cm`]);
+      // A box measured in centimetres; its volume in cubic metres.
+      const [a, b, c] = [_.random(3, 30) * 10, _.random(3, 30) * 10, _.random(3, 30) * 10];
+      const m3 = (a * b * c) / 1e6;
+      if (!places(m3, 3) || new Set([a, b, c]).size < 3) continue;
+      const [ma, mb, mc] = [a, b, c].map((v) => v / 100);
       return {
-        instruction: 'Find the area of the rectangle, in square centimetres',
-        answer: String(area), answerUnits: sq('cm'),
-        workingOut: [`${amount(m, 'm')} = ${amount(a, 'cm')}`, `A = ${a} \\times ${b} = ${area}`].join(NL),
-        visualization: { type: 'rectangle', l, w },
+        instruction: 'Find the volume of the box, in cubic metres',
+        answer: num(m3), answerUnits: cu('m'),
+        workingOut: [
+          [a, b, c].map((v) => `${amount(v, 'cm')} = ${amount(v / 100, 'm')}`).join(', \\ '),
+          `V = ${num(ma)} \\times ${num(mb)} \\times ${num(mc)} = ${num(m3)}`,
+        ].join(NL),
+        visualization: { type: 'cuboid', l: `${a} cm`, d: `${b} cm`, h: `${c} cm` },
         metadata,
       };
     }
