@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import MathDisplay, { Prose } from '../components/MathDisplay.jsx';
 import Figure from '../components/Figure.jsx';
-import { buildSheets, PRESETS, MAX_VERSIONS } from './buildSheets.js';
+import { buildSheets, PRESETS, MAX_VERSIONS, isTall } from './buildSheets.js';
 import './print.css';
 
 // The print screen. It opens over the board and prints through the browser's
@@ -161,6 +161,9 @@ function Sheet({ sheet, header, half }) {
 // the body is stretched to the cell whatever is inside it, so the swap
 // changes no box size. A MutationObserver sees it, as in Slot.jsx.
 const FIT_MIN = 0.65;
+// How far a figure shrinks to fit before the text does: from the --fig-h
+// of print.css to about the size it had before figures were enlarged.
+const FIG_FIT_MIN = 0.8;
 
 function useFitToCell() {
   const cell = useRef(null);
@@ -169,23 +172,40 @@ function useFitToCell() {
     const el = cell.current;
     if (!el) return undefined;
     const fit = () => {
-      let f = 1;
+      let f = 1, g = 1;
       el.style.setProperty('--fit', '1');
+      el.style.setProperty('--fig-fit', '1');
       // Too tall, or too wide: a line that cannot wrap (a long \\text{}, a
       // KaTeX line) is as much a misfit as a tall figure.
-      const over = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+      // The body is checked too: a line a few pixels too wide for the body
+      // spills inside the cell's padding, where the cell alone misses it.
+      const inner = body.current;
+      const over = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1
+        || (inner && inner.scrollWidth > inner.clientWidth + 1);
+      // The figure gives way first, down to FIG_FIT_MIN of its size, before
+      // anything else shrinks: a figure is drawn as big as its cell allows,
+      // and the text never pays for it.
+      while (over() && g > FIG_FIT_MIN + 1e-9) {
+        g = Math.round((g - 0.04) * 100) / 100;
+        el.style.setProperty('--fig-fit', String(g));
+      }
       while (over() && f > FIT_MIN + 1e-9) {
         f = Math.round((f - 0.05) * 100) / 100;
         el.style.setProperty('--fit', String(f));
       }
       el.dataset.fit = String(f);
+      el.dataset.figFit = String(g);
     };
     fit();
+    // A web font arriving (KaTeX's, requested only once a line uses it)
+    // changes widths without changing the DOM or the cell's size, so
+    // neither observer sees it.
+    document.fonts?.addEventListener?.('loadingdone', fit);
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     const mo = new MutationObserver(fit);
     mo.observe(body.current, { childList: true, subtree: true, characterData: true });
-    return () => { ro.disconnect(); mo.disconnect(); };
+    return () => { ro.disconnect(); mo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', fit); };
   }, []);
   return { cell, body };
 }
@@ -204,7 +224,7 @@ export function PrintQuestion({ n, item, answers }) {
   const { instr, q, qProse, qWorded, parts, a, fig } = item.view;
   const { cell, body } = useFitToCell();
   return (
-    <div className={`pq${item.tall ? ' pq--tall' : ''}`} ref={cell} data-skill={item.skillId} data-band={item.band}>
+    <div className={`pq${item.tall ? ' pq--tall' : ''}${isTall(item.view) ? ' pq--grid' : ''}`} ref={cell} data-skill={item.skillId} data-band={item.band}>
       <div className="pq-num">{n}</div>
       <div className="pq-body" ref={body}>
         {instr && <div className="pq-instr">{instr}</div>}

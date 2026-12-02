@@ -141,11 +141,17 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  --fig-h: 36mm;
+  --fig-h: 40mm;
 }
 
 .print-sheet--half {
-  --fig-h: 30mm;
+  --fig-h: 32mm;
+}
+
+/* A grid or graph on an exit ticket, where students plot, shade or draw:
+   as tall as the cell allows beside its question. */
+.print-sheet--half .pq--grid {
+  --fig-h: 38mm;
 }
 
 .print-sheet-head {
@@ -265,6 +271,13 @@
   min-width: 0;
 }
 
+/* A line of maths cannot wrap, so a question never shrinks narrower than
+   its widest line: when the figure leaves less room than that, the row
+   wraps and the question drops underneath, rather than spilling sideways. */
+.pq-row > .pq-q {
+  min-width: min(min-content, 100%);
+}
+
 .pq-fig {
   flex: 0 1 auto;
   min-width: 0;
@@ -275,8 +288,8 @@
    paper it is sized by height instead, and its width follows its viewBox. */
 .pq-fig .fig-svg {
   width: auto !important;
-  height: calc(var(--fig-h) * var(--fit, 1)) !important;
-  max-height: calc(var(--fig-h) * var(--fit, 1)) !important;
+  height: calc(var(--fig-h) * var(--fit, 1) * var(--fig-fit, 1)) !important;
+  max-height: calc(var(--fig-h) * var(--fit, 1) * var(--fig-fit, 1)) !important;
   max-width: 100% !important;
   margin: 0 !important;
 }
@@ -286,7 +299,7 @@
    figure can be about twice the height of any other. */
 .pq--tall {
   grid-row: span 2;
-  --fig-h: 78mm;
+  --fig-h: 82mm;
 }
 
 .pq--tall .pq-row {
