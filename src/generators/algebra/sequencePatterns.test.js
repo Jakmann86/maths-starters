@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import Figure from '../../components/Figure.jsx';
 import {
   generateSequencePatternQuadratic,
   generateSequencePatternArithmetic,
@@ -55,11 +58,61 @@ describe('the other pattern questions', () => {
     }
   });
 
-  it('arithmetic counts what is drawn: squares, dots or tiles', () => {
-    const UNIT = { 'matchstick-squares': 'squares', 'dot-row': 'dots', 'tile-squares': 'tiles' };
-    for (let i = 0; i < 500; i += 1) {
-      const q = generateSequencePatternArithmetic({ difficulty: 'foundation' });
-      expect(q.questionText).toContain(UNIT[q.visualization.motif]);
+});
+
+// The arithmetic pattern, checked against the drawing itself: the figure is
+// rendered and its marks counted term by term, so a figure and a generator
+// that disagree about how many sticks or dots a term has cannot pass.
+const marksPerTerm = (fig) => {
+  const html = renderToStaticMarkup(createElement(Figure, { fig, color: 'red', shown: false }));
+  const groups = [...html.matchAll(/<g transform="translate\([^)]*\)">(.*?)<\/g>/g)].map((m) => m[1]);
+  return groups.map((g) => (g.match(/<(line|circle|rect)\b/g) ?? []).length);
+};
+
+describe('arithmetic growing pattern', () => {
+  it.each(BANDS)('%s: the answer follows from the marks drawn', (difficulty) => {
+    const seen = new Set();
+    const motifs = new Set();
+    for (let i = 0; i < RUNS; i += 1) {
+      const q = generateSequencePatternArithmetic({ difficulty });
+      const f = q.visualization;
+      expect(f.type).toBe('growing-pattern');
+      motifs.add(f.motif);
+      const drawn = marksPerTerm(f);
+      expect(drawn).toHaveLength(3);
+      const step = drawn[1] - drawn[0];
+      expect(drawn[2] - drawn[1]).toBe(step);
+      const c = drawn[0] - step;
+      // The bands' steps: 2 to 5, then 4 to 9.
+      expect(step).toBeGreaterThanOrEqual(difficulty === 'foundation' ? 2 : 4);
+      expect(step).toBeLessThanOrEqual(difficulty === 'foundation' ? 5 : 9);
+      expect(c).toBeGreaterThanOrEqual(0);
+      const countAt = (n) => step * n + c;
+      // The unit named is what is drawn.
+      const unit = { matchsticks: 'matchsticks', arms: 'dots', columns: f.mark === 'tile' ? 'tiles' : 'dots' }[f.motif];
+      if (difficulty !== 'stretch') expect(q.questionText).toContain(` ${unit}`);
+      const t = q.questionText;
+      seen.add(t + JSON.stringify(f));
+      if (difficulty === 'foundation') {
+        const n = Number(t.match(/term (\d+)\?/)[1]);
+        expect(q.answer).toBe(String(countAt(n)));
+      } else if (difficulty === 'core') {
+        const count = Number(t.match(/uses (\d+) /)[1]);
+        const n = Number(q.answer.match(/(\d+)$/)[1]);
+        expect(countAt(n)).toBe(count);
+      } else {
+        const n = Number(t.match(/term number (\d+)/)[1]);
+        const [rule, value] = q.answer.split('\n');
+        expect(rule).toBe(c === 0 ? `a_n = ${step}n` : `a_n = ${step}n + ${c}`);
+        expect(value).toBe(`a_{${n}} = ${countAt(n)}`);
+      }
+      expect(q.workingOut.split('\n')[0]).toBe(`\\text{terms shown: } ${drawn.join(', ')}`);
     }
+    // Every motif a band's steps allow is seen.
+    expect([...motifs].sort()).toEqual(['arms', 'columns', 'matchsticks']);
+    // Foundation's term 4 to 6 of a pattern with a step of 2 to 5 is a small
+    // pool, and the ask is the same kind each time; Core and Stretch range
+    // over more steps and terms.
+    expect(seen.size).toBeGreaterThanOrEqual({ foundation: 150, core: 500, stretch: 500 }[difficulty]);
   });
 });
