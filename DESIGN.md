@@ -197,6 +197,9 @@ scale rule and the 3D conventions.
 reveal.
 A `table` with a `solution` (cells left blank in `rows`, filled in the slot
 hue on reveal) follows the same rule, for the same reason.
+A `big` table (the two-way table) takes up to 0.8 of the big width and hugs
+its drawing, so a three-group table's numbers stay readable from the back
+and the question beside it always keeps a column.
 
 New figures follow the same construction — a `figNode` branch returning
 `svg([...], w, h, key, big, shown)`. Never introduce a charting or geometry
