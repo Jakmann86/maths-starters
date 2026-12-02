@@ -7,16 +7,17 @@
 
 import { describe, expect, it } from 'vitest';
 import { BANDS, sample, report, mutants, generic, bandMove } from '../harness.check';
-import { checkConvertUnits, checkConvertAreaVolume } from './metricUnitsGenerators.check';
+import { checkConvertUnits, checkConvertArea, checkConvertAreaVolume } from './metricUnitsGenerators.check';
 import { skillsInTopic, strandOf } from '../../curriculum/skills';
 
 const N = 6000;
-const CHECKS = { 'convert-units': checkConvertUnits, 'convert-area-volume': checkConvertAreaVolume };
+const CHECKS = { 'convert-units': checkConvertUnits, 'convert-area': checkConvertArea, 'convert-area-volume': checkConvertAreaVolume };
 const check = (q, band) => CHECKS[q.metadata?.topic]?.(q, band) ?? (() => { throw new Error('topic'); })();
 
 const KINDS = {
   'convert-units': { foundation: ['to a larger unit', 'to a smaller unit'], core: ['to a larger unit', 'to a smaller unit'], stretch: ['capacity', 'length', 'mass'] },
-  'convert-area-volume': { foundation: ['to a larger unit', 'to a smaller unit'], core: ['volume to capacity', 'volume units'], stretch: ['rectangle', 'tank'] },
+  'convert-area': { foundation: ['to a larger unit', 'to a smaller unit'], core: ['to a larger unit', 'to a smaller unit'], stretch: ['field', 'sheet', 'tiles'] },
+  'convert-area-volume': { foundation: ['to a larger unit', 'to a smaller unit'], core: ['to a larger unit', 'to a smaller unit'], stretch: ['box', 'tank'] },
 };
 
 // Distinct questions in 6,000, with each floor a little under what is
@@ -24,7 +25,8 @@ const KINDS = {
 // that converts cleanly: about 900 in all, the one small pool here.
 const FLOOR = {
   'convert-units': { foundation: 4700, core: 4500, stretch: 840 },
-  'convert-area-volume': { foundation: 4400, core: 5000, stretch: 5000 },
+  'convert-area': { foundation: 4800, core: 3800, stretch: 2700 },
+  'convert-area-volume': { foundation: 4000, core: 4400, stretch: 5000 },
 };
 
 describe('metric units', () => {
@@ -52,7 +54,7 @@ describe('metric units', () => {
       },
       'the target unit changed': (q) => {
         if (!q.questionMath) return false;
-        const swaps = [['\\to \\text{m}$', '\\to \\text{cm}'], ['\\to \\text{cm}^2', '\\to \\text{mm}^2'], ['\\to \\text{litres}', '\\to \\text{cm}^3'], ['\\to \\text{kg}', '\\to \\text{g}']];
+        const swaps = [['\\to \\text{m}$', '\\to \\text{cm}'], ['\\to \\text{cm}^2', '\\to \\text{mm}^2'], ['\\to \\text{m}^2', '\\to \\text{km}^2'], ['\\to \\text{m}^3', '\\to \\text{cm}^3'], ['\\to \\text{litres}', '\\to \\text{cm}^3'], ['\\to \\text{kg}', '\\to \\text{g}']];
         const hit = swaps.find(([a]) => new RegExp(a.replace(/[\\^$]/g, (c) => (c === '$' ? '$' : `\\${c}`))).test(q.questionMath));
         if (!hit) return false;
         q.questionMath = q.questionMath.replace(hit[0].replace('$', ''), hit[1]);
@@ -60,8 +62,8 @@ describe('metric units', () => {
       'an edge relabelled in the other unit': (q) => {
         const f = q.visualization;
         if (!f) return false;
-        const key = ['l', 'w', 'd', 'h'].find((k) => / m$/.test(f[k] ?? ''));
-        f[key] = f[key].replace(/ m$/, ' cm');
+        const key = ['l', 'w', 'd', 'h'].find((k) => / c?m$/.test(f[k] ?? ''));
+        f[key] = / cm$/.test(f[key]) ? f[key].replace(/ cm$/, ' mm') : f[key].replace(/ m$/, ' cm');
       },
       'the answer unit changed': (q) => {
         if (!q.answerUnits) return false;

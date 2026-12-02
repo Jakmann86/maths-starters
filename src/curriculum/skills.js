@@ -1136,8 +1136,14 @@ export const skills = {
     generate: (opts) => metric.generateConvertUnits(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
+  'convert-area': {
+    label: 'Area units',
+    topic: 'Units and time',
+    generate: (opts) => metric.generateConvertArea(opts),
+    difficulties: ['foundation', 'core', 'stretch'],
+  },
   'convert-area-volume': {
-    label: 'Area and volume units',
+    label: 'Volume and capacity units',
     topic: 'Units and time',
     generate: (opts) => metric.generateConvertAreaVolume(opts),
     difficulties: ['foundation', 'core', 'stretch'],

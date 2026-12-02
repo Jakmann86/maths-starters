@@ -78,6 +78,63 @@ export function checkConvertUnits(q, band) {
   return must(false, `a problem the skill sets: ${t}`);
 }
 
+/* --------------------------------------------------------- convert-area */
+
+// The area chain, smallest first: neighbours are one step apart.
+const AREA_LADDER = ['mm^2', 'cm^2', 'm^2', 'km^2'];
+const sideIn = (label, units) => {
+  const m = /^([\d.]+) ([a-z]+)$/.exec(label ?? '');
+  must(m && units.includes(m[2]), `a side in ${units.join(' or ')}: ${label}`);
+  return { v: Number(m[1]), unit: m[2], mm: Number(m[1]) * UNITS[m[2]][1] };
+};
+
+export function checkConvertArea(q, band) {
+  const w = common(q, 'convert-area', band);
+
+  if (band !== 'stretch') {
+    must(q.instruction === 'Convert' && !q.visualization && !q.questionText, 'instruction');
+    const c = conversion(q.questionMath);
+    must(UNITS[c.from][0] === 'area', 'area units');
+    must(q.answer === num(c.value) && q.answerUnits === c.toTex, `answer ${q.answer} ${q.answerUnits}, expected ${num(c.value)} ${c.toTex}`);
+    must(c.x !== 1 && c.value !== 1 && w.length === 2, 'never one unit; the rule then the calculation');
+    // The calculation: the amount, times or divided by the factor between
+    // the two units, and the answer.
+    const ratio = UNITS[c.from][1] / UNITS[c.to][1];
+    const calc = ratio > 1 ? `${num(c.x)} \\times ${num(ratio)} = ${q.answer}` : `${num(c.x)} \\div ${num(1 / ratio)} = ${q.answer}`;
+    must(close(Number(q.answer), c.value) && w[1] === calc, `the calculation: ${calc}`);
+    const apart = Math.abs(AREA_LADDER.indexOf(c.from) - AREA_LADDER.indexOf(c.to));
+    must(apart === (band === 'foundation' ? 1 : 2), `${band === 'foundation' ? 'one step' : 'two steps'}: ${c.from} to ${c.to}`);
+    return { kind: UNITS[c.to][1] < UNITS[c.from][1] ? 'to a smaller unit' : 'to a larger unit' };
+  }
+
+  const f = q.visualization;
+  if (!f) {
+    must(q.instruction === 'Find how many' && !q.questionMath, 'a problem in words');
+    const m = /^Square tiles each have an area of (\d+) cm²\. How many tiles are needed to cover a floor of ([\d.]+) m²\?$/.exec(q.questionText ?? '');
+    must(m, `the tiles problem: ${q.questionText}`);
+    const count = (Number(m[2]) * UNITS['m^2'][1]) / (Number(m[1]) * UNITS['cm^2'][1]);
+    must(Number.isInteger(Math.round(count * 1e9) / 1e9) && close(count, Math.round(count)), 'a whole number of tiles');
+    must(q.answer === String(Math.round(count)) && q.answerUnits === 'tiles', `answer ${q.answer}, expected ${count}`);
+    must(Math.sqrt(Number(m[1])) % 1 === 0, 'a square tile has a square number of cm²');
+    return { kind: 'tiles' };
+  }
+  must(f.type === 'rectangle' && !q.questionMath && !q.questionText, 'a rectangle carries the question');
+  if (q.instruction === 'Find the area of the field, in square metres') {
+    const [a, b] = [sideIn(f.l, ['m', 'km']), sideIn(f.w, ['m', 'km'])];
+    must(new Set([a.unit, b.unit]).size === 2, 'one side in kilometres, one in metres');
+    const sqm = (a.mm * b.mm) / UNITS['m^2'][1];
+    must(Number.isInteger(sqm) && q.answer === String(sqm) && q.answerUnits === '\\text{m}^2', `answer ${q.answer}, expected ${sqm} m²`);
+    const inKm = [a, b].find((e) => e.unit === 'km');
+    must(w[0] === `${num(inKm.v)}\\text{ km} = ${num(inKm.mm / 1000)}\\text{ m}`, 'the kilometres changed to metres first');
+    return { kind: 'field' };
+  }
+  must(q.instruction === 'Find the area of the rectangle, in square metres', 'instruction');
+  const [a, b] = [sideIn(f.l, ['cm']), sideIn(f.w, ['cm'])];
+  const m2 = (a.mm * b.mm) / UNITS['m^2'][1];
+  must(q.answer === num(m2) && q.answerUnits === '\\text{m}^2', `answer ${q.answer}, expected ${num(m2)} m²`);
+  return { kind: 'sheet' };
+}
+
 /* -------------------------------------------------- convert-area-volume */
 
 const lengthOf = (label) => {
@@ -92,35 +149,29 @@ export function checkConvertAreaVolume(q, band) {
   if (band !== 'stretch') {
     must(q.instruction === 'Convert' && !q.visualization, 'instruction');
     const c = conversion(q.questionMath);
-    const kind = UNITS[c.from][0];
+    must(UNITS[c.from][0] === 'volume', 'volume or capacity');
     must(q.answer === num(c.value) && q.answerUnits === c.toTex, `answer ${q.answer} ${q.answerUnits}, expected ${num(c.value)} ${c.toTex}`);
     must(c.x !== 1 && c.value !== 1 && w.length === 2, 'never one unit; the rule then the calculation');
+    const litres = [c.from, c.to].includes('litres');
     if (band === 'foundation') {
-      must(kind === 'area', 'area units');
-      // Neighbouring length units, squared.
-      must(steps(c.from.replace('^2', ''), c.to.replace('^2', '')) === 1, 'one length step');
+      must(!litres && steps(c.from.replace('^3', ''), c.to.replace('^3', '')) === 1, 'Foundation: one length step, cubed');
       return { kind: UNITS[c.to][1] < UNITS[c.from][1] ? 'to a smaller unit' : 'to a larger unit' };
     }
-    must(kind === 'volume', 'volume or capacity');
-    const litres = [c.from, c.to].includes('litres');
-    if (!litres) must(steps(c.from.replace('^3', ''), c.to.replace('^3', '')) === 1, 'one length step, cubed');
-    else must(['cm^3', 'm^3'].includes(litres && c.from === 'litres' ? c.to : c.from), 'litres with cm³ or m³');
-    return { kind: litres ? 'volume to capacity' : 'volume units' };
+    must(litres && ['cm^3', 'm^3'].includes(c.from === 'litres' ? c.to : c.from), 'Core: litres with cm³ or m³');
+    return { kind: UNITS[c.to][1] < UNITS[c.from][1] ? 'to a smaller unit' : 'to a larger unit' };
   }
 
   const f = q.visualization;
   must(!q.questionMath && !q.questionText, 'the figure carries the question');
-  if (f?.type === 'rectangle') {
-    must(q.instruction === 'Find the area of the rectangle, in square centimetres', 'instruction');
-    const [a, b] = [lengthOf(f.l), lengthOf(f.w)];
-    must(new Set([a.unit, b.unit]).size === 2, 'one side in metres, one in centimetres');
-    const v = a.cm * b.cm;
-    must(Number.isInteger(v) && q.answer === String(v) && q.answerUnits === '\\text{cm}^2', `answer ${q.answer}, expected ${v}`);
-    return { kind: 'rectangle' };
-  }
-  must(f?.type === 'cuboid' && !f.unknown, 'a rectangle or a tank');
-  must(q.instruction === 'Find how many litres the tank holds', 'instruction');
+  must(f?.type === 'cuboid' && !f.unknown, 'a cuboid');
   const edges = [f.l, f.d, f.h].map(lengthOf);
+  if (q.instruction === 'Find the volume of the box, in cubic metres') {
+    must(edges.every((e) => e.unit === 'cm'), 'every edge in centimetres');
+    const m3 = edges.reduce((v, e) => v * e.cm, 1) / 1e6;
+    must(q.answer === num(m3) && q.answerUnits === '\\text{m}^3', `answer ${q.answer}, expected ${num(m3)}`);
+    return { kind: 'box' };
+  }
+  must(q.instruction === 'Find how many litres the tank holds', 'instruction');
   must(edges.filter((e) => e.unit === 'm').length === 1, 'one edge in metres, two in centimetres');
   const litres = edges.reduce((v, e) => v * e.cm, 1) / 1000;
   must(q.answer === num(litres) && q.answerUnits === 'litres', `answer ${q.answer}, expected ${num(litres)}`);
