@@ -279,8 +279,12 @@ again. Nothing is chosen afresh.
 - It prints through the browser (`window.print()`), so Save as PDF comes for
   free. No PDF library.
 
-On paper each question is a fixed cell. A question too big for its cell is
-shrunk, text and figure together, in 5% steps to no less than 65%.
+On paper each question is a fixed cell, and its figure is drawn as big as
+the cell allows. A question too big for its cell first shrinks its figure,
+to no less than 80%, and only then shrinks text and figure together, in 5%
+steps to no less than 65%: a bigger figure never costs the text its size.
+The fit runs again whenever a web font arrives, since KaTeX's fonts load
+only once a line uses them and change widths when they do.
 
 On a full page (practice, homework) a question whose figure is read off —
 a coordinate grid, transformation or vector grid, scatter graph, travel
@@ -288,7 +292,9 @@ graph or bearings (`TALL_FIGURES` in `buildSheets.js`) — takes a tall cell,
 two rows of its column, with the figure across the top at about twice the
 usual height. Pages are filled by the same placement the browser's grid
 uses, so a page holds up to eight cells, a tall question counting two. An
-exit ticket keeps its four equal cells.
+exit ticket keeps its four equal cells, and draws those figures taller
+than its others, beside their questions, since students plot, shade and
+draw on them.
 
 ## 8. Persistence
 
