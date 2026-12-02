@@ -2137,7 +2137,23 @@ export default function Figure({ fig, color, shown }) {
     // Six sides, four labelled. The two unlabelled ones are the bottom
     // (= a + c) and the left (= b + d), and deriving them is the skill —
     // so they are deliberately left blank, never labelled.
-    const A = [20, 20], B = [140, 20], C = [140, 90], D = [230, 90], E = [230, 160], F = [20, 160];
+    //
+    // Drawn roughly to scale from `dims` (a, b, c, d as numbers, the
+    // unknown's true value among them): each side is drawn v + 4 long, then
+    // the whole shape scaled to fit. Adding the same amount to every side
+    // keeps any two sides in order and any two pairs of sides too, so a
+    // 16 cm side is never drawn shorter than a 7 cm one, and the bottom
+    // (a + c) and the left (b + d) compare as their lengths do; it only
+    // stops a short side shrinking to a sliver. Without `dims` the shape
+    // keeps its old proportions.
+    const dims = fig.dims ?? { a: 12, b: 7, c: 9, d: 7 };
+    const f = (k) => dims[k] + 4;
+    const s = Math.min(250 / (f('a') + f('c')), 165 / (f('b') + f('d')));
+    const [wa, hb, wc, hd] = ['a', 'b', 'c', 'd'].map((k) => f(k) * s);
+    const FS = 20;
+    const wOf = (t) => (t ? labelWidthEm(String(t)) * FS : 0);
+    const L = 20, T = 30;
+    const A = [L, T], B = [L + wa, T], C = [L + wa, T + hb], D = [L + wa + wc, T + hb], E = [L + wa + wc, T + hb + hd], F = [L, T + hb + hd];
     const unknown = fig.unknown ?? null;
     const col = (k) => (k === unknown ? color : 'var(--ink)');
     const nodes = [
@@ -2150,12 +2166,29 @@ export default function Figure({ fig, color, shown }) {
         strokeLinejoin="round"
       />,
     ];
-    if (fig.a) nodes.push(figLabel('la', 80, 13, fig.a, 'middle', col('a')));
-    if (fig.b) nodes.push(figLabel('lb', 148, 60, fig.b, 'start', col('b')));
-    if (fig.c) nodes.push(figLabel('lc', 185, 82, fig.c, 'middle', col('c')));
-    if (fig.d) nodes.push(figLabel('ld', 238, 130, fig.d, 'start', col('d')));
-    if (fig.given) nodes.push(figLabel('lg', 100, 130, fig.given, 'middle'));
-    return svgWrap(nodes, 262, 175, 'ls', fig.big, shown);
+    // b beside the inner edge, c over the step. When the notch is short the
+    // two can meet, and then c moves right, clear of b.
+    const bBox = { x0: C[0] + 8, x1: C[0] + 8 + wOf(fig.b), y: T + hb / 2 + 7 };
+    let cx = C[0] + wc / 2, cAnchor = 'middle';
+    const cY = C[1] - 9;
+    if (fig.b && fig.c && Math.abs(cY - bBox.y) < 22 && cx - wOf(fig.c) / 2 < bBox.x1 + 8) {
+      cx = bBox.x1 + 12;
+      cAnchor = 'start';
+    }
+    const cRight = cAnchor === 'start' ? cx + wOf(fig.c) : cx + wOf(fig.c) / 2;
+    if (fig.a) nodes.push(figLabel('la', L + wa / 2, T - 9, fig.a, 'middle', col('a')));
+    if (fig.b) nodes.push(figLabel('lb', bBox.x0, bBox.y, fig.b, 'start', col('b')));
+    if (fig.c) nodes.push(figLabel('lc', cx, cY, fig.c, cAnchor, col('c')));
+    if (fig.d) nodes.push(figLabel('ld', E[0] + 8, D[1] + hd / 2 + 7, fig.d, 'start', col('d')));
+    if (fig.given) {
+      // Inside the shape: in the lower part when it is tall enough for a
+      // line of text, otherwise the upper part. Never outside, where it
+      // would read as the length of an unlabelled side.
+      const low = hd >= 34 || hb < hd;
+      nodes.push(figLabel('lg', low ? L + (wa + wc) / 2 : L + wa / 2, low ? T + hb + hd / 2 + 7 : T + hb / 2 + 7, fig.given, 'middle'));
+    }
+    const W = Math.max(E[0] + 8 + wOf(fig.d), cRight, B[0] + 8 + wOf(fig.b)) + 10;
+    return svgWrap(nodes, Math.round(W), Math.round(T + hb + hd + 16), 'ls', fig.big, shown);
   }
 
   if (fig.type === 'rectangle') {
