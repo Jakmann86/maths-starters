@@ -255,7 +255,9 @@ Established conventions:
   chart's sectors are in proportion, a stem-and-leaf's leaves line up into
   columns, a shape on a grid sits on the coordinates the question reads off
   it, a journey's corners sit on the gridlines it is read from, and a
-  number line's circles sit on the numbers they mark.
+  number line's circles sit on the numbers they mark. `growing-pattern`
+  and `dot-grid-pattern` are drawn to the pattern too: every stick, dot and
+  tile is one to count.
 
 ### 8. Generators are verified by substituting the answer back
 

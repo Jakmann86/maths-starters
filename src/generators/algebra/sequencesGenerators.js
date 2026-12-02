@@ -375,25 +375,53 @@ export const generateSequenceIsInSequenceArithmetic = (options = {}) => {
 };
 
 // generateSequencePatternArithmetic -------------------------------------------
-// "Continue the pattern" for arithmetic growth. Figure.jsx's
-// 'growing-pattern' case draws terms 1-3 for whichever motif is picked.
-const PATTERN_MOTIFS = ['matchstick-squares', 'dot-row', 'tile-squares'];
+// "Continue the pattern" for arithmetic growth (Haese 26B). Figure.jsx's
+// 'growing-pattern' draws terms 1 to 3 side by side, as a pattern whose
+// structure shows the step rather than a long row to count:
+//
+//   matchsticks  a chain of shapes sharing a side: triangles (step 2),
+//                squares (3), houses (4) or hexagons (5), one stick to start
+//   arms         a centre dot with two, three or four arms that each grow by
+//                one: an L, a T or a cross (step 2, 3 or 4), one dot to start
+//   columns      a block that grows by one column of `rows` marks, beside a
+//                post of 0 to 5 that does not change (any step, 2 to 9)
+//
+// Foundation steps run 2 to 5, Core and Stretch 4 to 9, so the bigger steps
+// are all columns. Each band asks something different of the same picture.
+// Foundation is a whole pool of about 165 questions (a step of 2 to 5, three
+// motifs, terms 4 to 6); Core sees about 600 and Stretch about 825.
+const motifFor = (step) => _.sample([
+  ...(step <= 5 ? ['matchsticks'] : []),
+  ...(step <= 4 ? ['arms'] : []),
+  'columns', 'columns',
+]);
 
 export const generateSequencePatternArithmetic = (options = {}) => {
   const { difficulty = 'core' } = options;
 
   const step = difficulty === 'foundation' ? _.random(2, 5) : _.random(4, 9);
-  const startCount = _.random(3, 8);
-  const motif = _.sample(PATTERN_MOTIFS);
-  const countAt = (n) => startCount + step * (n - 1);
+  const motif = motifFor(step);
+  let fig, c, unit;
+  if (motif === 'matchsticks') {
+    fig = { motif, sides: step + 1 };
+    c = 1;
+    unit = 'matchsticks';
+  } else if (motif === 'arms') {
+    fig = { motif, arms: step };
+    c = 1;
+    unit = 'dots';
+  } else {
+    const mark = _.sample(['dot', 'tile']);
+    c = _.random(0, 5);
+    fig = { motif, rows: step, post: c, mark };
+    unit = mark === 'tile' ? 'tiles' : 'dots';
+  }
+  const countAt = (n) => step * n + c;
   const shownCounts = [1, 2, 3].map(countAt);
-  // Named for what is drawn: the figure's marks are squares, dots or tiles, and
-  // a count of "matches" would not match a row of closed squares.
-  const unit = { 'matchstick-squares': 'squares', 'dot-row': 'dots', 'tile-squares': 'tiles' }[motif];
 
   let instruction, answer;
   if (difficulty === 'foundation') {
-    const askN = _.random(4, 5);
+    const askN = _.random(4, 6);
     instruction = `How many ${unit} are in term ${askN}?`;
     answer = `${countAt(askN)}`;
   } else if (difficulty === 'core') {
@@ -402,7 +430,6 @@ export const generateSequencePatternArithmetic = (options = {}) => {
     answer = `\\text{Term } ${askN}`;
   } else {
     const askN = _.random(15, 25);
-    const c = startCount - step;
     instruction = `Write a rule for the nth term, then find term number ${askN}`;
     answer = `${formatArithmeticRule(step, c)}` + NL + `a_{${askN}} = ${countAt(askN)}`;
   }
@@ -411,8 +438,8 @@ export const generateSequencePatternArithmetic = (options = {}) => {
     instruction: 'Study the pattern',
     questionText: instruction,
     answer,
-    workingOut: `\\text{terms shown: } ${shownCounts.join(', ')}`,
-    visualization: { type: 'growing-pattern', motif, step, startCount, counts: shownCounts, big: true },
+    workingOut: `\\text{terms shown: } ${shownCounts.join(', ')}` + NL + `\\text{each term adds } ${step}`,
+    visualization: { type: 'growing-pattern', ...fig, big: true },
     metadata: { topic: 'sequences-arithmetic-pattern', difficulty },
   };
 };

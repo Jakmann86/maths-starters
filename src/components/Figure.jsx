@@ -3299,40 +3299,103 @@ export default function Figure({ fig, color, shown }) {
   }
 
   if (fig.type === 'growing-pattern') {
-    // Terms 1-3 of an arithmetic "continue the pattern" question (Haese
-    // 26B), one row each, as small repeated marks whose count is exactly
-    // `counts[row]` — not a to-scale rebuild of a specific real construction
-    // (a genuine matchstick-squares chain needs step = 3 exactly; this
-    // generator's step is any 2-9), so each motif is a schematic stand-in
-    // for "this many units" rather than a literal count of matches. One cell
-    // size for all three rows, set by the longest (up to the upper 20s), so
-    // the marks don't change size from term to term. Each row is labelled and
-    // left-aligned, so the growth reads straight down the page.
-    const { motif, counts = [] } = fig;
-    if (!Array.isArray(counts) || counts.length < 1) return null;
-    const LEFT = 62;
-    const W = 360;
-    const rowY = [34, 95, 156].slice(0, counts.length);
-    const cell = Math.min(22, (W - LEFT - 4) / Math.max(...counts));
-    const nodes = [];
-    counts.forEach((n, row) => {
-      const y = rowY[row];
-      const startX = LEFT + cell / 2;
-      nodes.push(figLabel(`tm${row}`, 0, y + 6, `Term ${row + 1}`, 'start', 'var(--ink)', 17));
-      for (let i = 0; i < n; i++) {
-        const x = startX + i * cell;
-        if (motif === 'matchstick-squares') {
-          const s = cell * 0.82;
-          nodes.push(<rect key={`sq${row}-${i}`} x={x - s / 2} y={y - s / 2} width={s} height={s} fill="none" stroke="var(--ink)" strokeWidth={2.5} />);
-        } else if (motif === 'tile-squares') {
-          const s = cell * 0.6;
-          nodes.push(<rect key={`ts${row}-${i}`} x={x - s / 2} y={y - s / 2} width={s} height={s} fill="var(--ink)" />);
-        } else {
-          nodes.push(<circle key={`dt${row}-${i}`} cx={x} cy={y} r={Math.min(6, cell * 0.3)} fill="var(--ink)" />);
+    // Terms 1 to 3 of an arithmetic growing pattern (Haese 26B), side by
+    // side on a common baseline, each with its term number underneath. Each
+    // motif shows where the constant step comes from, so the pattern is
+    // something to reason about rather than a long row to count:
+    //   matchsticks  a chain of `sides`-gons sharing a side: triangles,
+    //                squares, houses or hexagons. Term n uses n shapes and
+    //                (sides - 1)n + 1 sticks.
+    //   arms         a centre dot with `arms` arms (2: an L, 3: a T, 4: a
+    //                cross) of n dots each: arms × n + 1 dots.
+    //   columns      a block `rows` high and n columns wide, beside a post
+    //                of `post` marks: rows × n + post. `mark` is 'dot' or
+    //                'tile'.
+    // Drawn to the pattern, like the data displays: every mark is counted.
+    const { motif } = fig;
+    const U = 19;                  // one dot pitch, or one matchstick
+    const R = 5.5;                 // dot radius
+    const GAP = 46;                // between terms
+    const BOTTOM = 30;             // baseline to term label
+    const ink = 'var(--ink)';
+    // Each term drawn about its own origin (x from 0, y up from 0), returning
+    // its nodes and width; the terms are then laid side by side.
+    const drawTerm = (n, t) => {
+      const out = [];
+      const dot = (x, y, k) => out.push(<circle key={`d${t}-${k}`} cx={x} cy={-y} r={R} fill={ink} />);
+      const tile = (x, y, k) => out.push(<rect key={`t${t}-${k}`} x={x - U * 0.42} y={-y - U * 0.42} width={U * 0.84} height={U * 0.84} fill={ink} />);
+      const stick = (x1, y1, x2, y2, k) => out.push(<line key={`s${t}-${k}`} x1={x1} y1={-y1} x2={x2} y2={-y2} stroke={ink} strokeWidth={3.5} strokeLinecap="round" />);
+      if (motif === 'matchsticks') {
+        const L = U * 1.6;
+        const sides = fig.sides;
+        const seen = new Set();
+        let k = 0;
+        // A stick drawn once: a shared side between two shapes is one stick.
+        const once = (x1, y1, x2, y2) => {
+          const key = [[x1, y1], [x2, y2]].map((p) => p.map((v) => v.toFixed(1)).join(',')).sort().join(';');
+          if (seen.has(key)) return;
+          seen.add(key);
+          stick(x1, y1, x2, y2, k += 1);
+        };
+        let w = 0;
+        for (let i = 0; i < n; i++) {
+          if (sides === 3) {
+            // Up and down triangles in a strip, alternately.
+            const x = (i * L) / 2, h = L * 0.866;
+            const pts = i % 2 === 0 ? [[x, 0], [x + L, 0], [x + L / 2, h]] : [[x, h], [x + L, h], [x + L / 2, 0]];
+            pts.forEach((p, a) => { const q = pts[(a + 1) % 3]; once(p[0], p[1], q[0], q[1]); });
+            w = x + L;
+          } else if (sides === 4) {
+            const x = i * L;
+            [[x, 0, x + L, 0], [x + L, 0, x + L, L], [x + L, L, x, L], [x, L, x, 0]].forEach((sg) => once(...sg));
+            w = x + L;
+          } else if (sides === 5) {
+            // A house: walls, floor and a two-stick roof.
+            const x = i * L, h = L, top = L + L * 0.6;
+            [[x, 0, x + L, 0], [x + L, 0, x + L, h], [x, h, x, 0], [x, h, x + L / 2, top], [x + L / 2, top, x + L, h]].forEach((sg) => once(...sg));
+            w = x + L;
+          } else {
+            // Hexagons point up, sharing upright sides.
+            const r = L, dx = r * 0.866, x = dx + i * 2 * dx, cy = r;
+            const pts = [0, 1, 2, 3, 4, 5].map((a) => [x + r * Math.cos(((90 + 60 * a) * Math.PI) / 180), cy + r * Math.sin(((90 + 60 * a) * Math.PI) / 180)]);
+            pts.forEach((p, a) => { const q = pts[(a + 1) % 6]; once(p[0], p[1], q[0], q[1]); });
+            w = x + dx;
+          }
         }
+        return { out, w };
       }
+      if (motif === 'arms') {
+        // Centre dot, then arms: right, up, left, down, in that order.
+        const DIRS = { 2: [[1, 0], [0, 1]], 3: [[-1, 0], [1, 0], [0, 1]], 4: [[-1, 0], [1, 0], [0, 1], [0, -1]] }[fig.arms];
+        const left = DIRS.some(([dx]) => dx < 0) ? n : 0;
+        const down = DIRS.some(([, dy]) => dy < 0) ? n : 0;
+        const cx = left * U, cy = down * U + R;
+        let k = 0;
+        dot(cx + R, cy, k += 1);
+        DIRS.forEach(([dx, dy]) => { for (let j = 1; j <= n; j++) dot(cx + R + dx * j * U, cy + dy * j * U, k += 1); });
+        const right = DIRS.some(([dx]) => dx > 0) ? n : 0;
+        return { out, w: (left + right) * U + 2 * R };
+      }
+      // columns
+      const mark = fig.mark === 'tile' ? tile : dot;
+      const off = U / 2;
+      let k = 0;
+      for (let j = 0; j < fig.post; j++) mark(off, off + j * U, k += 1);
+      const x0 = fig.post ? off + U * 1.7 : off;
+      for (let c = 0; c < n; c++) for (let r = 0; r < fig.rows; r++) mark(x0 + c * U, off + r * U, k += 1);
+      return { out, w: x0 + (n - 1) * U + off };
+    };
+    const terms = [1, 2, 3].map((n, t) => drawTerm(n, t));
+    const tall = { matchsticks: fig.sides === 5 ? U * 1.6 * 1.6 : fig.sides === 6 ? U * 1.6 * 2 : fig.sides === 3 ? U * 1.6 * 0.866 : U * 1.6, arms: (fig.arms === 4 ? 6 : 3) * U + 2 * R, columns: Math.max(fig.rows ?? 0, fig.post ?? 0) * U }[motif] ?? 0;
+    const TOP = 14, base = TOP + tall;
+    const nodes = [];
+    let x = 10;
+    terms.forEach(({ out, w }, t) => {
+      nodes.push(<g key={`g${t}`} transform={`translate(${x},${base})`}>{out}</g>);
+      nodes.push(figLabel(`tm${t}`, x + w / 2, base + BOTTOM, `Term ${t + 1}`, 'middle', ink, 17));
+      x += w + GAP;
     });
-    return svgWrap(nodes, W, 190, 'gp', fig.big, shown, false, 1, true);
+    return svgWrap(nodes, Math.round(x - GAP + 10), Math.round(base + BOTTOM + 8), 'gp', fig.big, shown, false, 1, true);
   }
 
   if (fig.type === 'dot-grid-pattern') {

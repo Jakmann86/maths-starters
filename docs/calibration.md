@@ -151,6 +151,13 @@ alone.
 - **Arithmetic sequences: use the nth term**: F the first five terms; C one
   far term; S which term has a value, or the rule from two terms some way
   apart.
+- **Arithmetic sequences: growing pattern** (Haese 26B): terms 1 to 3
+  drawn side by side as a pattern whose structure shows the step, not a long
+  row to count. Matchstick chains (triangles, squares, houses, hexagons:
+  step 2 to 5, one stick to start), a dot with two to four arms (an L, a T,
+  a cross), or a block growing a column at a time beside a fixed post (any
+  step). F term 4 to 6 (step 2 to 5); C which term uses a count; S the rule
+  and a far term (step 4 to 9).
 - **Formula substitution**: sixteen real formulae, not three. F substitute
   forward; C substitute then solve for the letter left; S rearrange first
   (a square or a root to undo), then substitute, to 3 s.f.
