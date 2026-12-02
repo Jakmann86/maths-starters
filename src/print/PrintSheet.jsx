@@ -201,7 +201,7 @@ const textOnly = (q) => {
 };
 
 export function PrintQuestion({ n, item, answers }) {
-  const { instr, q, qProse, parts, a, fig } = item.view;
+  const { instr, q, qProse, qWorded, parts, a, fig } = item.view;
   const { cell, body } = useFitToCell();
   return (
     <div className={`pq${item.tall ? ' pq--tall' : ''}`} ref={cell} data-skill={item.skillId} data-band={item.band}>
@@ -220,11 +220,12 @@ export function PrintQuestion({ n, item, answers }) {
           {parts ? (
             <div className="pq-parts">{parts.map((p) => <div key={p}>{p}</div>)}</div>
           ) : (
-            // A worded question is set as wrapping serif prose, as Slot.jsx
-            // does: a KaTeX \\text{} line never wraps.
+            // A worded question is set as wrapping prose, as Slot.jsx does:
+            // a KaTeX \\text{} line never wraps.
             q && (
               <div className="pq-q">
                 {qProse ? <Prose text={q} />
+                  : qWorded ? <Prose text={qWorded} />
                   : textOnly(q) ? textOnly(q).map((l) => <div key={l} className="mprose">{l}</div>)
                     : <MathDisplay math={q} />}
               </div>

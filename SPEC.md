@@ -173,11 +173,22 @@ The board is in front of a class, so one broken question never blanks it.
 
 ## 6. Maths rendering
 
-**Every question and answer line renders in KaTeX** (`MathDisplay.jsx`), in
-every topic. The instruction stays in Archivo at regular weight; the maths
-beneath it — expressions, lists, answers — is set in KaTeX's serif, and a
-worded `questionText` in the same serif at regular weight (`.mprose`), at a
-fixed size a step above the instruction (`pSize` in `typeSizing.js`).
+**Every line of maths renders in KaTeX** (`MathDisplay.jsx`), in every
+topic. The instruction stays in Archivo at regular weight; the maths beneath
+it — expressions, lists, answers — is set in KaTeX's serif.
+
+**A worded question is set as prose in Archivo**, regular weight, full ink
+(`Prose`, `.mprose`), not through KaTeX: it is a sentence to read, and the
+serif made a story look like an equation. That covers `questionText`, at a
+fixed size a step above the instruction (`pSize` in `typeSizing.js`), and
+`questionMath` that is only words and numbers, which keeps its display size
+(`qSize`). `worded()` in `questionView.js` decides: with the `\text{}`
+words taken out, a line may hold only digits, spaces, brackets and plain
+punctuation (`{:}`, `\%`, `\to` and LaTeX spaces become their plain
+characters, and a minus sign a true minus). A variable, `=`, a fraction, a
+power or any other command keeps the line in KaTeX, and the question goes
+all one way, so a box never mixes the faces. Answers always render in KaTeX.
+The board and the printout both read it from `questionView`.
 
 Earlier versions ran a custom Archivo parser first and fell back to KaTeX for
 roots, exponents and anything else it could not take, then moved whole topics

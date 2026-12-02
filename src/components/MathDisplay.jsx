@@ -3,8 +3,8 @@ import './MathDisplay.css';
 import { loadKatex, loadedKatex } from '../lib/katexLoader.js';
 
 // Maths renderer — see DESIGN.md §"Maths rendering" and SPEC.md §6. Every
-// question and answer line is set in KaTeX, so the board's maths reads in one
-// typeface whatever the topic.
+// line of maths is set in KaTeX, so the board's maths reads in one typeface
+// whatever the topic; a worded question is set as prose (Prose, below).
 //
 // displayMode: true — a text-style (inline) fraction sets its numerator and
 // denominator in \scriptstyle, ~30% smaller than the surrounding text. On a
@@ -43,15 +43,14 @@ function KatexLine({ tex }) {
   return <span className="mkatex" dangerouslySetInnerHTML={{ __html: current.html }} />;
 }
 
-// A worded question, set in KaTeX's serif without going through KaTeX. That
-// font has no ° glyph, so a degree sign is drawn as KaTeX draws ^\circ.
+// A worded question — questionText, or questionMath that is only words and
+// numbers (questionView.js) — set as plain wrapping text in Archivo, the
+// instruction's face, not through KaTeX (SPEC.md §6). One line per line.
 export function Prose({ text }) {
-  const parts = String(text).split('°');
+  const lines = String(text).split('\n');
   return (
     <span className="mprose">
-      {parts.map((part, i) => (
-        <span key={i}>{i > 0 && <span className="mdeg">∘</span>}{part}</span>
-      ))}
+      {lines.length === 1 ? text : lines.map((l, i) => <span key={i} className="mprose-line">{l}</span>)}
     </span>
   );
 }

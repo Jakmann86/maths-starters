@@ -87,9 +87,9 @@ question sizes are `clamp()` values built from line count and line length in
 `cqh`/`cqi` units. That's why the board never scrolls at any resolution. Don't
 replace it with a fixed scale.
 
-**Maths renders in KaTeX.** Every question and answer line is set in KaTeX's
-serif, and figure labels in the same face; the interface and the instruction
-stay in Archivo. KaTeX is its own chunk, preloaded on mount.
+**Maths renders in KaTeX.** Every line of maths is set in KaTeX's serif, and
+figure labels in the same face; the interface, the instruction and worded
+questions stay in Archivo. KaTeX is its own chunk, preloaded on mount.
 
 **No Tailwind.** Plain CSS with custom properties.
 

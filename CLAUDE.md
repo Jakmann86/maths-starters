@@ -204,8 +204,14 @@ and `var(--ink)` only.
 
 ### 6. Maths renders in KaTeX, and figures are not part of it
 
-Every question and answer line goes through KaTeX, in every topic; only the
-instruction and the interface stay in Archivo. See `SPEC.md` §6. A KaTeX
+Every line of maths, in the question and the answer, goes through KaTeX, in
+every topic. A **worded question** is the exception, at the user's request:
+`questionText`, and `questionMath` that is only words and numbers ("departs
+at 16:35", "12 and 20", "a 32% decrease"), are set as plain prose in
+Archivo, the instruction's face (`worded()` in `questionView.js`). Anything
+with a variable, an `=`, a fraction, a power or another symbol stays in
+KaTeX, and a question goes all one way, so a box never mixes the two faces.
+Answers always go through KaTeX. See `SPEC.md` §6. A KaTeX
 console warning (a character it has no metrics for, such as a literal `●`
 or `²`) is a generator bug: use KaTeX's own commands and LaTeX exponents.
 
@@ -296,7 +302,7 @@ Metric units. IGCSE/GCSE grade descriptors.
 ## Stack
 
 React 19 + Vite, plain CSS with custom properties, KaTeX (own chunk,
-preloaded on mount; renders every question and answer — SPEC.md §6), lodash. **No Tailwind.** No other dependencies
+preloaded on mount; renders every line of maths — SPEC.md §6), lodash. **No Tailwind.** No other dependencies
 without asking.
 
 ## Working style

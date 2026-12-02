@@ -52,9 +52,11 @@ secondary controls. 1px `--hairline` for list separators inside the panel.
 
 **Archivo for the interface, KaTeX's serif for the maths.** Archivo at three
 weights: 400 body and instructions, 600 semantic emphasis, 800 display
-(eyebrow labels, primary buttons, the timer). Questions, answers and figure
+(eyebrow labels, primary buttons, the timer). Maths, answers and figure
 labels are set in KaTeX_Main at regular weight, with variables in KaTeX_Math
-italic: heavy Archivo closed up 6, 8 and 9 from the back of the room.
+italic: heavy Archivo closed up 6, 8 and 9 from the back of the room. A
+worded question (a sentence, or words and numbers only) is set in Archivo
+400 in full ink, like the instruction but larger (SPEC.md §6).
 Letter-spacing `-0.02em` on large display text, `+0.16em` to `+0.18em` on
 uppercase eyebrow labels.
 
@@ -180,8 +182,8 @@ end: print (an inline SVG printer in `currentColor`) and the fullscreen glyph.
 
 ## Maths rendering
 
-KaTeX for every question and answer line — see SPEC.md §6. The instruction
-above it stays in Archivo.
+KaTeX for every line of maths, Archivo for the instruction and for a worded
+question — see SPEC.md §6.
 
 ## Figures
 
