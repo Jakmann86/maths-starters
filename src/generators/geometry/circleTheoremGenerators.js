@@ -15,8 +15,9 @@
 //
 // Every configuration is drawn in one of four orientations (`rotate`, added
 // to each figure point's angle in Figure.jsx), chosen at random per question
-// — see Figure.jsx for why. The fixed geometry each figure draws genuinely
-// satisfies the theorem being taught; only the labels vary independently.
+// — see Figure.jsx for why. Each figure is drawn to the true angles, passed
+// as numbers in `drawn` (Figure.jsx holds them to a range with room for
+// the labels), so an obtuse angle looks obtuse.
 
 import _ from 'lodash';
 
@@ -55,6 +56,7 @@ export const generateAngleInSemicircle = (options = {}) => {
         angleA: atA ? 'x' : deg(a),
         angleB: atA ? deg(a) : 'x',
         unknown: atA ? 'A' : 'B',
+        drawn: { A: atA ? 90 - a : a },
         rotate: spin(),
         big: true,
       },
@@ -74,7 +76,7 @@ export const generateAngleInSemicircle = (options = {}) => {
       instruction: 'Find the value of x',
       answer: `x = ${x}`,
       workingOut: `\\text{the angle in a semi-circle is } 90^\\circ${NL}${c}x + ${a} + 90 = 180${NL}${c}x = ${90 - a}${NL}x = ${x}`,
-      visualization: { type: 'circle-semicircle', angleA: deg(a), angleB: alg(c, 0), unknown: 'B', rotate: spin(), big: true },
+      visualization: { type: 'circle-semicircle', angleA: deg(a), angleB: alg(c, 0), unknown: 'B', drawn: { A: a }, rotate: spin(), big: true },
       metadata: { topic: 'angle-in-semicircle', difficulty },
     };
   }
@@ -92,7 +94,7 @@ export const generateAngleInSemicircle = (options = {}) => {
     instruction: 'Find the size of angle x',
     answer: `x = ${x}^\\circ`,
     workingOut: `\\text{angles on a straight line add to } 180^\\circ${NL}\\text{interior angle} = 180 - ${ext} = ${interior}${NL}\\text{the angle in a semi-circle is } 90^\\circ${NL}x = 180 - 90 - ${interior}${NL}x = ${x}`,
-    visualization: { type: 'circle-semicircle-exterior', exterior: deg(ext), given: givenAtA ? 'A' : 'B', rotate: spin(), big: true },
+    visualization: { type: 'circle-semicircle-exterior', exterior: deg(ext), given: givenAtA ? 'A' : 'B', drawn: { x }, rotate: spin(), big: true },
     metadata: { topic: 'angle-in-semicircle', difficulty },
   };
 };
@@ -109,7 +111,7 @@ export const generateAngleAtCentre = (options = {}) => {
       instruction: 'Find the size of angle x',
       answer: `x = ${x}^\\circ`,
       workingOut: `\\text{the angle at the centre is twice the angle at the circumference}${NL}2x = ${2 * x}${NL}x = ${x}`,
-      visualization: { type: 'circle-angle-centre', centre: deg(2 * x), circumference: 'x', unknown: 'circumference', rotate: spin(), big: true },
+      visualization: { type: 'circle-angle-centre', centre: deg(2 * x), circumference: 'x', unknown: 'circumference', drawn: { P: x }, rotate: spin(), big: true },
       metadata: { topic: 'angle-at-centre', difficulty },
     };
   }
@@ -121,20 +123,22 @@ export const generateAngleAtCentre = (options = {}) => {
       instruction: 'Find the size of angle x',
       answer: `x = ${2 * a}^\\circ`,
       workingOut: `\\text{the angle at the centre is twice the angle at the circumference}${NL}x = 2 \\times ${a}${NL}x = ${2 * a}`,
-      visualization: { type: 'circle-angle-centre', centre: 'x', circumference: deg(a), unknown: 'centre', rotate: spin(), big: true },
+      visualization: { type: 'circle-angle-centre', centre: 'x', circumference: deg(a), unknown: 'centre', drawn: { P: a }, rotate: spin(), big: true },
       metadata: { topic: 'angle-at-centre', difficulty },
     };
   }
 
   // The REFLEX angle at the centre is given, so the obtuse one has to be found
-  // from angles at a point first. Haese Example 2a.
-  const x = _.random(10, 85);
+  // from angles at a point first. Haese Example 2a. x from 45 to 85, so the
+  // figure (drawn with P's angle 70 to 80, the room the reflex label needs)
+  // stays within a few degrees of the truth.
+  const x = _.random(45, 85);
   const reflex = 360 - 2 * x;
   return {
     instruction: 'Find the size of angle x',
     answer: `x = ${x}^\\circ`,
     workingOut: `\\text{angles at a point add to } 360^\\circ${NL}\\text{obtuse angle at centre} = 360 - ${reflex} = ${2 * x}${NL}2x = ${2 * x}${NL}x = ${x}`,
-    visualization: { type: 'circle-angle-centre', centre: deg(reflex), circumference: 'x', reflex: true, unknown: 'circumference', rotate: spin(), big: true },
+    visualization: { type: 'circle-angle-centre', centre: deg(reflex), circumference: 'x', reflex: true, unknown: 'circumference', drawn: { P: x }, rotate: spin(), big: true },
     metadata: { topic: 'angle-at-centre', difficulty },
   };
 };
@@ -157,7 +161,7 @@ export const generateCyclicQuadrilateral = (options = {}) => {
       instruction: 'Find the size of angle x',
       answer: `x = ${swap ? a : 180 - a}^\\circ`,
       workingOut: `\\text{opposite angles of a cyclic quadrilateral add to } 180^\\circ${NL}x = 180 - ${swap ? 180 - a : a}${NL}x = ${swap ? a : 180 - a}`,
-      visualization: { type: 'cyclic-quadrilateral', ...labels, rotate: spin(), big: true },
+      visualization: { type: 'cyclic-quadrilateral', ...labels, drawn: { a, b }, rotate: spin(), big: true },
       metadata: { topic: 'cyclic-quadrilateral', difficulty },
     };
   }
@@ -175,7 +179,7 @@ export const generateCyclicQuadrilateral = (options = {}) => {
       instruction: 'Find the value of x',
       answer: `x = ${x}`,
       workingOut: `\\text{opposite angles of a cyclic quadrilateral add to } 180^\\circ${NL}${c}x + ${opp} = 180${NL}${c}x = ${c * x}${NL}x = ${x}`,
-      visualization: { type: 'cyclic-quadrilateral', a: alg(c, 0), b: deg(b), c: deg(opp), d: null, unknown: ['a'], rotate: spin(), big: true },
+      visualization: { type: 'cyclic-quadrilateral', a: alg(c, 0), b: deg(b), c: deg(opp), d: null, unknown: ['a'], drawn: { a: c * x, b }, rotate: spin(), big: true },
       metadata: { topic: 'cyclic-quadrilateral', difficulty },
     };
   }
@@ -194,7 +198,7 @@ export const generateCyclicQuadrilateral = (options = {}) => {
     workingOut: askB
       ? `\\text{the angle at the centre is twice the angle at the circumference}${NL}x = \\frac{360 - ${m}}{2}${NL}x = ${abc}`
       : `\\text{the angle at the centre is twice the angle at the circumference}${NL}\\text{angle ABC} = \\frac{360 - ${m}}{2} = ${abc}${NL}\\text{opposite angles of a cyclic quadrilateral add to } 180^\\circ${NL}x = 180 - ${abc}${NL}x = ${adc}`,
-    visualization: { type: 'cyclic-quadrilateral-centre', centreAngle: deg(m), unknown: askB ? 'B' : 'D', rotate: spin(), big: true },
+    visualization: { type: 'cyclic-quadrilateral-centre', centreAngle: deg(m), unknown: askB ? 'B' : 'D', drawn: { m }, rotate: spin(), big: true },
     metadata: { topic: 'cyclic-quadrilateral', difficulty },
   };
 };
@@ -219,6 +223,7 @@ export const generateAngleSameSegment = (options = {}) => {
         angleC: giveC ? deg(a) : 'x',
         angleD: giveC ? 'x' : deg(a),
         unknown: giveC ? 'D' : 'C',
+        drawn: { C: a },
         rotate: spin(),
         big: true,
       },
@@ -243,6 +248,7 @@ export const generateAngleSameSegment = (options = {}) => {
         angleC: giveC ? alg(c, 0) : deg(a),
         angleD: giveC ? deg(a) : alg(c, 0),
         unknown: giveC ? 'C' : 'D',
+        drawn: { C: a },
         rotate: spin(),
         big: true,
       },
@@ -277,6 +283,7 @@ export const generateAngleSameSegment = (options = {}) => {
       [`angle${askAt}`]: 'x',
       unknown: askAt,
       target,
+      drawn: { C: a, A: askAt === 'A' ? x : b, B: askAt === 'B' ? x : b },
       rotate: spin(),
       big: true,
     },
@@ -306,6 +313,7 @@ export const generateTangentsFromPoint = (options = {}) => {
         centre: giveCentre ? deg(a) : 'x',
         external: giveCentre ? 'x' : deg(a),
         unknown: giveCentre ? 'external' : 'centre',
+        drawn: { P: giveCentre ? x : a },
         rotate: spin(),
         big: true,
       },
@@ -331,6 +339,7 @@ export const generateTangentsFromPoint = (options = {}) => {
         centre: algAtCentre ? alg(c, 0) : deg(other),
         external: algAtCentre ? deg(other) : alg(c, 0),
         unknown: algAtCentre ? 'centre' : 'external',
+        drawn: { P: algAtCentre ? other : c * x },
         rotate: spin(),
         big: true,
       },
@@ -349,7 +358,7 @@ export const generateTangentsFromPoint = (options = {}) => {
     instruction: 'Find the size of angle x',
     answer: `x = ${x}^\\circ`,
     workingOut: `\\text{a tangent meets a radius at } 90^\\circ${NL}\\text{the angle at O and the angle at P add to } 180^\\circ${NL}\\text{angle AOB} = 180 - ${m} = ${aob}${NL}\\text{OA and OB are radii, so triangle OAB is isosceles}${NL}x = \\frac{180 - ${aob}}{2}${NL}x = ${x}`,
-    visualization: { type: 'circle-tangent-kite', external: deg(m), base: 'x', unknown: 'base', rotate: spin(), big: true },
+    visualization: { type: 'circle-tangent-kite', external: deg(m), base: 'x', unknown: 'base', drawn: { P: m }, rotate: spin(), big: true },
     metadata: { topic: 'tangents-from-point', difficulty },
   };
 };
@@ -374,6 +383,7 @@ export const generateAlternateSegment = (options = {}) => {
         tangentAngle: giveTangent ? deg(a) : 'x',
         angleACB: giveTangent ? 'x' : deg(a),
         unknown: giveTangent ? 'ACB' : 'tangent',
+        drawn: { C: a },
         rotate: spin(),
         big: true,
       },
@@ -398,6 +408,7 @@ export const generateAlternateSegment = (options = {}) => {
         tangentAngle: giveTangent ? deg(a) : alg(c, 0),
         angleACB: giveTangent ? alg(c, 0) : deg(a),
         unknown: giveTangent ? 'ACB' : 'tangent',
+        drawn: { C: a },
         rotate: spin(),
         big: true,
       },
@@ -426,6 +437,7 @@ export const generateAlternateSegment = (options = {}) => {
       angleABC: deg(q),
       angleBAC: 'x',
       unknown: 'BAC',
+      drawn: { C: p, B: q },
       rotate: spin(),
       big: true,
     },
