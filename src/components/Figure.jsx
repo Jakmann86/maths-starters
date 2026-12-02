@@ -3417,7 +3417,10 @@ export default function Figure({ fig, color, shown }) {
     // runs into the answer band on a 1366 board.
     // Cells are set lighter than other labels (.fig-table): a table's digits
     // are small, and at the heavy weight 6 and 8 fill in and look alike.
-    return svgWrap([<g key="tg" className="fig-table">{nodes}</g>], W, H, 'tb', fig.big, shown, Boolean(solution) && !fig.shrink);
+    // A big table (a two-way table) hugs its drawing, so when its height
+    // binds the question beside it gets the spare width, and it stops short
+    // of the full big width so that question always keeps a column to read.
+    return svgWrap([<g key="tg" className="fig-table">{nodes}</g>], W, H, 'tb', fig.big, shown, Boolean(solution) && !fig.shrink, fig.big ? 0.8 : 1, Boolean(fig.big));
   }
 
   if (fig.type === 'stem-leaf') {
