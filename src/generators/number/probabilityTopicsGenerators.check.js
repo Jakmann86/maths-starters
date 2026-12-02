@@ -126,6 +126,7 @@ const isNP = (np) => `is ${np}`;
 function checkTwoWay(q, band) {
   const f = q.visualization;
   must(f?.type === 'table' && f.header === 'both', 'two-way table');
+  must(f.big === true, 'drawn big');
   const head = f.rows[0];
   const totals = head[head.length - 1] === 'Total';
   must(totals === (band === 'core' && f.rows.length > 0 && f.rows[f.rows.length - 1][0] === 'Total'), 'totals only in a Core table');

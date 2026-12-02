@@ -193,7 +193,9 @@ export const generateTwoWayTables = (options = {}) => {
   const i = _.random(0, R - 1), j = _.random(0, C - 1);
   const r = T.rows[i], c = T.cols[j];
   const grid = (cells) => [['', ...T.cols.map((x) => x[0])], ...T.rows.map((row, a) => [row[0], ...cells[a]])];
-  const figure = { type: 'table', header: 'both', rows: grid(counts.map((row) => row.map(String))) };
+  // Drawn big: a three-by-three table set at the default width shrank its
+  // numbers below what the back of the room can read.
+  const figure = { type: 'table', header: 'both', big: true, rows: grid(counts.map((row) => row.map(String))) };
   const setup = `${T.setup} One ${T.who} is chosen at random.`;
   const out = (ask, label, k, n, working, viz = figure) => ({
     instruction: setup,
@@ -223,7 +225,7 @@ export const generateTwoWayTables = (options = {}) => {
     const others = counts[i].filter((_x, b) => b !== j);
     return out(`is ${T.cell(r, c)}`, `${r[2]} and ${c[2]}`, counts[i][j], N,
       [`${rowSum(i)} - ${others.length > 1 ? `(${others.join(' + ')})` : others[0]} = ${counts[i][j]}`],
-      { type: 'table', header: 'both', rows, solution, shrink: true });
+      { type: 'table', header: 'both', big: true, rows, solution, shrink: true });
   }
 
   // Stretch: conditional.
