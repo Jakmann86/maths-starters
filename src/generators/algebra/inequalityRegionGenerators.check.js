@@ -98,6 +98,8 @@ export function checkInequalityRegions(q, band) {
   const vert = f.lines.filter((l) => l.x !== undefined), flat = f.lines.filter((l) => l.m === 0), slope = f.lines.filter((l) => l.m !== undefined && l.m !== 0);
   must(vert.length === 1 && flat.length === 1 && slope.length === n - 2, 'one vertical, one horizontal, and (past Foundation) one sloping line');
   slope.forEach((l) => must([1, -1, 2, -2].includes(l.m), 'a gradient of 1 or 2 either way'));
+  // At Core the y-intercept is read off the grid, not worked out.
+  if (band === 'core') slope.forEach((l) => must(l.c > WIN[2] && l.c < WIN[3], 'Core: the sloping line crosses the y-axis on the grid'));
   // Every line inside the window, so it is seen: not on an axis or the edge.
   vert.forEach((l) => must(l.x > WIN[0] && l.x < WIN[1], 'the vertical line inside the window'));
   flat.forEach((l) => must(l.c > WIN[2] && l.c < WIN[3], 'the horizontal line inside the window'));
