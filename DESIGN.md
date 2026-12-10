@@ -62,16 +62,13 @@ uppercase eyebrow labels.
 
 **Sentence case** everywhere except eyebrow labels, which are uppercase.
 
-## Type sizing is computed, not scaled
+## Type sizing
 
-Slots are `container-type: size`. Question and instruction sizes come from
-`qSize()` and `iSize()`, which build a `clamp()` from line count and longest
-line length using `cqh` / `cqi` units.
-
-This is why the board never scrolls and never overflows at any resolution.
-Do not replace it with a fixed type scale. When adding a new figure type or a
-question shape with unusual dimensions, check it against those two functions
-rather than hardcoding a size.
+Slots are `container-type: size`, so sizes are built in `cqh` / `cqi` of the
+slot and scale with the screen. The instruction is computed (`iSize()`, a
+`clamp()` from its length). The question is set at one of four fixed steps
+(the sizing standard below), not computed continuously from its content.
+Never hardcode a pixel size for student text.
 
 Fixed sizes that are safe: eyebrow 12px, topic name 14px, header labels
 10px.
@@ -105,46 +102,73 @@ question is what students read from the back of the room. So:
 - A count the figure already shows is not a needed number. "The marks of 11
   students" beside the 11 marks can stay in the instruction.
 
-## Open question: question type sizing (in progress)
+## Sizing standard
 
-The user is still working out minimum and maximum sizes for the question
-text. The forces they are balancing:
+Board paper 3 (December 2026), approved by the user. Before it nothing fixed
+a size: each question and table was sized from its own content, so one board
+could show a 76px expression beside a 30px sentence (the biggest question on
+a random four-box board was 2.5 times the smallest), and a wide table or a
+transformation grid could land at 12–13px. All sizes below are at 1920 × 1080,
+for the 959 × 497px slot, built in `cqh` of the slot so they scale with the
+screen. The status line under each rule says whether the code follows it yet;
+until it does, the old behaviour stands and is not to be tuned in passing.
 
-- **Consistency across boxes.** A short question (say an algebraic fraction)
-  scaled up to fill its box looks comically big next to a wordy statistics
-  question set much smaller in the box beside it. The four boxes should read
-  as one board.
-- **Short questions should still be somewhat bigger**, for the students'
-  sake — a little bigger, not filling the box.
-- **Room to write.** If possible, leave space in a box for the teacher to
-  write working on the board.
+1. **Question steps.** A question is set at one of four sizes, by visible
+   characters on its longest line (`visualLength` in `typeSizing.js`):
+   Short, 12 or fewer on one line, 56px; Medium, 13–24 on one line, 50px;
+   Long, 25 or more on one line or exactly two lines, 44px; Worded, an
+   Archivo sentence or three or more lines, 38px. Never size a question
+   continuously from its content. *Status: pending.*
+2. **When a question does not fit**, it drops one whole step. If it does not
+   fit at Worded, that is a defect to report, not a reason to shrink it
+   further. *Status: pending.*
+3. **Table size.** Text 24px, rows 42px, every column the same width: 56px
+   if the longest entry is 2 characters or fewer, 100px for 3–5, 160px for
+   6–10. A table is never scaled to a width cap. *Status: pending.*
+4. **Table placement.** Up to 580px wide it sits beside the question. Wider,
+   it takes the full width of the box and the question sits under it.
+   *Status: pending.*
+5. **Figure box.** Every labelled shape is drawn in 580 × 309px. Graphs, bar
+   charts and number lines use 696 × 309px. No figure sets its own box or
+   scale. *Status: pending.*
+6. **Label floor.** Text inside any figure or table is at least 20px at
+   1920 × 1080. A figure that cannot meet it is redrawn with fewer labels,
+   not shrunk. *Status: pending.*
+7. **Unchanged.** Instruction text keeps its 18px floor. The teacher
+   controls (34px buttons, 12–14px eyebrows, 10px header labels) stay as
+   confirmed.
+8. **Mixed boards.** With these steps the biggest question on a four-box
+   board is at most about 1.5 times the smallest. Check it by sweep, not by
+   eye.
+9. **Topic panel.** Search dims non-matching tiles in place and never
+   reflows the grid. Strand colour appears only in 6px bars, on the strand
+   heading rule and each tile's left edge, and only after search ships. A
+   chosen tile still fills ink. Seven even columns stay on a board;
+   collapsing is for layouts under 1800px only. *Status: pending.*
+10. **Proof.** After any change, run the sizing sweep (`size-sweep.html`, a
+    dev page) at 1920 × 1080 and at 1366 × 768, and report how many renders
+    are under a floor, over 85% of the box, or shrunk below their step. It
+    renders every skill and band pair three times in a real board and
+    measures what lands on screen: question size and step, the smallest
+    text in each figure and table, box use (from the top of the box's body
+    to the lowest of instruction, drawing and question, as a share of the
+    body), spills, and the biggest-over-smallest question on 5,000 random
+    four-box boards.
 
-Decided so far: a lone fraction with one term over one term (`\\frac{15}{9y}`)
-has a 54px ceiling against everyone else's 76px, since stacked it stands far
-taller than any other single line (`isSimpleFraction`); a `compact` given
-line has the same floor as any other question, because students need its number;
-and a skill can set `questionScale` in `skills.js` to shrink its question's
-growth terms and ceiling (not its floor). The two pair-of-equations
-simultaneous skills use 0.75, to leave the teacher room to write the working.
-The sizer counts a log by what it shows, not its source (`\log_{2}` is
-about as wide as "log2", not eight characters), so log questions size like
-any other line. A symbol puzzle's shapes (`\bigstar`, `\blacktriangle`,
-`\blacksquare`) count as one character each for the same reason; counted by
-their command names they set the puzzle at less than half its size.
+Earlier calibration that the steps replace: a lone fraction (`\frac{15}{9y}`)
+had a 54px ceiling against everyone else's 76px (`isSimpleFraction`); a
+`compact` given line was kept below display size; and a skill could set
+`questionScale` to shrink its question (the two pair-of-equations skills
+used 0.75). The sizer counts a log by what it shows (`\log_{2}` is about as
+wide as "log2") and a symbol puzzle's shapes as one character each, and
+those counts carry over to choosing a step.
 
-Board paper 2 (Dec 2026) settled two more: every instruction's floor is
-18px, the student minimum, where a long one used to drop to 17px; and the
-proposed rule that no box's question be more than 25% bigger than the
-smallest on screen waits for a test on a real board. Measured at 1920 with
-answers hidden, instruction, figure and question take a median 43% of a
-box's height; 195 of the 753 skill-band pairs go past 65%, nearly all of
-them figures drawn `big` (graphs, grids, 3D), which reach 80%.
-
-So the current `qSize()` behaviour (grow to fill the space) is not the final
-word. Expect a tighter range: a ceiling on how big a short question grows, a
-floor for long ones. Don't tune `qSize()` / `iSize()` / `pSize()` in passing
-while working on something else — ask, as the user is calibrating this on a
-real board.
+The sweep at 1920 × 1080 before the standard (December 2026): questions
+25–76px, median 61px; 120 of 804 figure renders and 42 of 139 table renders
+with text under 20px; the biggest question on a random board a median 2.5
+times the smallest, 15% of boards within 1.5 times and 68% past 2 times.
+At 1366 × 768: questions 10–76px, 706 of 807 figure renders and 107 of 142
+table renders under 20px.
 
 ## Slot anatomy
 
