@@ -87,7 +87,8 @@ src/
   lib/           katexLoader.js  typeSizing.js  questionView.js
   print/         PrintSheet.jsx  buildSheets.js  print.css
   dev/           MathTestPage.jsx (math-test.html), PrintTestPage.jsx
-                 (print-test.html) — dev only
+                 (print-test.html), SizeSweepPage.jsx (size-sweep.html)
+                 — dev only
 docs/            calibration.md — how the textbooks escalate, per topic
 ```
 
@@ -306,9 +307,10 @@ Metric units. IGCSE/GCSE grade descriptors.
   stands at the board and the class doesn't need to read them. Buttons are
   34px, not 44px, and that is deliberate — don't enlarge them. Assume a
   finger, not a mouse: controls are always visible, never hover-revealed.
-- Question type sizing is still being calibrated by the user. See
-  `DESIGN.md` "Open question: question type sizing" before changing
-  `typeSizing.js`.
+- Sizes follow the sizing standard in `DESIGN.md` (Board paper 3): four
+  question steps, a table standard, one figure box, a 20px label floor.
+  Prove any sizing change with the sizing sweep (`size-sweep.html`) at
+  1920 × 1080 and 1366 × 768, and report the counts it gives.
 
 ## Stack
 
