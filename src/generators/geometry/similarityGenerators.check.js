@@ -261,7 +261,7 @@ export function checkSimilarTriangles(q, difficulty) {
   let extra = {};
   if (q.questionMath !== undefined) {
     const m = new RegExp(`^${name('AD')} = (\\d+(?:\\.\\d+)?)\\\\text\\{ cm\\}$`).exec(q.questionMath);
-    must(m && f.kind === 'X' && q.questionMathCompact === true, `given line "${q.questionMath}"`, q);
+    must(m && f.kind === 'X', `given line "${q.questionMath}"`, q);
     extra = { AD: Number(m[1]) };
   }
   const { k, x, v } = solveTriangles(f.labels, f.kind, extra, q);
@@ -399,7 +399,7 @@ export function checkSimilarAreasVolumes(q, difficulty) {
     must(f.kind === 'A' && f.unknown === null, 'the A shape, no side unknown', q);
     must(q.instruction === `${name('DE')} is parallel to ${name('BC')}. Find the area of ${name('DBCE')}.`, 'instruction', q);
     const m = new RegExp(`^\\\\text\\{Area of triangle \\} ${name('ADE')}\\n= (\\d+(?:\\.\\d+)?)\\\\text\\{ cm\\}\\^2$`).exec(q.questionMath ?? '');
-    must(m && q.questionMathCompact === true, `given line "${q.questionMath}"`, q);
+    must(m, `given line "${q.questionMath}"`, q);
     const small = Number(m[1]);
     const base = segments(f.labels, 'A', null);
     const ks = RATIOS.A.filter(([b, s]) => base[b] != null && base[s] != null).map(([b, s]) => base[b] / base[s]);

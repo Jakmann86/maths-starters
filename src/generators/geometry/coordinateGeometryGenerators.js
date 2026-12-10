@@ -148,7 +148,6 @@ export const generateDistanceBetweenPoints = (options = {}) => {
       return {
         instruction: 'Find the exact distance AB',
         questionMath: `A${point(ax, ay)} \\text{ and } B${point(b[0], b[1])}`,
-        questionMathCompact: true,
         answer: exact,
         workingOut: [
           `AB^2 = (${dx})^2 + (${dy})^2`,
@@ -182,7 +181,6 @@ export const generateDistanceBetweenPoints = (options = {}) => {
   return {
     instruction: 'Find the distance AB',
     questionMath: `A${point(a[0], a[1])} \\text{ and } B${point(b[0], b[1])}`,
-    questionMathCompact: true,
     answer: String(d),
     workingOut: working,
     metadata: { topic: 'distance-between-points', difficulty },
@@ -205,7 +203,6 @@ export const generateMidpoint = (options = {}) => {
     return {
       instruction: 'M is the midpoint of AB. Find the coordinates of B',
       questionMath: `A${point(a[0], a[1])} \\text{ and } M${point(mx, my)}`,
-      questionMathCompact: true,
       answer: point(b[0], b[1]),
       workingOut: [
         `x = 2 \\times ${br(mx)} - ${br(a[0])} = ${b[0]}`,
@@ -261,7 +258,6 @@ export const generateMidpoint = (options = {}) => {
   return {
     instruction: 'Find the midpoint of AB',
     questionMath: `A${point(a[0], a[1])} \\text{ and } B${point(b[0], b[1])}`,
-    questionMathCompact: true,
     answer,
     workingOut: working,
     metadata: { topic: 'midpoint-of-segment', difficulty },
@@ -285,7 +281,6 @@ export const generateGradientOfSegment = (options = {}) => {
       return {
         instruction: 'Find k',
         questionMath: `A${point(a[0], a[1])} \\text{ and } B(${b[0]}, k)${NL}\\text{gradient of } AB = ${frac(num, den)}`,
-        questionMathCompact: true,
         answer: `k = ${b[1]}`,
         workingOut: [
           `\\frac{k - ${br(a[1])}}{${b[0]} - ${br(a[0])}} = ${frac(num, den)}`,
@@ -333,7 +328,6 @@ export const generateGradientOfSegment = (options = {}) => {
   return {
     instruction: 'Find the gradient of AB',
     questionMath: `A${point(a[0], a[1])} \\text{ and } B${point(b[0], b[1])}`,
-    questionMathCompact: true,
     answer: frac(dy, dx),
     workingOut: working,
     metadata: { topic: 'gradient-of-segment', difficulty },
@@ -368,7 +362,6 @@ export const generateParallelGradients = (options = {}) => {
     return {
       instruction: 'Find the gradient of a line parallel to this one',
       questionMath: lineEquation(num, den, c),
-      questionMathCompact: true,
       answer: frac(num, den),
       workingOut: [`\\text{parallel lines have equal gradients}`, `m = ${frac(num, den)}`].join(NL),
       metadata: { topic, difficulty },
@@ -380,7 +373,6 @@ export const generateParallelGradients = (options = {}) => {
     return {
       instruction: 'Find the gradient of a line parallel to this one',
       questionMath: generalForm(a, bb, d),
-      questionMathCompact: true,
       answer: frac(-a, bb),
       workingOut: [`${coef(bb)}y = ${coef(-a)}x${signed(d)}`, `m = ${frac(-a, bb)}`].join(NL),
       metadata: { topic, difficulty },
@@ -400,7 +392,6 @@ export const generateParallelGradients = (options = {}) => {
     return {
       instruction: 'Find the equation of the line parallel to this one, through the point given',
       questionMath: `${lineEquation(num, den, c)}${NL}\\text{through } ${point(x, y)}`,
-      questionMathCompact: true,
       answer: lineEquation(num, den, c2),
       workingOut: [
         `y = ${mx(num, den)}x + c`,
@@ -431,7 +422,6 @@ export const generatePerpendicularGradients = (options = {}) => {
     return {
       instruction: 'Find the gradient of a line perpendicular to this one',
       questionMath: lineEquation(num, den, c),
-      questionMathCompact: true,
       answer: frac(-den, num),
       workingOut: [
         `m = ${frac(num, den)}`,
@@ -445,7 +435,6 @@ export const generatePerpendicularGradients = (options = {}) => {
   return {
     instruction: 'Find the gradient of a line perpendicular to this one',
     questionMath: generalForm(a, bb, d),
-    questionMathCompact: true,
     answer: frac(bb, a),
     workingOut: [
       `${coef(bb)}y = ${coef(-a)}x${signed(d)}`,
@@ -502,7 +491,6 @@ export const generateEquationOfALine = (options = {}) => {
       return {
         instruction: 'Find the equation of the line',
         questionMath: `\\text{gradient } ${frac(num, den)}${NL}\\text{through } ${point(x, y)}`,
-        questionMathCompact: true,
         answer: lineEquation(num, den, c),
         workingOut: [
           `y = ${mx(num, den)}x + c`,
@@ -528,7 +516,6 @@ export const generateEquationOfALine = (options = {}) => {
     return {
       instruction: 'Find the equation of the line through A and B',
       questionMath: `A${point(a[0], a[1])} \\text{ and } B${point(b[0], b[1])}`,
-      questionMathCompact: true,
       answer: lineEquation(num, den, c),
       workingOut: [
         `m = \\frac{${b[1]} - ${br(a[1])}}{${b[0]} - ${br(a[0])}} = ${frac(num, den)}`,
@@ -561,7 +548,6 @@ export const generateLineGeneralForm = (options = {}) => {
       return {
         instruction: 'Write this in the form ax + by = d',
         questionMath: lineEquation(num, den, c),
-        questionMathCompact: true,
         answer: generalForm(a * flip, bb * flip, d * flip),
         workingOut: [
           `${den}y = ${coef(num)}x${signed(den * c)}`,
@@ -582,7 +568,6 @@ export const generateLineGeneralForm = (options = {}) => {
       return {
         instruction: 'Write this in the form y = mx + c',
         questionMath: generalForm(a, bb, d),
-        questionMathCompact: true,
         answer: lineEquation(-a, bb, d / bb),
         workingOut: [
           `${bb}y = ${coef(-a)}x${signed(d)}`,
@@ -611,7 +596,6 @@ export const generateLineGeneralForm = (options = {}) => {
     return {
       instruction: 'Find the equation of the line through A and B, in the form ax + by = d',
       questionMath: `A${point(p[0], p[1])} \\text{ and } B${point(q[0], q[1])}`,
-      questionMathCompact: true,
       answer: generalForm(A, B, d),
       workingOut: [
         `m = \\frac{${q[1]} - ${br(p[1])}}{${q[0]} - ${br(p[0])}} = ${frac(num, den)}`,
@@ -736,7 +720,6 @@ export const generateHorizontalVerticalLines = (options = {}) => {
     return {
       instruction: 'Find the equation of the line through A and B',
       questionMath: `A${point(a[0], a[1])} \\text{ and } B${point(b[0], b[1])}`,
-      questionMathCompact: true,
       answer: vertical ? `x = ${k}` : `y = ${k}`,
       workingOut: vertical
         ? `\\text{both points have } x = ${k}\\text{, so the line is vertical}${NL}x = ${k}`
@@ -754,7 +737,6 @@ export const generateHorizontalVerticalLines = (options = {}) => {
   return {
     instruction: 'Find the equation of the line',
     questionMath: `${words}${NL}\\text{through } ${point(x, y)}`,
-    questionMathCompact: true,
     answer,
     workingOut: `\\text{the line is ${vertical ? 'vertical' : 'horizontal'}, so every point has } ${answer}${NL}${answer}`,
     metadata: { topic, difficulty },

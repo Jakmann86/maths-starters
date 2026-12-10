@@ -1,6 +1,6 @@
-// Question and instruction sizes as clamp() built from line count and longest
-// line length, in cqh/cqi units — see DESIGN.md "Type sizing is computed, not
-// scaled". Do not replace with a fixed type scale.
+// Instruction sizes as clamp() built from their length, and question sizes
+// as one of four fixed steps — DESIGN.md "Sizing standard". Both are in
+// cqh/cqi of the slot, so they scale with the screen.
 
 // The floor is 18px for every instruction, the student minimum in
 // CLAUDE.md (Board paper 2's size contract); a long one used to drop to 17.
@@ -10,15 +10,7 @@ export function iSize(instr) {
     : 'clamp(19px,min(7cqh,3.6cqi),32px)';
 }
 
-// A worded question (questionText) is a sentence to read, not an expression
-// to take in at a glance, so it is set a step above the instruction rather
-// than at display size, in Archivo at regular weight (.mprose). cqh resolves
-// against the slot: `.slot-question` is an inline-size container only.
-export function pSize() {
-  return 'clamp(20px,6.2cqh,30px)';
-}
-
-function visualLength(str) {
+export function visualLength(str) {
   const s = str
     .replace(/\\ldots/g, '…')
     .replace(/\\times/g, '×')
@@ -60,59 +52,30 @@ function visualLength(str) {
   return s.length;
 }
 
-// One fraction and nothing else, one term on the top and one on the bottom:
-// \frac{15}{9y}, \frac{x^{5}}{x^{2}}. Stacked at display size it stands much
-// taller than any other single line, so its ceiling is lower. A bracket, a
-// sum or a second fraction is more to read, and sizes like any other line.
-const LONE_FRACTION = /^\s*-?\\frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}\s*$/;
-export function isSimpleFraction(q) {
-  const m = LONE_FRACTION.exec(String(q || ''));
-  if (!m) return false;
-  // An index isn't a second term: x^{-2} is still one term.
-  const oneTerm = (t) => !/[+\-(]|\\frac|\\times|\\div/.test(t.replace(/\^\{[^{}]*\}/g, ''));
-  return oneTerm(m[1]) && oneTerm(m[2]);
-}
+// The four question steps (DESIGN.md "Sizing standard", rules 1 and 2): px
+// at 1920 × 1080, set in cqh of the slot so they scale with the screen.
+// `.slot-question` is an inline-size container only, so cqh resolves
+// against the slot, and against its content box: 483px of the 497px slot at
+// 1920 × 1080, once its 14px bottom padding is taken off.
+export const SLOT_HEIGHT = 483;
+export const STEPS = [
+  { name: 'short', px: 56 },
+  { name: 'medium', px: 50 },
+  { name: 'long', px: 44 },
+  { name: 'worded', px: 38 },
+];
+export const stepSize = (i) => `${+((100 * STEPS[i].px) / SLOT_HEIGHT).toFixed(3)}cqh`;
 
-// `compact` is for the "given quantity" line of a reverse question (e.g.
-// "Volume = 1030 cm^3"). It names the given, so it stays below the display
-// size of a question, but the class needs its number to do the question, so it
-// has to read from the back of the room: the same floor as any other question.
-//
-// A skill with no `visualization` at all (Coordinate geometry, say) has no
-// figure to defer to. Its compact line is the only text in the row, doing
-// the job a normal (non-compact) question does everywhere else in the app —
-// and everywhere else, the question reads larger than the answer, not
-// smaller. So `hasFigure` says whether there's a figure for the compact line
-// to stay smaller than; without one, it sizes like any other question.
-//
-// `scale` shrinks a skill's question below what the rules above would give,
-// for a skill whose working the teacher writes in the box beside it (a pair
-// of simultaneous equations). It scales the growth terms and the ceiling, not
-// the floor: a scaled question still reads from the back of the room.
-export function qSize(q, instr, compact, hasFigure = true, scale = 1) {
-  const lines = String(q || '').split('\n').length;
-  const longest = Math.max(...String(q || '').split('\n').map((l) => visualLength(l)), 1);
-  const wordy = String(instr || '').length > 44;
-  const h = lines >= 3 ? 10 : lines === 2 ? 15 : wordy ? 19 : 24;
-  // cqi here is the question's own box (`.slot-question` is an inline-size
-  // container), not the slot: beside a figure that is only the width left
-  // over. Without a figure the two are the same width (cqi measures inside
-  // the slot's padding), so those questions size exactly as before. Sized
-  // against the whole slot, a set expression beside a Venn diagram ran off
-  // the right edge on a 1366px screen.
-  //
-  // Beside a figure the box is narrow, so the whole-slot rule — which fills
-  // about two thirds of the width and caps at 14cqi for short lines — wastes
-  // most of it. There the width term aims at about nine tenths instead
-  // (0.6em a character — KaTeX digits run wide), and the 76px ceiling
-  // does the capping.
-  const w = scale * (hasFigure
-    ? 150 / Math.max(longest, 3)
-    : Math.min(109 / Math.max(longest, 7), 14));
-  const floor = lines >= 3 ? 28 : 30;
-  if (compact && hasFigure) {
-    return `clamp(${floor}px,min(${(h * 0.6 * scale).toFixed(1)}cqh,${w.toFixed(1)}cqi),${Math.round(44 * scale)}px)`;
-  }
-  const ceiling = Math.round((isSimpleFraction(q) ? 54 : 76) * scale);
-  return `clamp(${floor}px,min(${+(h * scale).toFixed(2)}cqh,${w.toFixed(1)}cqi),${ceiling}px)`;
+/**
+ * A question's step, by what is on screen: a sentence (questionText, set in
+ * Archivo) or three or more lines is Worded; exactly two lines, or 25 or
+ * more visible characters on one, is Long; 13 to 24 is Medium; 12 or fewer
+ * is Short. Returns an index into STEPS.
+ */
+export function questionStep(q, sentence = false) {
+  const lines = String(q || '').split('\n');
+  if (sentence || lines.length >= 3) return 3;
+  if (lines.length === 2) return 2;
+  const n = visualLength(lines[0]);
+  return n <= 12 ? 0 : n <= 24 ? 1 : 2;
 }

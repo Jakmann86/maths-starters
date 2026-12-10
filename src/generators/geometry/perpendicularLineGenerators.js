@@ -37,7 +37,6 @@ export const generatePerpendicularLine = (options = {}) => {
       return {
         instruction: 'Find the equation of the line perpendicular to this one, through the point given',
         questionMath: `${lineEquation(m, 1, c)}${NL}\\text{through } ${point(x0, y0)}`,
-        questionMathCompact: true,
         answer: lineEquation(-1, m, c2),
         workingOut: [
           `\\text{perpendicular gradient} = ${frac(-1, m)}`,
@@ -62,7 +61,6 @@ export const generatePerpendicularLine = (options = {}) => {
       return {
         instruction: 'Find the equation of the perpendicular line through the point, in the form ax + by = d',
         questionMath: `${generalForm(a, b, d)}${NL}\\text{through } ${point(x0, y0)}`,
-        questionMathCompact: true,
         answer: generalForm(A, B, k),
         workingOut: [
           `m = ${frac(-a, b)}`,
@@ -89,7 +87,6 @@ export const generatePerpendicularLine = (options = {}) => {
     return {
       instruction: 'Find the equation of the perpendicular bisector of AB, in the form ax + by = d',
       questionMath: `A${point(p[0], p[1])} \\text{ and } B${point(q[0], q[1])}`,
-      questionMathCompact: true,
       answer: generalForm(A, B, k),
       workingOut: [
         `M = ${point(M[0], M[1])}`,

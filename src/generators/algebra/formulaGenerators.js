@@ -713,10 +713,11 @@ export const generateSimultaneousProblemSolving = (options = {}) => {
   } while (!Number.isInteger(x) || !Number.isInteger(y) || x < 5 || y < 5);
 
   return {
-    // Plain prose, not KaTeX (this field never goes through MathDisplay) —
-    // a literal ° character, not the LaTeX \circ command.
-    instruction: `In the triangle, one unknown angle is ${diff}° more than the other. Find both.`,
-    questionMath: `x + ${given}^\\circ + y = 180^\\circ, \\quad y = x + ${diff}^\\circ`,
+    // The two equations on two lines: on one, beside the triangle, the line
+    // was too long to hold any step. The difference is in the second, so
+    // the instruction needs no number.
+    instruction: 'Use the two equations to find x and y',
+    questionMath: `x + ${given}^\\circ + y = 180^\\circ${NL}y = x + ${diff}^\\circ`,
     answer: `x = ${x}^\\circ, \\ y = ${y}^\\circ`,
     workingOut: [
       `x + y = ${remainderSum}^\\circ \\ \\text{(angle sum of a triangle)}`,

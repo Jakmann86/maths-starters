@@ -366,7 +366,6 @@ function areaFindSide() {
     return {
       instruction: SIDE,
       questionMath: `\\text{Area} = ${area}\\text{ cm}^2`,
-      questionMathCompact: true,
       answer: `x = ${sig3(x)}`,
       answerUnits: '\\text{cm}',
       workingOut: [

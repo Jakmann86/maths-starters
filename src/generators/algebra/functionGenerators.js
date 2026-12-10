@@ -625,7 +625,6 @@ function kFromPoint() {
   return {
     instruction: 'Find k',
     questionMath: `y = ${frac('k', 'x')} \\text{ passes through } (${p}, ${q})`,
-    questionMathCompact: true,
     answer: `k = ${p * q}`,
     workingOut: [`${q} = ${frac('k', p)}`, `k = ${p * q}`].join(NL),
   };
@@ -653,7 +652,6 @@ function kFromAsymptotes() {
   return {
     instruction: 'Find k',
     questionMath: [`y = ${frac('k', 'x - a')} + b \\text{ has asymptotes } x = ${a} \\text{ and } y = ${b}`, `\\text{and passes through } (${px}, ${py})`].join(NL),
-    questionMathCompact: true,
     answer: `k = ${k}`,
     workingOut: [`y = ${frac('k', polyTex([-a, 1]))}${shift(b)}`, `${py} = ${frac('k', px - a)}${shift(b)}`, `k = ${k}`].join(NL),
   };

@@ -118,10 +118,16 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    Short, 12 or fewer on one line, 56px; Medium, 13–24 on one line, 50px;
    Long, 25 or more on one line or exactly two lines, 44px; Worded, an
    Archivo sentence or three or more lines, 38px. Never size a question
-   continuously from its content. *Status: pending.*
+   continuously from its content. *Status: built* (`questionStep`,
+   `stepSize` in `typeSizing.js`).
 2. **When a question does not fit**, it drops one whole step. If it does not
    fit at Worded, that is a defect to report, not a reason to shrink it
-   further. *Status: pending.*
+   further. *Status: built* (`useStepFit` in `Slot.jsx`). A defect is marked
+   `data-defect` for the sweep, and on a live board scaled down rather than
+   cut off. At the steps' landing (December 2026) the sweep found 22 of
+   2,259 renders at 1920 × 1080 and 39 at 1366 × 768, every one a question
+   beside a big figure (a scatter graph, a coordinate or transformation
+   grid, a vector diagram); the figure box (rule 5) is what clears them.
 3. **Table size.** Text 24px, rows 42px, every column the same width: 56px
    if the longest entry is 2 characters or fewer, 100px for 3–5, 160px for
    6–10. A table is never scaled to a width cap. *Status: pending.*
@@ -169,6 +175,13 @@ with text under 20px; the biggest question on a random board a median 2.5
 times the smallest, 15% of boards within 1.5 times and 68% past 2 times.
 At 1366 × 768: questions 10–76px, 706 of 807 figure renders and 107 of 142
 table renders under 20px.
+
+With the question steps (rules 1 and 2): at 1920 × 1080 the biggest
+question on a random board is a median 1.3 times the smallest, 96% of
+boards within 1.5 times and 1% past 2 times; 27 renders drop a step. At
+1366 × 768 the steps scale to 38, 34, 30 and 26px, so a Worded question
+sits under the 28–30px floors the continuous sizing had; 94% of boards
+within 1.5 times.
 
 ## Slot anatomy
 

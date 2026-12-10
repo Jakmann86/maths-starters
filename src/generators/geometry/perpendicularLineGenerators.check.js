@@ -45,7 +45,7 @@ const readPoint = (s) => { const m = /^\((-?\d+), (-?\d+)\)$/.exec(s); must(m, `
 export function checkPerpendicularLine(q, band) {
   must(q.metadata?.topic === 'perpendicular-line' && q.metadata.difficulty === band, 'metadata');
   must(typeof q.workingOut === 'string' && !q.workingOut.includes('\\n'), 'real newlines');
-  must(!/\d/.test(q.instruction) && !q.visualization && q.questionMathCompact === true, 'no digits in the instruction, no figure');
+  must(!/\d/.test(q.instruction) && !q.visualization, 'no digits in the instruction, no figure');
   const w = lines(q.workingOut);
   must(w.at(-1) === q.answer, 'the working ends on the answer');
 

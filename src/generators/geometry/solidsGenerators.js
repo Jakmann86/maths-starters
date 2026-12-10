@@ -107,7 +107,6 @@ export const generateVolumeCuboid = (options = {}) => {
     return {
       instruction: 'Find the missing length',
       questionMath: `\\text{Volume} = ${V}\\text{ ${u}}^3`,
-      questionMathCompact: true,
       answer: `x = ${value}`,
       answerUnits: `\\text{${u}}`,
       workingOut: `l \\times w \\times h = V${NL}${others[0]} \\times ${others[1]} \\times x = ${V}${NL}x = ${V} \\div ${others[0] * others[1]} = ${value}`,
@@ -283,7 +282,6 @@ export const generateVolumeCylinder = (options = {}) => {
       return {
         instruction: 'Find the missing length',
         questionMath: `\\text{Volume} = ${piTerm(k)}\\text{ ${u}}^3`,
-        questionMathCompact: true,
         answer: `x = ${findH ? h : r}`,
         answerUnits: `\\text{${u}}`,
         workingOut: findH
@@ -301,7 +299,6 @@ export const generateVolumeCylinder = (options = {}) => {
     return {
       instruction: 'Find the missing length. Give your answer to 3 significant figures',
       questionMath: `\\text{Volume} = ${V}\\text{ ${u}}^3`,
-      questionMathCompact: true,
       answer: `x = ${sf(answer)}`,
       answerUnits: `\\text{${u}}`,
       workingOut: findH
@@ -391,7 +388,6 @@ export const generateVolumeCone = (options = {}) => {
       return {
         instruction: 'Find the height of the cone',
         questionMath: `\\text{Volume} = ${piTerm(k)}\\text{ ${u}}^3`,
-        questionMathCompact: true,
         answer: `x = ${h}`,
         answerUnits: `\\text{${u}}`,
         workingOut: `\\frac{1}{3}\\pi r^2 h = ${piTerm(k)}${NL}${r * r}h = ${3 * k}${NL}h = ${3 * k} \\div ${r * r} = ${h}`,
@@ -405,7 +401,6 @@ export const generateVolumeCone = (options = {}) => {
     return {
       instruction: 'Find the height of the cone. Give your answer to 3 significant figures',
       questionMath: `\\text{Volume} = ${V}\\text{ ${u}}^3`,
-      questionMathCompact: true,
       answer: `x = ${sf(h)}`,
       answerUnits: `\\text{${u}}`,
       workingOut: `\\frac{1}{3}\\pi r^2 h = ${V}${NL}h = (3 \\times ${V}) \\div (\\pi \\times ${r}^2)${NL}h = ${sf(h)} \\text{ (3 s.f.)}`,
@@ -455,7 +450,6 @@ export const generateSurfaceAreaSphere = (options = {}) => {
       return {
         instruction: 'Find the radius of the sphere',
         questionMath: `\\text{Surface area} = ${piTerm(k)}\\text{ ${u}}^2`,
-        questionMathCompact: true,
         answer: `x = ${r}`,
         answerUnits: `\\text{${u}}`,
         workingOut: `4\\pi r^2 = ${piTerm(k)}${NL}r^2 = ${k} \\div 4 = ${r * r}${NL}r = ${r}`,
@@ -468,7 +462,6 @@ export const generateSurfaceAreaSphere = (options = {}) => {
     return {
       instruction: 'Find the radius of the sphere. Give your answer to 3 significant figures',
       questionMath: `\\text{Surface area} = ${A}\\text{ ${u}}^2`,
-      questionMathCompact: true,
       answer: `x = ${sf(r)}`,
       answerUnits: `\\text{${u}}`,
       workingOut: `4\\pi r^2 = ${A}${NL}r^2 = ${A} \\div (4\\pi)${NL}r = ${sf(r)} \\text{ (3 s.f.)}`,
@@ -514,7 +507,6 @@ export const generateVolumeSphere = (options = {}) => {
       return {
         instruction: 'Find the radius of the sphere',
         questionMath: `\\text{Volume} = ${piThirds(num)}\\text{ ${u}}^3`,
-        questionMathCompact: true,
         answer: `x = ${r}`,
         answerUnits: `\\text{${u}}`,
         workingOut: `\\frac{4}{3}\\pi r^3 = ${piThirds(num)}${NL}r^3 = ${num} \\div 4 = ${r * r * r}${NL}r = ${r}`,
@@ -528,7 +520,6 @@ export const generateVolumeSphere = (options = {}) => {
     return {
       instruction: 'Find the radius of the sphere. Give your answer to 3 significant figures',
       questionMath: `\\text{Volume} = ${V}\\text{ ${u}}^3`,
-      questionMathCompact: true,
       answer: `x = ${sf(r)}`,
       answerUnits: `\\text{${u}}`,
       workingOut: `\\frac{4}{3}\\pi r^3 = ${V}${NL}r^3 = (3 \\times ${V}) \\div (4\\pi)${NL}r = ${sf(r)} \\text{ (3 s.f.)}`,
@@ -621,7 +612,6 @@ export const generateVolumePrism = (options = {}) => {
   return {
     instruction: 'Find the missing length',
     questionMath: `\\text{Volume} = ${V}\\text{ ${u}}^3`,
-    questionMathCompact: true,
     answer: `x = ${value}`,
     answerUnits: `\\text{${u}}`,
     // Substituting x in place shows the structure; a bare "V divided by the
@@ -719,7 +709,6 @@ export const generateVolumePyramid = (options = {}) => {
   return {
     instruction: 'Find the height of the pyramid',
     questionMath: `\\text{Volume} = ${V}\\text{ ${u}}^3`,
-    questionMathCompact: true,
     answer: `x = ${h}`,
     answerUnits: `\\text{${u}}`,
     workingOut: `\\frac{1}{3} \\times ${s}^2 \\times h = ${V}${NL}${s * s}h = ${3 * V}${NL}h = ${3 * V} \\div ${s * s} = ${h}`,
