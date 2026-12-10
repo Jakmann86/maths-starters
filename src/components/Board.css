@@ -357,6 +357,29 @@
   min-height: 0;
 }
 
+/* A table wider than 580px (DESIGN.md "Sizing standard", rule 4): across the
+   box, the question under it with what height is left. */
+.slot-row--band {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+/* The table keeps its size unless the box is too short for it (a narrow
+   screen with the answer showing): then it gives way rather than being cut
+   off at the bottom. */
+.slot-row--band .slot-figure-wrap {
+  align-self: stretch;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* The question keeps its own height: when the two do not both fit, the
+   table gives way, never the question. */
+.slot-row--band .slot-question {
+  flex: 0 0 auto;
+}
+
 .slot-parts {
   /* The instruction's type. */
   color: var(--ink-instr);

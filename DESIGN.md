@@ -130,10 +130,18 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    grid, a vector diagram); the figure box (rule 5) is what clears them.
 3. **Table size.** Text 24px, rows 42px, every column the same width: 56px
    if the longest entry is 2 characters or fewer, 100px for 3–5, 160px for
-   6–10. A table is never scaled to a width cap. *Status: pending.*
+   6–10. A table is never scaled to a width cap. *Status: built*
+   (`tableLayout` in `tableSize.js`), with one reading the paper left open:
+   a column of row names (a table headed down its side) takes the width its
+   own longest name needs, and the data columns share one width. Read
+   literally, "Temperature (°C)" beside six two-digit readings set every
+   column 238px wide and the table at 1,666px. Past 10 characters a column
+   grows by 13px a character. Only a box too short for the table (a narrow
+   screen, a revealed answer) holds it in.
 4. **Table placement.** Up to 580px wide it sits beside the question. Wider,
    it takes the full width of the box and the question sits under it.
-   *Status: pending.*
+   *Status: built* (`.slot-row--band`). Under a band the question keeps its
+   own height and the table gives way, never the question.
 5. **Figure box.** Every labelled shape is drawn in 580 × 309px. Graphs, bar
    charts and number lines use 696 × 309px. No figure sets its own box or
    scale. *Status: pending.*
@@ -182,6 +190,14 @@ boards within 1.5 times and 1% past 2 times; 27 renders drop a step. At
 1366 × 768 the steps scale to 38, 34, 30 and 26px, so a Worded question
 sits under the 28–30px floors the continuous sizing had; 94% of boards
 within 1.5 times.
+
+With the table standard (rules 3 and 4): at 1920 × 1080, 4 of 143 table
+renders have text under 20px (from 40), the tallest cumulative-frequency
+and data-types tables, which give way a little; nothing spills. At
+1366 × 768 table text is 24px scaled to about 16.5px, so every table is
+under 20px there, as the standard's sizes are set at 1920 × 1080. With
+answers shown at 1920 × 1080, 34 of 142 table renders are under 20px: the
+answer band takes height a tall table needs.
 
 ## Slot anatomy
 
@@ -234,11 +250,8 @@ scale rule and the 3D conventions.
 `magic-square` is a grid, not a shape, and does not shrink on answer reveal
 (unlike the other figures) — the grid is what has to be read after the
 reveal.
-A `table` with a `solution` (cells left blank in `rows`, filled in the slot
-hue on reveal) follows the same rule, for the same reason.
-A `big` table (the two-way table) takes up to 0.8 of the big width and hugs
-its drawing, so a three-group table's numbers stay readable from the back
-and the question beside it always keeps a column.
+A `table` is drawn to the table standard (rules 3 and 4 above): its size
+comes from its grid, not from `big` or a width cap.
 
 New figures follow the same construction — a `figNode` branch returning
 `svg([...], w, h, key, big, shown)`. Never introduce a charting or geometry

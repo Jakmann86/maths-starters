@@ -3,6 +3,7 @@ import MathDisplay, { Prose } from './MathDisplay.jsx';
 import Figure from './Figure.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { iSize, questionStep, stepSize, STEPS } from '../lib/typeSizing.js';
+import { tableLayout } from '../lib/tableSize.js';
 
 // A question is set at its step (typeSizing.js, DESIGN.md "Sizing
 // standard"), and its rendered size is measured: KaTeX's serif runs wider
@@ -19,7 +20,11 @@ function useStepFit(innerRef, rowRef, base, content, revealed) {
     if (!inner || !row) return undefined;
     const fit = () => {
       const box = inner.parentElement;
-      const over = () => inner.scrollWidth > box.clientWidth + 1 || inner.scrollHeight > row.clientHeight + 1;
+      // Beside a figure the question has the row's height. Under a wide
+      // table (a band) it keeps its own, and the table gives way instead,
+      // down to half the row; past that the question is what is too big.
+      const tall = () => (row.classList.contains('slot-row--band') ? row.clientHeight / 2 : row.clientHeight);
+      const over = () => inner.scrollWidth > box.clientWidth + 1 || inner.scrollHeight > tall() + 1;
       const set = (i, f = 1) => { inner.style.fontSize = `calc(${stepSize(i)} * ${f})`; };
       let i = base;
       set(i);
@@ -27,7 +32,7 @@ function useStepFit(innerRef, rowRef, base, content, revealed) {
       inner.dataset.step = STEPS[i].name;
       inner.dataset.held = String(i === base);
       if (over()) {
-        const f = Math.min(1, box.clientWidth / Math.max(inner.scrollWidth, 1), row.clientHeight / Math.max(inner.scrollHeight, 1));
+        const f = Math.min(1, box.clientWidth / Math.max(inner.scrollWidth, 1), tall() / Math.max(inner.scrollHeight, 1));
         set(i, Math.floor(f * 98) / 100);
         inner.dataset.defect = 'true';
       } else {
@@ -120,13 +125,16 @@ function SlotContent({ data, colorVar, revealed }) {
   const rowRef = useRef(null);
   const qRef = useRef(null);
   const step = questionStep(q, qProse);
+  // A table wider than 580px takes the full width of the box, with the
+  // question under it (DESIGN.md "Sizing standard", rule 4).
+  const band = fig?.type === 'table' && tableLayout(fig).band;
   useStepFit(qRef, rowRef, step, parts ? null : q, revealed);
 
   return (
     <>
       <div className="slot-body">
         <div className="slot-instr" style={{ fontSize: iSize(instr) }}>{instr}</div>
-        <div className="slot-row" ref={rowRef}>
+        <div className={`slot-row${band ? ' slot-row--band' : ''}`} ref={rowRef}>
           <div className="slot-figure-wrap">
             <Figure fig={fig} color={colorVar} shown={revealed} />
           </div>
