@@ -160,7 +160,7 @@
     { "id": "22B", "ch": 22, "unit": "Two variable analysis", "lesson": "Line of best fit by eye", "page": 459, "skills": ["line-of-best-fit", "mean-point"], "status": "ready" },
     { "id": "22C", "ch": 22, "unit": "Two variable analysis", "lesson": "Linear regression", "page": 461, "skills": [], "status": "skip" },
 
-    { "id": "23A", "ch": 23, "unit": "Further functions", "lesson": "Cubic functions", "page": 469, "skills": ["cubic-graphs"], "status": "ready" },
+    { "id": "23A", "ch": 23, "unit": "Further functions", "lesson": "Cubic functions", "page": 469, "skills": ["cubic-graphs", "recognising-graphs"], "status": "ready" },
     { "id": "23B", "ch": 23, "unit": "Further functions", "lesson": "Inverse functions", "page": 473, "skills": ["inverse-functions"], "status": "ready" },
     { "id": "23C", "ch": 23, "unit": "Further functions", "lesson": "Using technology", "page": 475, "skills": [], "status": "skip" },
     { "id": "23D", "ch": 23, "unit": "Further functions", "lesson": "Tangents to curves", "page": 480, "skills": ["tangent-gradient"], "status": "ready" },

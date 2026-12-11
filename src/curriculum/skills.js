@@ -305,6 +305,12 @@ export const skills = {
   // Haese 2C: inequalities written as sets, {x | -3 < x ≤ 2}, listed and
   // then written from a list or a number line. Before solving: they read
   // an inequality, solving produces one.
+  'recognising-graphs': {
+    label: 'Recognising graphs',
+    topic: 'Graphs of functions',
+    generate: (opts) => fgraphs.generateRecognisingGraphs(opts),
+    difficulties: ['foundation', 'core', 'stretch'],
+  },
   'transforming-graphs': {
     label: 'Transforming graphs',
     topic: 'Graphs of functions',

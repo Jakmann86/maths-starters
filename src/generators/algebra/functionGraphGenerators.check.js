@@ -1,5 +1,6 @@
 // Test support only. Checks the function-graph skills from what is printed:
-// transforming-graphs, stretching-graphs, cubic-graphs, tangent-gradient,
+// transforming-graphs, stretching-graphs, recognising-graphs, cubic-graphs,
+// tangent-gradient,
 // exponential-graphs.
 // Equations are read back by evaluating them (latexArithmetic.check), and
 // curves, lines and points off the figure config; the answer is worked out
@@ -134,6 +135,100 @@ export function checkStretching(q, band) {
   }[band];
   const { a } = checkMove(q, band, 'stretching-graphs', rule, false);
   return { kind: `scale factor ${a}` };
+}
+
+/* ------------------------------------------------------ recognising graphs */
+
+/** The drawn curve's own function, from its config, whatever its kind. */
+function curveFn(cv) {
+  if (cv.cubic) { const [a, b, c, d] = cv.cubic; return (x) => ((a * x + b) * x + c) * x + d; }
+  if (cv.recip) { const [k, a, b] = cv.recip; return (x) => k / (x - a) + b; }
+  if (cv.exp) { const [k, b, c] = cv.exp; return (x) => k * b ** x + c; }
+  return (x) => quadAt(cv, x);
+}
+
+/** An option's equation, y = ..., at x; null where it is undefined. */
+const optionAt = (rhs, x) => { try { return at(rhs.replace(/\\tfrac/g, '\\frac'), x); } catch { return null; } };
+
+/**
+ * An option's equation read as { fam, s, h, k }: its family, which way up
+ * (for the exponential, the power's sign), and how far it is moved. Null if
+ * it is none of the four shapes.
+ */
+function readOption(rhs) {
+  const num = (sign, n) => (n === undefined ? 0 : (sign === '-' ? -1 : 1) * Number(n));
+  let m;
+  if ((m = /^(-)?(?:\(x ([+-]) (\d+)\)|x)\^([23])(?: ([+-]) (\d+))?$/.exec(rhs))) {
+    return { fam: m[4] === '2' ? 'quadratic' : 'cubic', s: m[1] ? -1 : 1, h: -num(m[2], m[3]), k: num(m[5], m[6]) };
+  }
+  if ((m = /^(-)?\\tfrac\{1\}\{x(?: ([+-]) (\d+))?\}(?: ([+-]) (\d+))?$/.exec(rhs))) {
+    return { fam: 'reciprocal', s: m[1] ? -1 : 1, h: -num(m[2], m[3]), k: num(m[4], m[5]) };
+  }
+  if ((m = /^2\^\{(-?)x\}(?: ([+-]) (\d+))?$/.exec(rhs))) {
+    return { fam: 'exponential', s: m[1] ? -1 : 1, h: 0, k: num(m[2], m[3]) };
+  }
+  return null;
+}
+
+export function checkRecognising(q, band) {
+  common(q, 'recognising-graphs', band);
+  must(q.instruction === 'Which equation is the graph?', 'instruction');
+  const { f: fig } = grid(q);
+  must(fig.curves?.length === 1 && !fig.lines && !fig.points, 'one curve, nothing else drawn');
+  const y = curveFn(fig.curves[0]);
+  const [x0, x1, y0, y1] = fig.window;
+  const opts = lines(q.questionMath).map((l, i) => {
+    const m = /^\\text\{([A-D])\} \\quad y = (.+)$/.exec(l);
+    must(m && m[1] === 'ABCD'[i], `option ${i}: ${l}`);
+    return m[2];
+  });
+  must(opts.length === 4 && new Set(opts).size === 4, 'four different equations');
+  // Which options are the drawn curve: at every whole x on the grid, the
+  // same value (or both undefined).
+  const xs = Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i);
+  const same = (rhs) => xs.every((x) => {
+    const v = optionAt(rhs, x), w = y(x);
+    return v === null ? !Number.isFinite(w) : Number.isFinite(w) && Math.abs(v - w) < 1e-9;
+  });
+  const hits = opts.map((o, i) => (same(o) ? i : -1)).filter((i) => i >= 0);
+  must(hits.length === 1, `exactly one option is the graph: ${hits}`);
+  const [i] = hits;
+  // Every other option differs from the graph where the graph can be seen:
+  // by a square or more at a whole x where it is on the grid.
+  opts.forEach((o, j) => {
+    if (j === i) return;
+    must(xs.some((x) => {
+      const w = y(x), v = optionAt(o, x);
+      return Number.isFinite(w) && w >= y0 && w <= y1 && (v === null || Math.abs(v - w) >= 1);
+    }), `option ${'ABCD'[j]} told apart from the graph`);
+  });
+  must(q.answer === `\\text{${'ABCD'[i]}:} \\ y = ${opts[i]}`, `answer ${q.answer}`);
+  // The band's set of four.
+  const read = opts.map(readOption);
+  must(read.every(Boolean), `every option a quadratic, cubic, reciprocal or exponential: ${opts}`);
+  const fams = [...new Set(read.map((r) => r.fam))];
+  const unmoved = read.every((r) => r.h === 0 && r.k === 0);
+  if (band === 'foundation') must(fams.length === 4 && unmoved, 'one of each family, unmoved');
+  if (band === 'core') must(fams.length === 2 && unmoved && fams.every((fa) => read.filter((r) => r.fam === fa).map((r) => r.s).sort().join() === '-1,1'), 'two families, each both ways up');
+  if (band === 'stretch') {
+    must(fams.length === 1, 'one family');
+    const key = fams[0] === 'exponential' ? (r) => [r.s, r.k] : (r) => [r.h, r.k];
+    const [a, b] = key(read[0]).map(Math.abs);
+    must(a && b && read.map((r) => key(r).join()).sort().join('|') === [[a, b], [-a, b], [a, -b], [-a, -b]].map(String).sort().join('|'), 'the four signings of one move');
+    if (fams[0] !== 'exponential') must(new Set(read.map((r) => r.s)).size === 1, 'all the same way up');
+  }
+  // The working names the feature that settles it, read off the answer's
+  // own equation: its sign, its move.
+  const { fam, s: sg, h, k } = read[i];
+  const P = `(${h}, ${k})`;
+  const say = {
+    quadratic: `\\text{a parabola, vertex } ${P}${sg < 0 ? '\\text{, upside down}' : ''}`,
+    cubic: `\\text{a cubic, centred on } ${P}\\text{, ${sg < 0 ? 'falling' : 'rising'}}`,
+    reciprocal: `\\text{a reciprocal graph, asymptotes } x = ${h} \\text{ and } y = ${k}${sg < 0 ? '\\text{, turned over}' : ''}`,
+    exponential: `\\text{an exponential graph, asymptote } y = ${k}\\text{, ${sg < 0 ? 'falling' : 'rising'}}`,
+  }[fam];
+  must(lines(q.workingOut).join('|') === [say, q.answer].join('|'), `working: the feature, then the answer`);
+  return { kind: fam };
 }
 
 /* ------------------------------------------------------------ cubic graphs */
