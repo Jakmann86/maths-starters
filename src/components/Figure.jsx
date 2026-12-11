@@ -1,6 +1,8 @@
+import { cloneElement, isValidElement } from 'react';
 import './Figure.css';
 import { polygonFromInteriorAngles } from '../lib/polygonFromAngles.js';
 import { slotPx, tableLayout, TABLE_ROW, TABLE_TEXT } from '../lib/tableSize.js';
+import { SLOT_HEIGHT } from '../lib/typeSizing.js';
 
 // All sizes here are 1.2x the original figures — shapes and labels share one
 // viewBox-relative coordinate system, so scaling this shared wrapper scales
@@ -89,9 +91,16 @@ function labelRuns(text) {
   return out;
 }
 
+// The label floor for the drawing in progress, in its own units (0 while a
+// figure is first drawn to learn its size). Set by Figure around the second
+// draw, so every label, and every placement that allows for a label's size,
+// works at the size the label will show at. See LABEL_FLOOR below.
+let floorNow = 0;
+
 function figLabel(key, x, y, text, anchor = 'middle', color = 'var(--ink)', fontSize) {
+  const fs = Math.max(fontSize ?? 0, floorNow);
   return (
-    <text key={key} x={x} y={y} textAnchor={anchor} className="fig-label" fill={color} style={fontSize ? { fontSize } : undefined}>
+    <text key={key} x={x} y={y} textAnchor={anchor} className="fig-label" fill={color} style={fs ? { fontSize: fs } : undefined}>
       {labelRuns(text)}
     </text>
   );
@@ -99,7 +108,8 @@ function figLabel(key, x, y, text, anchor = 'middle', color = 'var(--ink)', font
 
 // A vector's name, set as the question sets \mathbf{a}: bold and upright
 // in KaTeX's own serif (.fig-vec), not the maths italic of a lone letter.
-function vecLabel(key, x, y, text, anchor = 'middle', color = 'var(--ink)', fontSize = 20) {
+function vecLabel(key, x, y, text, anchor = 'middle', color = 'var(--ink)', size = 20) {
+  const fontSize = Math.max(size, floorNow);
   return (
     <text key={key} x={x} y={y} textAnchor={anchor} className="fig-label fig-vec" fill={color} style={{ fontSize }}>
       {text}
@@ -198,7 +208,8 @@ function labelWidthEm(text) {
 // side. `k` is how hard `prefer` pulls against "nearest the vertex", and
 // `PAD` the clearance from the arms and the arc. Returns the label's
 // baseline position for figLabel.
-function fitAngleLabel(vx, vy, startDeg, sweepDeg, text, fontSize, arcR, prefer = 0.5, k = 0.35, PAD = 3) {
+function fitAngleLabel(vx, vy, startDeg, sweepDeg, text, size, arcR, prefer = 0.5, k = 0.35, PAD = 3, ring = null) {
+  const fontSize = Math.max(size, floorNow);
   const hw = (labelWidthEm(text) * fontSize) / 2 + 1;
   const hh = 0.38 * fontSize;
   const sup = (nx, ny) => Math.abs(nx) * hw + Math.abs(ny) * hh;
@@ -218,7 +229,25 @@ function fitAngleLabel(vx, vy, startDeg, sweepDeg, text, fontSize, arcR, prefer 
       const n = unitVec(u[0] - dot * a[0], u[1] - dot * a[1]);
       d = Math.max(d, (sup(n[0], n[1]) + PAD) / Math.sin(rad(alpha)));
     });
+    // `ring` [cx, cy, r]: a circle the label must not sit on. An angle with a
+    // tangent or an extended chord for an arm has the circle's own curve
+    // running through its wedge; the label moves out along its direction
+    // until its box is wholly inside the circle or wholly outside it.
+    if (ring) {
+      const [cx, cy, cr] = ring;
+      const clear = (dd) => {
+        const [bx, by] = [vx + u[0] * dd - cx, vy + u[1] * dd - cy];
+        const near = Math.hypot(Math.max(0, Math.abs(bx) - hw), Math.max(0, Math.abs(by) - hh));
+        const far = Math.hypot(Math.abs(bx) + hw, Math.abs(by) + hh);
+        return far < cr - PAD || near > cr + PAD;
+      };
+      const d0 = d;
+      while (!clear(d) && d < d0 + 90) d += 1;
+      // Never clear: a last resort, kept only if nothing else is.
+      if (!clear(d)) d = d0 + 1000;
+    }
     const score = d * (1 + k * Math.abs(f - prefer));
+    if (d > 999) { if (!best) best = { score: Infinity, x: vx + u[0] * (d - 1000), y: vy + u[1] * (d - 1000) }; continue; }
     if (!best || score < best.score) best = { score, x: vx + u[0] * d, y: vy + u[1] * d };
   }
   // Baseline sits below the box's centre: digits and x have no descender.
@@ -253,7 +282,7 @@ function angleMarker(vertex, p1, p2, label, keyBase, color, opts = {}, r = 20) {
     const fs = opts.fontSize ?? 15;
     const startDeg = (Math.atan2(u1[1], u1[0]) * 180) / Math.PI;
     const gapDeg = (Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1]))) * 180) / Math.PI;
-    const [lx, ly] = fitAngleLabel(vx, vy, startDeg, sweep ? gapDeg : -gapDeg, text, fs, r, opts.prefer ?? 0.5, opts.k ?? 0.35, opts.pad ?? 3);
+    const [lx, ly] = fitAngleLabel(vx, vy, startDeg, sweep ? gapDeg : -gapDeg, text, fs, r, opts.prefer ?? 0.5, opts.k ?? 0.35, opts.pad ?? 3, opts.ring);
     return [
       <path key={`${keyBase}-arc`} d={`M ${A[0]} ${A[1]} A ${r} ${r} 0 0 ${sweep} ${B[0]} ${B[1]}`} fill="none" stroke={color} strokeWidth={3} />,
       figLabel(`${keyBase}-lbl`, lx, ly, text, 'middle', color, fs),
@@ -393,7 +422,9 @@ const circleOutline = () => (
 const clampAngle = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // An angle mark on a circle-theorem figure: its label placed clear of both
 // arms (fitAngleLabel) at 17px, a little larger than the default.
-const circleAngle = (vertex, p1, p2, label, key, color, r = 22, prefer = 0.5) => angleMarker(vertex, p1, p2, label, key, color, { fit: true, fontSize: 17, prefer, pad: 4 }, r);
+// `ring` [cx, cy, r] keeps the label off the circle, for an angle whose arm
+// is a tangent or an extended chord (fitAngleLabel).
+const circleAngle = (vertex, p1, p2, label, key, color, r = 22, prefer = 0.5, ring = null) => angleMarker(vertex, p1, p2, label, key, color, { fit: true, fontSize: 17, prefer, pad: 4, ring }, r);
 // Three angles of a triangle as drawn: none under `lo`, the extra taken from
 // the largest, so the drawing stays a triangle with room for every label.
 const drawnTriangle = (angles, lo = 32) => {
@@ -437,7 +468,70 @@ function vennRegionLabels(fig, AT, color, shown, ext) {
   return nodes;
 }
 
+// The figure box (DESIGN.md "Sizing standard", rule 5): every drawing is
+// fitted into one box on the board, 580 × 309px at 1920 × 1080, or 696 ×
+// 309px for graphs, charts, grids and number lines, in cqh of the slot so it
+// scales with the screen. The box hugs the drawing (a tall shape is as wide
+// as it needs, not 580px), and a row too short for it (an answer showing)
+// holds it in. A table is drawn to the table standard instead.
+const BOX_H = 309;
+const BOX_W = 580;
+const BOX_WIDE = 696;
+const WIDE_FIGURES = new Set([
+  'coordinate-grid', 'transform-grid', 'vector-grid', 'scatter', 'travel-graph',
+  'bar-chart', 'box-plot', 'number-line',
+]);
+
+// How much a drawing W × H is scaled to fill its box at 1920 × 1080. A
+// figure whose labels crowd once they are lifted to the floor uses this to
+// draw fewer of them (axis numbers every other square, say).
+const boxScale = (type, W, H, drop = 0) => Math.min((WIDE_FIGURES.has(type) ? BOX_WIDE : BOX_W) / W, (BOX_H - drop) / H);
+
+// The label floor: no text in a figure shows under 20px at 1920 × 1080
+// (DESIGN.md, sizing standard, rule 6). It is met here, in one place, so no
+// figure has to know its own scale: the figure is drawn once to learn its
+// size, then again with every label (figLabel, vecLabel) at least the floor
+// in its own units, and anything placed round a label's size (fitAngleLabel)
+// placed for the lifted size. A label drawn bigger keeps its size. Text a
+// branch draws itself is lifted after, by liftLabels, as a backstop.
+const LABEL_FLOOR = 20.1;
+const DEFAULT_LABEL = 20; // .fig-label in Figure.css
+const liftLabels = (node, floor) => {
+  if (Array.isArray(node)) return node.map((n) => liftLabels(n, floor));
+  if (!isValidElement(node)) return node;
+  if (node.type === 'text' && String(node.props.className ?? '').includes('fig-label')) {
+    const fs = parseFloat(node.props.style?.fontSize ?? DEFAULT_LABEL);
+    return fs >= floor ? node : cloneElement(node, { style: { ...node.props.style, fontSize: floor } });
+  }
+  if (node.props.children == null) return node;
+  return cloneElement(node, { children: liftLabels(node.props.children, floor) });
+};
+
 export default function Figure({ fig, color, shown }) {
+  const first = drawFigure({ fig, color, shown });
+  if (!first || first.type !== 'svg' || !String(first.props.className).includes('fig-svg') || String(first.props.className).includes('fig-svg--table')) return first;
+  const [, , w0, h0] = String(first.props.viewBox).split(/\s+/).map(Number);
+  // A solid drops below the instruction (svgWrap's `drop`, in cqh): that
+  // comes out of the box's height, so its labels are scaled for what is left.
+  const dropOf = (e) => parseFloat(e.props.style?.marginTop ?? 0) * (SLOT_HEIGHT / 100);
+  floorNow = LABEL_FLOOR / boxScale(fig.type, w0, h0, dropOf(first));
+  let el;
+  try { el = drawFigure({ fig, color, shown }); } finally { floorNow = 0; }
+  const [, , w, h] = String(el.props.viewBox).split(/\s+/).map(Number);
+  const boxW = WIDE_FIGURES.has(fig.type) ? BOX_WIDE : BOX_W;
+  const { marginTop } = el.props.style ?? {};
+  const scale = boxScale(fig.type, w, h, dropOf(el));
+  return cloneElement(el, {
+    children: liftLabels(el.props.children, LABEL_FLOOR / scale),
+    style: {
+      width: `min(${slotPx(boxW)}, calc(${slotPx(BOX_H)} * ${(w / h).toFixed(4)}))`,
+      maxHeight: marginTop ? `min(${slotPx(BOX_H)}, calc(100% - ${marginTop}))` : `min(${slotPx(BOX_H)}, 100%)`,
+      ...(marginTop ? { marginTop } : {}),
+    },
+  });
+}
+
+function drawFigure({ fig, color, shown }) {
   if (!fig) return null;
 
   if (fig.type === 'magic-square') {
@@ -1658,7 +1752,7 @@ export default function Figure({ fig, color, shown }) {
     ];
     // Leaning toward the extension, outside the circle, which crosses the
     // other half of the wedge.
-    nodes.push(...circleAngle(G, D, C, fig.exterior, 'ext', 'var(--ink)', 28, 0.15));
+    nodes.push(...circleAngle(G, D, C, fig.exterior, 'ext', 'var(--ink)', 28, 0.15, [CX, CY, R]));
     nodes.push(...circleAngle(U, C, G, 'x', 'unk', color, 26));
     return svgWrap(nodes, 280, 280, 'csce', fig.big, shown);
   }
@@ -1992,13 +2086,13 @@ export default function Figure({ fig, color, shown }) {
     // same midpoint and they collide. A small radius keeps each label
     // hugging its own vertex instead.
     if (fig.centre) nodes.push(...circleAngle(O, A, B, fig.centre, 'tkc', col('centre'), 16));
-    if (fig.external) nodes.push(...circleAngle(P, A, B, fig.external, 'tke', col('external'), 22));
+    if (fig.external) nodes.push(...circleAngle(P, A, B, fig.external, 'tke', col('external'), 22, 0.5, [O[0], O[1], R]));
     // Angle OAB is fixed by THETA at 90-55 = 35° regardless of what the
     // label says (schematic geometry, SPEC #7) — a shallow angle with AB
     // sitting close to the bisector. The usual small radius puts the label
     // close enough to the AB line that it visually crosses it; a bigger
     // radius here buys the vertical clearance that shallow angle needs.
-    if (fig.base) nodes.push(...circleAngle(A, O, B, fig.base, 'tka', col('base'), 22));
+    if (fig.base) nodes.push(...circleAngle(A, O, B, fig.base, 'tka', col('base'), 22, 0.5, [O[0], O[1], R]));
     return svgWrap(nodes, maxX - minX, maxY - minY, 'tk', fig.big, shown);
   }
 
@@ -2041,7 +2135,7 @@ export default function Figure({ fig, color, shown }) {
       figLine('bc', B[0], B[1], C[0], C[1]),
       figLine('ca', C[0], C[1], A[0], A[1]),
     ];
-    if (fig.tangentAngle) nodes.push(...circleAngle(A, LR, B, fig.tangentAngle, 'asat', col('tangent'), 30, 0.3));
+    if (fig.tangentAngle) nodes.push(...circleAngle(A, LR, B, fig.tangentAngle, 'asat', col('tangent'), 30, 0.3, [CX, CY, R]));
     if (fig.angleACB) nodes.push(...circleAngle(C, A, B, fig.angleACB, 'asac', col('ACB'), 24));
     if (fig.angleABC) nodes.push(...circleAngle(B, A, C, fig.angleABC, 'asab', col('ABC'), 24));
     if (fig.angleBAC) nodes.push(...circleAngle(A, B, C, fig.angleBAC, 'asaa', col('BAC'), 22));
@@ -3055,12 +3149,14 @@ export default function Figure({ fig, color, shown }) {
 
     // Axis numbers every square while the grid is small, every other once it
     // is not, so they never collide at any span.
-    const stepX = x1 - x0 > 10 ? 2 : 1;
-    const stepY = y1 - y0 > 10 ? 2 : 1;
-    // A bigger window draws smaller on the same board, so its labels grow in
-    // proportion and stay the same size on screen.
+    // At the label floor (20px on screen), however big the window: a bigger
+    // window draws smaller in the same box, so its numbers grow in proportion.
+    // Every square while a square holds "−5" at that size with a gap, every
+    // other once it does not: fewer numbers, never smaller ones.
     const zoom = Math.max(1, Math.max(x1 - x0, y1 - y0) / 10);
-    const NUM = 16 * zoom;
+    const NUM = Math.max(16 * zoom, 20.1 / boxScale('coordinate-grid', W, H));
+    const stepX = cell * boxScale('coordinate-grid', W, H) >= 34 ? 1 : 2;
+    const stepY = stepX;
     const signedNum = (v) => String(v).replace('-', '\u2212');
     // Above the lines, with a halo in the ground colour, so a line running
     // through a number never strikes it out.
@@ -3146,12 +3242,19 @@ export default function Figure({ fig, color, shown }) {
     for (let y = y0; y <= y1; y += 1) nodes.push(figLine(`gy${y}`, X(x0), Y(y), X(x1), Y(y), { strokeWidth: 1, strokeOpacity: 0.16 }));
     if (y0 <= 0 && y1 >= 0) nodes.push(figLine('ax', X(x0), Y(0), X(x1), Y(0), { strokeWidth: 2 }));
     if (x0 <= 0 && x1 >= 0) nodes.push(figLine('ay', X(0), Y(y0), X(0), Y(y1), { strokeWidth: 2 }));
-    const step = Math.max(x1 - x0, y1 - y0) > 14 ? 2 : 1;
+    // Axis numbers at the label floor (20px on screen), every square while a
+    // square is wide enough to hold "−5" at that size with a gap, every other
+    // square once it is not: fewer numbers, never smaller ones.
+    const NUM = 20.1 / boxScale('transform-grid', W, H);
+    const step = cell * boxScale('transform-grid', W, H) >= 34 ? 1 : 2;
     const n = (v) => String(v).replace('-', '\u2212');
-    for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) if (x !== 0) nodes.push(figLabel(`nx${x}`, X(x), Y(0) + 17, n(x), 'middle', 'var(--ink)', 14));
-    for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) if (y !== 0) nodes.push(figLabel(`ny${y}`, X(0) - 6, Y(y) + 5, n(y), 'end', 'var(--ink)', 14));
-    nodes.push(figLabel('lx', X(x1) + 10, Y(0) + 5, 'x', 'start', 'var(--ink)', 15));
-    nodes.push(figLabel('ly', X(0) + 7, Y(y1) - 6, 'y', 'start', 'var(--ink)', 15));
+    const nums = [];
+    for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) if (x !== 0) nums.push(figLabel(`nx${x}`, X(x), Y(0) + NUM + 2, n(x), 'middle', 'var(--ink)', NUM));
+    for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) if (y !== 0) nums.push(figLabel(`ny${y}`, X(0) - 5, Y(y) + NUM * 0.36, n(y), 'end', 'var(--ink)', NUM));
+    // Haloed in the ground colour, so a shape over a number never strikes it out.
+    nodes.push(<g key="nums" stroke="var(--ground)" strokeWidth={4} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>{nums}</g>);
+    nodes.push(figLabel('lx', X(x1) + 8, Y(0) + NUM * 0.36, 'x', 'start', 'var(--ink)', NUM * 1.1));
+    nodes.push(figLabel('ly', X(0) + 7, Y(y1) - 6, 'y', 'start', 'var(--ink)', NUM * 1.1));
 
     const lineOf = (key, ln, label, stroke) => {
       let a, b;
