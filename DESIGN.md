@@ -179,7 +179,11 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    reflows the grid. Strand colour appears only in 6px bars, on the strand
    heading rule and each tile's left edge, and only after search ships. A
    chosen tile still fills ink. Seven even columns stay on a board;
-   collapsing is for layouts under 1800px only. *Status: pending.*
+   collapsing is for layouts under 1800px only. *Status: search built*
+   (`TopicPanel.jsx`, `topicSearch.js`; SPEC.md §7.2): the search box sits
+   in the sheet's header, a non-matching tile drops to 25% opacity, and a
+   lit tile takes an ink edge. Strand colour is pending, for the user to see
+   the hues first.
 10. **Proof.** After any change, run the sizing sweep (`size-sweep.html`, a
     dev page) at 1920 × 1080 and at 1366 × 768, and report how many renders
     are under a floor, over 85% of the box, or shrunk below their step. It

@@ -341,3 +341,63 @@
 .topic-strip .topic-count {
   display: none;
 }
+
+/* ---- Search: dims what does not match, in place ---- */
+
+.topic-search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-left: var(--sp-6);
+}
+
+.topic-search-input {
+  width: 340px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 2px solid var(--ink);
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+}
+
+.topic-search-input::placeholder {
+  color: var(--muted);
+}
+
+.topic-search-count {
+  font-size: 15px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Dimmed, not hidden: the tile keeps its place and still toggles. */
+.topic-item.is-dim {
+  opacity: 0.25;
+}
+
+/* A lit tile takes an ink edge, so the few left stand out from the dimmed. */
+.topic-item.is-lit {
+  border-color: var(--ink);
+}
+
+/* The skill that lit the tile, where its count was: one line, cut short
+   rather than growing the tile. */
+.topic-hit {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* Clear of the + in the corner. */
+  padding-right: 40px;
+}
+
+.topic-strip .topic-hit {
+  padding-right: 0;
+}
+
+.topic-skill-card li.is-hit {
+  font-weight: 800;
+}

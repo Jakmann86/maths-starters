@@ -84,7 +84,8 @@ src/
                  MathDisplay.jsx
   curriculum/    skills.js  topicPool.js  schemes/haese-igcse.json
   generators/    algebra/  geometry/  number/  puzzles/  statistics/
-  lib/           katexLoader.js  typeSizing.js  questionView.js
+  lib/           katexLoader.js  typeSizing.js  tableSize.js  questionView.js
+                 topicSearch.js
   print/         PrintSheet.jsx  buildSheets.js  print.css
   dev/           MathTestPage.jsx (math-test.html), PrintTestPage.jsx
                  (print-test.html), SizeSweepPage.jsx (size-sweep.html)
