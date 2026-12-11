@@ -41,7 +41,7 @@ function checkCommon(q, topic, band) {
   must(typeof q.workingOut === 'string' && !q.workingOut.includes('\\n'), 'working uses real newlines', q);
   [q.answer, q.workingOut].forEach((s) => compiles(s));
   const f = q.visualization;
-  must(f?.type === 'right-triangle' && f.big === true, 'a big right triangle', q);
+  must(f?.type === 'right-triangle', 'a right triangle', q);
   must(ROLES[f.angleAt], `the angle sits at the top or the bottom right: ${f.angleAt}`, q);
   return f;
 }

@@ -55,7 +55,7 @@ function finish(q, k, sym, exact) {
 const common = (q, topic, band) => {
   must(q.metadata?.topic === topic && q.metadata.difficulty === band, 'metadata');
   must(q.questionMath === undefined && q.questionText === undefined, 'everything on the figure');
-  must(q.visualization?.type === 'compound-solid' && q.visualization.big === true && q.visualization.unknown === null, 'a compound solid, no edge unknown');
+  must(q.visualization?.type === 'compound-solid' && q.visualization.unknown === null, 'a compound solid, no edge unknown');
   must(typeof q.workingOut === 'string' && !q.workingOut.includes('\\n'), 'real newlines');
 };
 

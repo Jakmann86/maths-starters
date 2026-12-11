@@ -99,7 +99,6 @@ const spinnerTable = (names, cells, solution) => ({
   header: 'row',
   rows: [['Colour', 'Probability'], ...names.map((c, i) => [cap(c), cells[i]])],
   ...(solution ? { solution: [['', ''], ...names.map((_c, i) => ['', solution[i]])] } : {}),
-  big: true,
 });
 
 const SPINNER = 'The table shows the probabilities for a biased spinner.';

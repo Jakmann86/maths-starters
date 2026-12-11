@@ -64,7 +64,7 @@ function solve(f, target) {
 // labelled on both; the unknown side solved for.
 function readPair(q, areasGiveK = false) {
   const f = q.visualization;
-  must(f?.type === 'similar-pair' && f.big === true && ['triangle', 'rectangle'].includes(f.shape), 'a similar-pair figure', q);
+  must(f?.type === 'similar-pair' && ['triangle', 'rectangle'].includes(f.shape), 'a similar-pair figure', q);
   const n = f.shape === 'triangle' ? 3 : 2;
   const L = f.left, R = f.right;
   must(L && R && L.sides?.length === n && R.sides?.length === n, 'both shapes have their sides', q);
@@ -241,7 +241,7 @@ function solveTriangles(labels, kind, extra, q) {
 
 function readTriangles(q) {
   const f = q.visualization;
-  must(f?.type === 'similar-triangles' && f.big === true && ['A', 'X'].includes(f.kind) && typeof f.mirror === 'boolean', 'a similar-triangles figure', q);
+  must(f?.type === 'similar-triangles' && ['A', 'X'].includes(f.kind) && typeof f.mirror === 'boolean', 'a similar-triangles figure', q);
   const L = f.vertices;
   must(Array.isArray(L) && L.length === 5 && new Set(L).size === 5, 'five vertex letters', q);
   const name = (seg) => [...seg].map((c) => L['ABCDE'.indexOf(c)]).join('');
@@ -339,7 +339,7 @@ export function checkSimilarAreasVolumes(q, difficulty) {
       checkWorking(q, { k: kk, x });
     }
   } else if (f?.type === 'similar-solids') {
-    must(['cylinder', 'cuboid', 'cone'].includes(f.solid) && f.big === true, 'a similar-solids figure', q);
+    must(['cylinder', 'cuboid', 'cone'].includes(f.solid), 'a similar-solids figure', q);
     const S = { left: f.left, right: f.right };
     must(Boolean(S.left.big) !== Boolean(S.right.big), 'one solid is the larger', q);
     const [big, small] = S.left.big ? ['left', 'right'] : ['right', 'left'];

@@ -297,7 +297,6 @@ function build(t, ask, difficulty, hideSecond) {
     type: 'tree-diagram',
     outcomes: [...t.letters],
     probs,
-    big: true,
   };
   if (hideSecond) {
     visualization.solution = _.pick(probs, ['xx', 'xy', 'yx', 'yy']);

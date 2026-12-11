@@ -86,7 +86,6 @@ export const generateSohcahtoaFindSide = (options = {}) => {
       unknown: unknownLetter,
       angleAt,
       angleLabel: `${angle}^\\circ`,
-      big: true,
     },
     metadata: { topic: 'sohcahtoa-find-side', difficulty },
   };
@@ -156,7 +155,6 @@ export const generateSohcahtoaFindAngle = (options = {}) => {
       unknown: '',
       angleAt,
       angleLabel: 'x',
-      big: true,
     },
     metadata: { topic: 'sohcahtoa-find-angle', difficulty },
   };

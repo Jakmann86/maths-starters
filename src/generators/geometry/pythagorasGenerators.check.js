@@ -58,7 +58,6 @@ function checkWorking(q, first, s, last) {
 export function checkPythagoras(q, band) {
   const topic = q.metadata?.topic;
   const f = q.visualization;
-  must(f?.big === true, 'a big figure', q);
 
   if (topic === 'pythagoras-hypotenuse') {
     checkCommon(q, topic, band, 'Find the length of the hypotenuse');

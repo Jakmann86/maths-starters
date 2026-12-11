@@ -103,7 +103,6 @@ const graphOf = (a, p, q) => {
     curves: [{ a, b, c }],
     points: _.uniq([p, q]).map((r) => ({ x: r, y: 0 })),
     window: windowFor([p, q, h], [k]),
-    big: true,
   };
 };
 
@@ -426,7 +425,7 @@ export const generateQuadraticFindFunction = (options = {}) => {
           : `y = x^2 + bx + c${NL}x\\text{-intercepts } ${p} \\text{ and } ${q}`,
         answer: `y = ${quad(1, b, c)}`,
         workingOut: `y = ${factored(1, p, q)}${NL}y = ${quad(1, b, c)}`,
-        visualization: kind === 'graph' ? { ...graphOf(1, p, q), hug: true } : null,
+        visualization: kind === 'graph' ? graphOf(1, p, q) : null,
         metadata: { topic: 'quadratic-find-function', difficulty },
       };
     }

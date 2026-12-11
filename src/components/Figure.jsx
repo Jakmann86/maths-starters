@@ -4,49 +4,29 @@ import { polygonFromInteriorAngles } from '../lib/polygonFromAngles.js';
 import { slotPx, tableLayout, TABLE_ROW, TABLE_TEXT } from '../lib/tableSize.js';
 import { SLOT_HEIGHT } from '../lib/typeSizing.js';
 
-// All sizes here are 1.2x the original figures — shapes and labels share one
-// viewBox-relative coordinate system, so scaling this shared wrapper scales
-// both together for every figure type without touching any branch's own
-// coordinates.
-// `scale` widens one figure type's width cap past the shared one — the bar
-// chart, which is height-bound and needs the room to grow sideways.
-function svgWrap(children, w, h, key, big, shown, noShrink = false, scale = 1, hug = false, { drop = 0, capScale = 1 } = {}) {
-  const capShown = noShrink ? false : shown;
-  const capBase = capShown ? (big ? 41 : 34) : (big ? 64 : 47);
-  const cap = `${capBase * capScale}cqh`;
-  // A drawing capped by height is letterboxed inside a wider box, and the
-  // spare width sits between it and the question. `hug` narrows the box to
-  // the drawing, so the question beside it gets that width back.
-  const hugW = hug ? `,calc(${cap} * ${(Number(w) / Number(h)).toFixed(3)})` : '';
-  // `cap` is how big a figure may be; 100% (of .slot-figure-wrap, which
-  // stretches to the row) is how big it can be. Without the second, a long
-  // instruction or a short screen left a big figure taller than its row,
-  // and the row's overflow: hidden cut off the bottom side and its label.
+// Every branch returns its drawing through svgWrap: a viewBox and nothing
+// else. Its size on the board is the figure box (DESIGN.md, sizing standard,
+// rule 5), set by Figure below, and on paper by print.css; no branch sets
+// its own. `drop` (in cqh) moves a drawing down clear of the instruction, and
+// comes out of the box's height.
+function svgWrap(children, w, h, key, { drop = 0 } = {}) {
   return (
     <svg
       key={key}
       className="fig-svg"
       viewBox={`0 0 ${w} ${h}`}
       preserveAspectRatio="xMidYMid meet"
-      style={{
-        width: big
-          ? `min(${70 * scale}cqi,${580 * scale}px${hugW})`
-          : `min(${47 * scale}cqi,${346 * scale}px${hugW})`,
-        maxHeight: drop ? `min(${cap}, calc(100% - ${drop}cqh))` : `min(${cap}, 100%)`,
-        ...(drop ? { marginTop: `${drop}cqh` } : {}),
-        // Without the letterbox there is no margin left before the question.
-        ...(hug ? { marginRight: '3cqi' } : {}),
-      }}
+      style={drop ? { marginTop: `${drop}cqh` } : undefined}
     >
       {children}
     </svg>
   );
 }
 
-// A 3D solid: a little larger than a flat figure, and dropped clear of the
-// instruction above it. Labels on a solid's top face sit right at the top of
-// the viewBox, where they otherwise run up against the instruction's last line.
-const solidWrap = (nodes, w, h, key, fig, shown) => svgWrap(nodes, w, h, key, fig.big, shown, false, 1.14, false, { drop: 3, capScale: 1.14 });
+// A 3D solid: dropped clear of the instruction above it. Labels on a solid's
+// top face sit right at the top of the viewBox, where they otherwise run up
+// against the instruction's last line.
+const solidWrap = (nodes, w, h, key) => svgWrap(nodes, w, h, key, { drop: 3 });
 
 // How far a line drawn on its own reaches from the origin in `coordinate-grid`.
 const GRID_REACH = 5;
@@ -535,7 +515,7 @@ function drawFigure({ fig, color, shown }) {
   if (!fig) return null;
 
   if (fig.type === 'magic-square') {
-    const { n, cells: given, solution, big } = fig;
+    const { n, cells: given, solution } = fig;
     if (!Array.isArray(given) || !Array.isArray(solution)) return null;
 
     const cellSize = 56;
@@ -559,10 +539,7 @@ function drawFigure({ fig, color, shown }) {
         nodes.push(figLabel(`v${i}`, cx, cy, value, 'middle', isBlank ? color : 'var(--ink)'));
       }
     }
-    // Unlike the shape figures, the grid never shrinks on reveal (DESIGN.md
-    // §Figures) — it's what has to be read after the reveal — so noShrink
-    // pins the wrapper to the "not shown" size cap regardless of `shown`.
-    return svgWrap(nodes, w, h, 'ms', big, shown, true);
+    return svgWrap(nodes, w, h, 'ms');
   }
 
   if (fig.type === 'right-triangle') {
@@ -583,7 +560,7 @@ function drawFigure({ fig, color, shown }) {
       if (fig.angleAt === 'top') nodes.push(...angleMarker(TOP, RIGHT_ANGLE, BOTTOM_RIGHT, fig.angleLabel, 'ang', color));
       else if (fig.angleAt === 'bottomRight') nodes.push(...angleMarker(BOTTOM_RIGHT, RIGHT_ANGLE, TOP, fig.angleLabel, 'ang', color));
     }
-    return svgWrap(nodes, 230, 168, 'rt', fig.big, shown);
+    return svgWrap(nodes, 230, 168, 'rt');
   }
 
   if (fig.type === 'cuboid') {
@@ -696,7 +673,7 @@ function drawFigure({ fig, color, shown }) {
       );
     }
 
-    return solidWrap(nodes, 300, 195, 'cb', fig, shown);
+    return solidWrap(nodes, 300, 195, 'cb');
   }
 
   if (fig.type === 'number-line') {
@@ -740,7 +717,7 @@ function drawFigure({ fig, color, shown }) {
     nodes.push(figLabel('xl', W - 10, AY + 32, 'x', 'end'));
     // A long thin drawing: given nearly the slot's full width, or its
     // numbers are too small to read.
-    return svgWrap(nodes, W, H, 'nl', fig.big, shown, true, 1.34);
+    return svgWrap(nodes, W, H, 'nl');
   }
 
   if (fig.type === 'cylinder') {
@@ -786,7 +763,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(figLine('dg', L, BOT, R, TOP, { strokeWidth: 2.5 }));
       nodes.push(figLabel('dgl', CX - 23, (TOP + BOT) / 2 - 18, fig.diagonal, 'middle', col('diagonal')));
     }
-    return solidWrap(nodes, 210, 240, 'cy', fig, shown);
+    return solidWrap(nodes, 210, 240, 'cy');
   }
 
   if (fig.type === 'compound-solid') {
@@ -902,7 +879,7 @@ function drawFigure({ fig, color, shown }) {
       baseLabel(BOT);
       H = BOT + RY + 30;
     }
-    return solidWrap(nodes, 260, H, 'cs', fig, shown);
+    return solidWrap(nodes, 260, H, 'cs');
   }
 
 
@@ -943,7 +920,7 @@ function drawFigure({ fig, color, shown }) {
     // Slant height sits just outside the right-hand slant, pushed along that
     // edge's outward normal.
     if (fig.l) nodes.push(figLabel('lv', 151, 97, fig.l, 'start', col('l')));
-    return solidWrap(nodes, 210, 220, 'cn', fig, shown);
+    return solidWrap(nodes, 210, 220, 'cn');
   }
 
   if (fig.type === 'sphere') {
@@ -969,7 +946,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(<circle key="c" cx={CX} cy={CY} r={4} fill="var(--ink)" />);
       nodes.push(figLabel('rv', CX + RAD / 2, CY - RAD - 8, fig.r, 'middle', col('r')));
     }
-    return solidWrap(nodes, 190, 190, 'sp', fig, shown);
+    return solidWrap(nodes, 190, 190, 'sp');
   }
 
   if (fig.type === 'prism') {
@@ -1038,7 +1015,7 @@ function drawFigure({ fig, color, shown }) {
       const cy = front.reduce((s, p) => s + p[1], 0) / front.length;
       nodes.push(figLabel('xsl', cx, cy + 5, fig.crossSectionLabel, 'middle'));
     }
-    return solidWrap(nodes, 280, 205, 'pr', fig, shown);
+    return solidWrap(nodes, 280, 205, 'pr');
   }
 
   if (fig.type === 'pyramid') {
@@ -1070,7 +1047,7 @@ function drawFigure({ fig, color, shown }) {
     }
     if (fig.base) nodes.push(figLabel('lb', 130, 196, fig.base, 'middle', col('base')));
     if (fig.baseSide) nodes.push(figLabel('lbs', 232, 168, fig.baseSide, 'start', col('baseSide')));
-    return solidWrap(nodes, 285, 215, 'py', fig, shown);
+    return solidWrap(nodes, 285, 215, 'py');
   }
 
   if (fig.type === 'angle-rays') {
@@ -1116,7 +1093,7 @@ function drawFigure({ fig, color, shown }) {
       const labelColor = i === unknownIndex ? color : 'var(--ink)';
       nodes.push(...pointAngleMarker(cx, cy, rays[i], rays[next], shownGaps[i], label, `g${i}`, labelColor));
     }
-    return svgWrap(nodes, 182, 182, 'ar', fig.big, shown);
+    return svgWrap(nodes, 182, 182, 'ar');
   }
 
   if (fig.type === 'triangle') {
@@ -1171,7 +1148,7 @@ function drawFigure({ fig, color, shown }) {
       // down beside the line it is measured from rather than up by the side.
       nodes.push(...angleMarker(TB, D, TC, exteriorLabel, 'text', exteriorUnknown ? color : 'var(--ink)', { fit: true, prefer: 0, k: 1.5, pad: 5 }));
     }
-    return svgWrap(nodes, 300, 180, 'tr', fig.big, shown);
+    return svgWrap(nodes, 300, 180, 'tr');
   }
 
   // Any triangle, for the sine and cosine rules and the sine area formula
@@ -1256,7 +1233,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(figLabel(`v${i}`, P[i][0] + out[0] * 16, P[i][1] + out[1] * 16 + 7, text, 'middle', 'var(--ink)'));
     });
 
-    return svgWrap(nodes, W, 200, 'ot', fig.big, shown);
+    return svgWrap(nodes, W, 200, 'ot');
   }
 
   // Two triangles sharing a side: quadrilateral ABCD cut by the diagonal BD,
@@ -1326,7 +1303,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(figLabel(`v${k}`, at[k][0] + out[0] * 16, at[k][1] + out[1] * 16 + 7, text, 'middle', 'var(--ink)'));
     });
 
-    return svgWrap(nodes, W, 220, 'tt', fig.big, shown);
+    return svgWrap(nodes, W, 220, 'tt');
   }
 
   // Two similar shapes side by side (Similarity, Haese 18A-B, Rayner 7.4):
@@ -1414,7 +1391,7 @@ function drawFigure({ fig, color, shown }) {
       }
     });
     const W = xCursor - 40, H = baseY + (tri && (fig.left?.area || fig.right?.area) ? 64 : 40);
-    return svgWrap(nodes, Math.round(W), Math.round(H), 'sp', fig.big, shown);
+    return svgWrap(nodes, Math.round(W), Math.round(H), 'sp');
   }
 
   // One triangle inside another (the A shape) or two meeting at a point (the
@@ -1509,7 +1486,7 @@ function drawFigure({ fig, color, shown }) {
       if (fig.kind !== 'X' && (k === 'D' || k === 'E')) out = [k === 'D' ? -1 : 1, 0].map((v, j) => (j === 0 ? v * (fig.mirror ? -1 : 1) : -0.3));
       nodes.push(figLabel(`v${k}`, P[k][0] + out[0] * 16, P[k][1] + out[1] * 16 + 7, text, 'middle', 'var(--ink)'));
     });
-    return svgWrap(nodes, W, H + 20, 'st', fig.big, shown);
+    return svgWrap(nodes, W, H + 20, 'st');
   }
 
   // Two similar solids, small and large (Similarity, Haese 18D):
@@ -1562,7 +1539,7 @@ function drawFigure({ fig, color, shown }) {
       void top;
     });
     const stacked = ['left', 'right'].some((w) => (fig[w]?.value ?? '').includes(', '));
-    return svgWrap(nodes, Math.round(x - 40), stacked ? 300 : 280, 'ss', fig.big, shown);
+    return svgWrap(nodes, Math.round(x - 40), stacked ? 300 : 280, 'ss');
   }
 
   if (fig.type === 'isosceles-angles') {
@@ -1596,7 +1573,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(...angleMarker(BASE_L, APEX, BASE_R, baseLabel, 'ib1', baseColor, { fit: true, prefer: 1, pad: 5 }));
       nodes.push(...angleMarker(BASE_R, APEX, BASE_L, baseLabel, 'ib2', baseColor, { fit: true, prefer: 1, pad: 5 }));
     }
-    return svgWrap(nodes, 220, 170, 'ia', fig.big, shown);
+    return svgWrap(nodes, 220, 170, 'ia');
   }
 
   if (fig.type === 'isosceles-triangle') {
@@ -1616,7 +1593,7 @@ function drawFigure({ fig, color, shown }) {
         figLabel('x', 108, 90, 'x', 'start', color),
       );
     }
-    return svgWrap(nodes, 200, 170, 'it', fig.big, shown);
+    return svgWrap(nodes, 200, 170, 'it');
   }
 
   if (fig.type === 'circle') {
@@ -1639,7 +1616,7 @@ function drawFigure({ fig, color, shown }) {
     // A given circumference or area is not a length on the figure, so it sits
     // below the centre where it cannot collide with the radius line.
     if (fig.given) nodes.push(figLabel('gv', CX, CY + 34, fig.given, 'middle'));
-    return svgWrap(nodes, 176, 176, 'ci', fig.big, shown);
+    return svgWrap(nodes, 176, 176, 'ci');
   }
 
   if (fig.type === 'sector') {
@@ -1692,9 +1669,7 @@ function drawFigure({ fig, color, shown }) {
       const n = unitVec(Math.sin(rad(start)), Math.cos(rad(start)));
       nodes.push(figLabel('rv', mid[0] + n[0] * 22, mid[1] + n[1] * 22 + 6, fig.r, 'start', col('r')));
     }
-    // hug: beside a questionMath (a given arc or area), the figure keeps to
-    // its own width and leaves the line room.
-    return svgWrap(nodes, x1 - x0, y1 - y0, 'sec', fig.big, shown, false, 1, Boolean(fig.hug));
+    return svgWrap(nodes, x1 - x0, y1 - y0, 'sec');
   }
 
   if (fig.type === 'circle-semicircle') {
@@ -1719,7 +1694,7 @@ function drawFigure({ fig, color, shown }) {
     ];
     if (fig.angleA) nodes.push(...circleAngle(A, C, B, fig.angleA, 'sa', colA, 26));
     if (fig.angleB) nodes.push(...circleAngle(B, C, A, fig.angleB, 'sb', colB, 26));
-    return svgWrap(nodes, 220, 220, 'csc', fig.big, shown);
+    return svgWrap(nodes, 220, 220, 'csc');
   }
 
   if (fig.type === 'circle-semicircle-exterior') {
@@ -1754,7 +1729,7 @@ function drawFigure({ fig, color, shown }) {
     // other half of the wedge.
     nodes.push(...circleAngle(G, D, C, fig.exterior, 'ext', 'var(--ink)', 28, 0.15, [CX, CY, R]));
     nodes.push(...circleAngle(U, C, G, 'x', 'unk', color, 26));
-    return svgWrap(nodes, 280, 280, 'csce', fig.big, shown);
+    return svgWrap(nodes, 280, 280, 'csce');
   }
 
   if (fig.type === 'circle-angle-centre') {
@@ -1795,7 +1770,7 @@ function drawFigure({ fig, color, shown }) {
       }
     }
     if (fig.circumference) nodes.push(...circleAngle(P, A, B, fig.circumference, 'ap', colP, 30));
-    return svgWrap(nodes, 220, 220, 'cac', fig.big, shown);
+    return svgWrap(nodes, 220, 220, 'cac');
   }
 
   if (fig.type === 'cyclic-quadrilateral') {
@@ -1828,7 +1803,7 @@ function drawFigure({ fig, color, shown }) {
       const col = unknown.includes(keys[i]) ? color : 'var(--ink)';
       nodes.push(...circleAngle(v, prev, next, label, `cq${i}`, col, 22));
     });
-    return svgWrap(nodes, 220, 220, 'cqd', fig.big, shown);
+    return svgWrap(nodes, 220, 220, 'cqd');
   }
 
   if (fig.type === 'cyclic-quadrilateral-centre') {
@@ -1874,7 +1849,7 @@ function drawFigure({ fig, color, shown }) {
     // the normal radius.
     if (fig.unknown === 'B') nodes.push(...circleAngle(B, A, C, 'x', 'cqc-b', colB, 18));
     else nodes.push(...circleAngle(D, C, A, 'x', 'cqc-d', colD, 24));
-    return svgWrap(nodes, 240, 240, 'cqc', fig.big, shown);
+    return svgWrap(nodes, 240, 240, 'cqc');
   }
 
   if (fig.type === 'circle-same-segment') {
@@ -1924,7 +1899,7 @@ function drawFigure({ fig, color, shown }) {
     // toward AB keeps it off that line.
     if (fig.angleA) nodes.push(...circleAngle(A, B, T, fig.angleA, 'ssa', col('A'), 24, 0.25));
     if (fig.angleB) nodes.push(...circleAngle(B, A, T, fig.angleB, 'ssb', col('B'), 24, 0.25));
-    return svgWrap(nodes, 220, 220, 'css', fig.big, shown);
+    return svgWrap(nodes, 220, 220, 'css');
   }
 
   if (fig.type === 'circle-tangent-kite') {
@@ -2093,7 +2068,7 @@ function drawFigure({ fig, color, shown }) {
     // close enough to the AB line that it visually crosses it; a bigger
     // radius here buys the vertical clearance that shallow angle needs.
     if (fig.base) nodes.push(...circleAngle(A, O, B, fig.base, 'tka', col('base'), 22, 0.5, [O[0], O[1], R]));
-    return svgWrap(nodes, maxX - minX, maxY - minY, 'tk', fig.big, shown);
+    return svgWrap(nodes, maxX - minX, maxY - minY, 'tk');
   }
 
   if (fig.type === 'circle-alternate-segment') {
@@ -2139,7 +2114,7 @@ function drawFigure({ fig, color, shown }) {
     if (fig.angleACB) nodes.push(...circleAngle(C, A, B, fig.angleACB, 'asac', col('ACB'), 24));
     if (fig.angleABC) nodes.push(...circleAngle(B, A, C, fig.angleABC, 'asab', col('ABC'), 24));
     if (fig.angleBAC) nodes.push(...circleAngle(A, B, C, fig.angleBAC, 'asaa', col('BAC'), 22));
-    return svgWrap(nodes, 280, 280, 'asa', fig.big, shown);
+    return svgWrap(nodes, 280, 280, 'asa');
   }
 
   if (fig.type === 'circle-chord') {
@@ -2194,7 +2169,7 @@ function drawFigure({ fig, color, shown }) {
     }
     if (fig.d) nodes.push(figLabel('ld', M[0] + 10, (O[1] + M[1]) / 2 + 6, fig.d, 'start', col('d')));
     if (fig.chord) nodes.push(figLabel('lc', M[0], cy - 14, fig.chord, 'middle', col('chord')));
-    return svgWrap(nodes, 240, 244, 'cch', fig.big, shown);
+    return svgWrap(nodes, 240, 244, 'cch');
   }
 
   if (fig.type === 'circle-parallel-chords') {
@@ -2269,7 +2244,7 @@ function drawFigure({ fig, color, shown }) {
       if (fig.chord2) nodes.push(figLabel('l2', CX, y2 + 24, fig.chord2, 'middle', col('chord2')));
       if (fig.gap) nodes.push(figLabel('lg', GX - 10, (y1 + y2) / 2 + 6, fig.gap, 'end', col('gap')));
     }
-    return svgWrap(nodes, same ? 354 : 310, 272, 'cpc', fig.big, shown);
+    return svgWrap(nodes, same ? 354 : 310, 272, 'cpc');
   }
 
   if (fig.type === 'l-shape') {
@@ -2326,7 +2301,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(figLabel('lg', low ? L + (wa + wc) / 2 : L + wa / 2, low ? T + hb + hd / 2 + 7 : T + hb / 2 + 7, fig.given, 'middle'));
     }
     const W = Math.max(E[0] + 8 + wOf(fig.d), cRight, B[0] + 8 + wOf(fig.b)) + 10;
-    return svgWrap(nodes, Math.round(W), Math.round(T + hb + hd + 16), 'ls', fig.big, shown);
+    return svgWrap(nodes, Math.round(W), Math.round(T + hb + hd + 16), 'ls');
   }
 
   if (fig.type === 'rectangle') {
@@ -2350,7 +2325,7 @@ function drawFigure({ fig, color, shown }) {
     if (fig.l) nodes.push(figLabel('ll', (L + R) / 2, B + 24, fig.l, 'middle', col('l')));
     if (fig.w) nodes.push(figLabel('wl', R + 10, (T + B) / 2 + 5, fig.w, 'start', col('w')));
     if (fig.area) nodes.push(figLabel('ar', (L + R) / 2, (T + B) / 2 + 5, fig.area, 'middle'));
-    return svgWrap(nodes, 245, 155, 'rc', fig.big, shown);
+    return svgWrap(nodes, 245, 155, 'rc');
   }
 
   if (fig.type === 'triangle-area') {
@@ -2376,7 +2351,7 @@ function drawFigure({ fig, color, shown }) {
     // only appears in the Stretch band, where 'slant' is never set, so there
     // is nothing else down here for it to collide with.
     if (fig.area) nodes.push(figLabel('ar', 178, 168, fig.area, 'start'));
-    return svgWrap(nodes, 240, 178, 'ta', fig.big, shown);
+    return svgWrap(nodes, 240, 178, 'ta');
   }
 
   if (fig.type === 'parallelogram') {
@@ -2398,7 +2373,7 @@ function drawFigure({ fig, color, shown }) {
     if (fig.h) nodes.push(figLabel('hh', FOOT[0] + 8, 82, fig.h, 'start', col('h')));
     if (fig.slant) nodes.push(figLabel('sl', 60, 72, fig.slant, 'end', col('slant')));
     if (fig.area) nodes.push(figLabel('ar', 170, 82, fig.area, 'middle'));
-    return svgWrap(nodes, 270, 160, 'pl', fig.big, shown);
+    return svgWrap(nodes, 270, 160, 'pl');
   }
 
   if (fig.type === 'trapezium-area') {
@@ -2424,7 +2399,7 @@ function drawFigure({ fig, color, shown }) {
     // reuses that same outside-the-right-edge spot rather than the shape's
     // own interior, which the left slanting edge cuts close to.
     if (fig.area) nodes.push(figLabel('ar', 196, 80, fig.area, 'start'));
-    return svgWrap(nodes, 250, 158, 'tza', fig.big, shown);
+    return svgWrap(nodes, 250, 158, 'tza');
   }
 
   if (fig.type === 'kite') {
@@ -2444,7 +2419,7 @@ function drawFigure({ fig, color, shown }) {
     if (fig.d1) nodes.push(figLabel('d1', 66, 72, fig.d1, 'middle', col('d1')));
     if (fig.d2) nodes.push(figLabel('d2', 110, 128, fig.d2, 'start', col('d2')));
     if (fig.area) nodes.push(figLabel('ar', 100, 185, fig.area, 'middle'));
-    return svgWrap(nodes, 220, 195, 'kt', fig.big, shown);
+    return svgWrap(nodes, 220, 195, 'kt');
   }
 
   if (fig.type === 'parallel-transversal') {
@@ -2504,7 +2479,7 @@ function drawFigure({ fig, color, shown }) {
     };
     if (given) elements.push(...mark('g', given.position, given.label, 'var(--ink)', 2));
     if (unknown) elements.push(...mark('u', unknown.position, unknown.label, color, 2.5));
-    return svgWrap(elements, W, 210, 'pt', fig.big, shown);
+    return svgWrap(elements, W, 210, 'pt');
   }
 
   if (fig.type === 'parallel-chain') {
@@ -2635,7 +2610,7 @@ function drawFigure({ fig, color, shown }) {
       elements.push(...angleMarker(F(v), F(p1), F(p2), label, `m-${name}`, col, { fit: true, fontSize: 17, pad: 4 }, 18));
     });
     const w = x1 - x0, h = y1 - y0;
-    return svgWrap(<g transform={`translate(${-x0} ${-y0})`}>{elements}</g>, w.toFixed(1), h.toFixed(1), 'pch', fig.big, shown);
+    return svgWrap(<g transform={`translate(${-x0} ${-y0})`}>{elements}</g>, w.toFixed(1), h.toFixed(1), 'pch');
   }
 
   // Bearings: points with north lines, drawn to their true directions so a
@@ -2721,7 +2696,7 @@ function drawFigure({ fig, color, shown }) {
     const y0 = Math.min(...xy.map((p) => p[1])) - M, y1 = Math.max(...xy.map((p) => p[1])) + M;
     const wide = 1.2 * (y1 - y0);
     if (x1 - x0 < wide) { const pad = (wide - (x1 - x0)) / 2; x0 -= pad; x1 += pad; }
-    return svgWrap(<g transform={`translate(${-x0} ${-y0})`}>{elements}</g>, (x1 - x0).toFixed(1), (y1 - y0).toFixed(1), 'brg', fig.big, shown, false, 1, true);
+    return svgWrap(<g transform={`translate(${-x0} ${-y0})`}>{elements}</g>, (x1 - x0).toFixed(1), (y1 - y0).toFixed(1), 'brg');
   }
 
   // Regular polygons round a point (polygon-interior-angles Stretch): the
@@ -2795,7 +2770,7 @@ function drawFigure({ fig, color, shown }) {
       if (m.arc) nodes.push(<path key={m.key} d={m.arc} transform={`translate(${-x0} ${-y0})`} fill="none" stroke="var(--ink)" strokeWidth={2.5 * k} />);
       else { const p = T(m.at); nodes.push(figLabel(m.key, p[0], p[1] + 7 * k, m.text, 'middle', m.color, m.size * k)); }
     });
-    return svgWrap(nodes, Math.round(W), Math.round(H), 'pap', fig.big, shown);
+    return svgWrap(nodes, Math.round(W), Math.round(H), 'pap');
   }
 
   if (fig.type === 'polygon') {
@@ -2847,7 +2822,7 @@ function drawFigure({ fig, color, shown }) {
       if (fig.angleLabel) elements.push(...angleMarker(verts[0], verts[n - 1], verts[1], fig.angleLabel, 'al', color, fitOpts, arcR));
     }
 
-    return svgWrap(elements, 168, 168, 'pg', fig.big, shown);
+    return svgWrap(elements, 168, 168, 'pg');
   }
 
   if (fig.type === 'polygon-irregular') {
@@ -2939,7 +2914,7 @@ function drawFigure({ fig, color, shown }) {
     const ys = [...verts, ...extEnds].map((v) => v[1]);
     const x0 = Math.min(...xs) - PAD, y0 = Math.min(...ys) - TOP;
     const w = Math.max(...xs) + PAD - x0, h = Math.max(...ys) + PAD - y0;
-    return svgWrap(<g transform={`translate(${-x0} ${-y0})`}>{elements}</g>, w.toFixed(1), h.toFixed(1), 'pgi', fig.big, shown);
+    return svgWrap(<g transform={`translate(${-x0} ${-y0})`}>{elements}</g>, w.toFixed(1), h.toFixed(1), 'pgi');
   }
 
   if (fig.type === 'coordinate-grid') {
@@ -3197,12 +3172,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(figLabel('rl', X(rx), Y(ry) + 8, 'R', 'middle', 'var(--ink)', NUM * 1.5));
     }
 
-    // noShrink, like magic-square: the grid is what has to be read after the
-    // reveal, not decoration around an answer.
-    // Allowed the full height of its row: the numbers are the question.
-    // `hug` for a graph with a question beside it: a tall window is capped by
-    // height, and the letterbox round it would leave the question a sliver.
-    return svgWrap(nodes, W, H, 'cg', fig.big, shown, true, 1.2, Boolean(fig.hug), { capScale: 1.5 });
+    return svgWrap(nodes, W, H, 'cg');
   }
 
   // Transformations on a grid (Haese 20A-D, Rayner 11.3), drawn to scale
@@ -3328,7 +3298,7 @@ function drawFigure({ fig, color, shown }) {
     const dot = (key, p, fill) => nodes.push(<circle key={key} cx={X(p[0])} cy={Y(p[1])} r={5.5} fill={fill} />);
     if (fig.centre) dot('cen', fig.centre, 'var(--ink)');
     if (shown && fig.solutionCentre) dot('scen', fig.solutionCentre, color);
-    return svgWrap(nodes, Math.round(W), Math.round(H), 'tg', fig.big, shown, true);
+    return svgWrap(nodes, Math.round(W), Math.round(H), 'tg');
   }
 
   if (fig.type === 'vector-grid') {
@@ -3376,7 +3346,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(<circle key={`vp${i}`} cx={X(p.at[0])} cy={Y(p.at[1])} r={4.5} fill="var(--ink)" />);
       nodes.push(figLabel(`vpl${i}`, X(p.at[0]) - 9, Y(p.at[1]) - 9, p.name, 'end', 'var(--ink)', 24));
     });
-    return svgWrap(nodes, W, H, 'vg', fig.big, shown, true);
+    return svgWrap(nodes, W, H, 'vg');
   }
 
   if (fig.type === 'vector-diagram') {
@@ -3444,7 +3414,7 @@ function drawFigure({ fig, color, shown }) {
     };
     fig.vertices.forEach((n) => name(`vn${n}`, n, at[n], false));
     (fig.points ?? []).forEach((p) => name(`vp${p.name}`, p.name, at[p.name], true));
-    return svgWrap(nodes, W, H, 'vd', fig.big, shown, true);
+    return svgWrap(nodes, W, H, 'vd');
   }
 
   if (fig.type === 'branching-pattern') {
@@ -3475,7 +3445,7 @@ function drawFigure({ fig, color, shown }) {
         dots.push(<circle key={`nd${row}-${i}`} cx={x} cy={y} r={6} fill="var(--ink)" />);
       }
     }
-    return svgWrap([...lines, ...dots], W, 180, 'bp', fig.big, shown, false, 1, true);
+    return svgWrap([...lines, ...dots], W, 180, 'bp');
   }
 
   if (fig.type === 'growing-pattern') {
@@ -3575,7 +3545,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(figLabel(`tm${t}`, x + w / 2, base + BOTTOM, `Term ${t + 1}`, 'middle', ink, 17));
       x += w + GAP;
     });
-    return svgWrap(nodes, Math.round(x - GAP + 10), Math.round(base + BOTTOM + 8), 'gp', fig.big, shown, false, 1, true);
+    return svgWrap(nodes, Math.round(x - GAP + 10), Math.round(base + BOTTOM + 8), 'gp');
   }
 
   if (fig.type === 'dot-grid-pattern') {
@@ -3599,7 +3569,7 @@ function drawFigure({ fig, color, shown }) {
       }
       nodes.push(figLabel(`tm${t}`, cx, base + BOTTOM, `Term ${t + 1}`, 'middle', 'var(--ink)', 16));
     });
-    return svgWrap(nodes, W, base + BOTTOM + 6, 'dg', fig.big, shown, false, 1, true);
+    return svgWrap(nodes, W, base + BOTTOM + 6, 'dg');
   }
 
   if (fig.type === 'table') {
@@ -3692,9 +3662,7 @@ function drawFigure({ fig, color, shown }) {
     // stands for, and every question here depends on that.
     nodes.push(figLabel('key', LX - 36, H - 14, keyText, 'start', 'var(--ink)', 14));
 
-    // noShrink, like magic-square: the plot is what has to be read after the
-    // reveal, not decoration around an answer.
-    return svgWrap(nodes, W, H, 'sl', fig.big, shown, true);
+    return svgWrap(nodes, W, H, 'sl');
   }
 
   // A pie chart is the third figure in this file whose geometry carries data
@@ -3816,12 +3784,9 @@ function drawFigure({ fig, color, shown }) {
     const PAD = 6;
     const W = ext.x1 - ext.x0 + PAD * 2;
     const H = ext.y1 - ext.y0 + PAD * 2;
-    // noShrink, like stem-leaf: after the reveal the chart is what the
-    // working is read off, so it keeps its size rather than giving way.
     return svgWrap(
       <g transform={`translate(${(PAD - ext.x0).toFixed(2)},${(PAD - ext.y0).toFixed(2)})`}>{nodes}</g>,
-      W.toFixed(2), H.toFixed(2), 'pie', fig.big, shown, true
-    );
+      W.toFixed(2), H.toFixed(2), 'pie');
   }
 
   // Two overlapping sets inside a universal rectangle — the layout both Haese
@@ -3869,8 +3834,7 @@ function drawFigure({ fig, color, shown }) {
     const W = ext.x1 - ext.x0 + PAD * 2, H = ext.y1 - ext.y0 + PAD * 2;
     return svgWrap(
       <g transform={`translate(${(PAD - ext.x0).toFixed(2)},${(PAD - ext.y0).toFixed(2)})`}>{nodes}</g>,
-      W.toFixed(2), H.toFixed(2), 'venn', fig.big, shown, Boolean(fig.solution), 1, true
-    );
+      W.toFixed(2), H.toFixed(2), 'venn');
   }
 
   // Three sets, centres on an equilateral triangle, inside the universal
@@ -3919,8 +3883,7 @@ function drawFigure({ fig, color, shown }) {
     const W = ext.x1 - ext.x0 + PAD * 2, H = ext.y1 - ext.y0 + PAD * 2;
     return svgWrap(
       <g transform={`translate(${(PAD - ext.x0).toFixed(2)},${(PAD - ext.y0).toFixed(2)})`}>{nodes}</g>,
-      W.toFixed(2), H.toFixed(2), 'venn3', fig.big, shown, Boolean(fig.solution), 1, true
-    );
+      W.toFixed(2), H.toFixed(2), 'venn3');
   }
 
   // A two-stage tree, Haese 25H-I. Schematic like every other figure: the
@@ -4018,15 +3981,10 @@ function drawFigure({ fig, color, shown }) {
     nodes.push(letter('lxx', LEAF.xx, X), letter('lxy', LEAF.xy, Y));
     nodes.push(letter('lyx', LEAF.yx, X), letter('lyy', LEAF.yy, Y));
 
-    // The outer fractions reach to about y = 2 and y = 396.
-    //
-    // noShrink, as with the table and the magic square: the class checks its
-    // working against the branches after the answer is shown. The 100%
-    // height cap still applies, so a tall answer (a stacked fraction) costs
-    // the tree about a third of its height on reveal and the branch labels
-    // drop to about 14px at 1080p. Accepted for now (20 Oct 2026); the
-    // alternatives were the answer beside the question, or a slash fraction.
-    return svgWrap(nodes, 664, 398, 'tree', fig.big, shown, true, 1, true);
+    // The outer fractions reach to about y = 2 and y = 396. A tall answer (a
+    // stacked fraction) takes height from the row on reveal, and the tree
+    // gives way like every figure (DESIGN.md, Slot anatomy).
+    return svgWrap(nodes, 664, 398, 'tree');
   }
 
   // A scatter graph, Haese 22A-B. Drawn to the data, like `coordinate-grid`
@@ -4123,9 +4081,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(figLabel(`pn${i}`, at.x, at.y, p.name, at.anchor, lit ? color : 'var(--ink)', 16));
     });
 
-    // noShrink: the graph is what the answer is read off, as with the bar
-    // chart. hug: it is height-bound in a slot, so the box narrows to it.
-    return svgWrap(nodes, W, H, 'scatter', fig.big, shown, true, 1, true);
+    return svgWrap(nodes, W, H, 'scatter');
   }
 
   // A distance-time graph (Haese 10H), drawn to the data on the same gridded
@@ -4156,7 +4112,7 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(<line key="rh" x1={LEFT} y1={Y(y)} x2={X(x)} y2={Y(y)} {...dash} />);
       nodes.push(<circle key="rp" cx={X(x)} cy={Y(y)} r={5} fill={color} />);
     }
-    return svgWrap(nodes, W, H, 'travel-graph', fig.big, shown, true, 1, true);
+    return svgWrap(nodes, W, H, 'travel-graph');
   }
 
   // A box plot, drawn to the data on a gridded scale like `scatter`: a plot
@@ -4220,10 +4176,7 @@ function drawFigure({ fig, color, shown }) {
       });
     }
 
-    // noShrink and hug, as `scatter`: the plot is what the answer is read
-    // off, and it is wide and short.
-    // A worded question beside it (`beside`) needs more of the width.
-    return svgWrap(nodes, W, H, 'box-plot', fig.big, shown, true, fig.beside ? 0.95 : 1.2, true);
+    return svgWrap(nodes, W, H, 'box-plot');
   }
 
   // The fourth data display: drawn to the data, like `pie-chart`. A gridline
@@ -4277,8 +4230,7 @@ function drawFigure({ fig, color, shown }) {
     nodes.push(figLabel('yt', LEFT - 34, TOP - 14, fig.yTitle || 'Frequency', 'start', 'var(--ink)', 18));
     if (fig.xTitle) nodes.push(figLabel('xt', LEFT + PW / 2, TOP + PH + 54, fig.xTitle, 'middle', 'var(--ink)', 18));
 
-    // noShrink, like pie-chart: the chart is what the working is read off.
-    return svgWrap(nodes, W, H, 'bar', fig.big, shown, true, 1.2);
+    return svgWrap(nodes, W, H, 'bar');
   }
 
   if (fig.type === 'arithmagon') {
@@ -4306,7 +4258,7 @@ function drawFigure({ fig, color, shown }) {
     });
     // The puzzle is the whole question, so it is drawn large, like a magic
     // square.
-    return svgWrap(nodes, 220, 205, 'ag', true, shown);
+    return svgWrap(nodes, 220, 205, 'ag');
   }
 
   if (fig.type === 'number-wall') {
@@ -4330,7 +4282,7 @@ function drawFigure({ fig, color, shown }) {
         if (cell) nodes.push(figLabel(`l${r}-${c}`, x0 + c * W + W / 2, y + H / 2 + 6, cell, 'middle', isUnknown ? color : 'var(--ink)'));
       });
     });
-    return svgWrap(nodes, totalW, totalH, 'nw', fig.big, shown);
+    return svgWrap(nodes, totalW, totalH, 'nw');
   }
 
   return null;

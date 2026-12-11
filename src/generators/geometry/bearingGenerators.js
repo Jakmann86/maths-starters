@@ -79,7 +79,7 @@ export const generateBearings = (options = {}) => {
       answer,
       workingOut: [readBearing(b), answer].join(NL),
       visualization: {
-        type: 'bearings', big: true, points: { A, B: step(A, b, lengthFor(b)) }, north: ['A'], segments: [['A', 'B']],
+        type: 'bearings', points: { A, B: step(A, b, lengthFor(b)) }, north: ['A'], segments: [['A', 'B']],
         angles: [{ at: 'A', from: 'N', to: 'B', label: deg(fromNorth(b)) }],
       },
       metadata,
@@ -92,7 +92,7 @@ export const generateBearings = (options = {}) => {
     // lines stay apart.
     do { b = bearing(); B = step(A, b, lengthFor(b)); } while (Math.abs(Math.sin(rad(b))) < 0.5);
     const back = (b + 180) % 360;
-    const fig = { type: 'bearings', big: true, points: { A, B }, north: ['A', 'B'], segments: [['A', 'B']] };
+    const fig = { type: 'bearings', points: { A, B }, north: ['A', 'B'], segments: [['A', 'B']] };
     if (_.random(0, 1)) {
       // The angle at A is given: the back bearing from B.
       const answer = three(back);
@@ -153,7 +153,7 @@ export const generateBearings = (options = {}) => {
     // Angle ABC marked: AC far enough from B that its label clears it.
     if (!pickAngle && toSegment(B, A, C) < 62) continue;
     const fig = {
-      type: 'bearings', big: true, points: { A, B, C }, north: ['A', 'B'], segments: [['A', 'B'], ['B', 'C'], ['C', 'A']],
+      type: 'bearings', points: { A, B, C }, north: ['A', 'B'], segments: [['A', 'B'], ['B', 'C'], ['C', 'A']],
     };
     const backLine = `\\text{bearing of A from B} = ${deg(b1)} ${b1 < 180 ? '+' : '-'} 180^\\circ = ${deg(back)}`;
     // The bearings are marked on the figure, clockwise from each north

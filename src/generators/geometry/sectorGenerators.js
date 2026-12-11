@@ -24,7 +24,7 @@ const deg = (t) => `${t}^\\circ`;
 const FACTORS = [30, 36, 40, 45, 60, 72, 90, 120];
 // Any multiple of 5 the figure can draw true.
 const FIVES = _.range(25, 161, 5);
-const fig = (angle, extra) => ({ type: 'sector', angle, angleLabel: deg(angle), big: true, ...extra });
+const fig = (angle, extra) => ({ type: 'sector', angle, angleLabel: deg(angle), ...extra });
 
 /* ------------------------------------------------------------ arc-length */
 
@@ -82,7 +82,7 @@ export const generateArcLength = (options = {}) => {
           `\\theta = \\frac{${k} \\times 360}{${2 * r}}`,
           `\\theta = ${deg(t)}`,
         ].join(NL),
-        visualization: { ...fig(t, { r: `${r} ${u}`, unknown: 'angle', hug: true }), angleLabel: 'θ' },
+        visualization: { ...fig(t, { r: `${r} ${u}`, unknown: 'angle' }), angleLabel: 'θ' },
         metadata,
       };
     }
@@ -95,7 +95,7 @@ export const generateArcLength = (options = {}) => {
         `r = \\frac{${k} \\times 360}{2 \\times ${t}}`,
         `r = ${r}`,
       ].join(NL),
-      visualization: fig(t, { r: 'r', unknown: 'r', hug: true }),
+      visualization: fig(t, { r: 'r', unknown: 'r' }),
       metadata,
     };
   }
@@ -158,7 +158,7 @@ export const generateSectorArea = (options = {}) => {
           `\\theta = \\frac{${k} \\times 360}{${r * r}}`,
           `\\theta = ${deg(t)}`,
         ].join(NL),
-        visualization: { ...fig(t, { r: `${r} ${u}`, unknown: 'angle', hug: true }), angleLabel: 'θ' },
+        visualization: { ...fig(t, { r: `${r} ${u}`, unknown: 'angle' }), angleLabel: 'θ' },
         metadata,
       };
     }
@@ -171,7 +171,7 @@ export const generateSectorArea = (options = {}) => {
         `r^2 = \\frac{${k} \\times 360}{${t}} = ${r * r}`,
         `r = ${r}`,
       ].join(NL),
-      visualization: fig(t, { r: 'r', unknown: 'r', hug: true }),
+      visualization: fig(t, { r: 'r', unknown: 'r' }),
       metadata,
     };
   }

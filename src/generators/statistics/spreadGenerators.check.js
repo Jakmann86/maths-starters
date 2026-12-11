@@ -43,7 +43,7 @@ export function checkQuartiles(q, difficulty) {
   if (difficulty === 'stretch') {
     must(q.questionMath === undefined, 'the table carries the data', q);
     const f = q.visualization;
-    must(f?.type === 'table' && f.header === 'column' && f.big === true && f.rows.length === 2, 'a two-row table', q);
+    must(f?.type === 'table' && f.header === 'column' && f.rows.length === 2, 'a two-row table', q);
     const [xr, fr] = f.rows;
     must(fr[0] === 'Frequency', 'second row is frequency', q);
     must(/^The table shows .+\. Find the interquartile range\.$/.test(q.instruction), 'stretch instruction', q);
@@ -93,7 +93,7 @@ export function checkCompare(q, difficulty) {
   must(m, `instruction "${q.instruction}"`, q);
   const n = Number(m.slice(1).find(Boolean));
   const f = q.visualization;
-  must(f?.type === 'table' && f.rows.length === 2 && f.big === true, 'a two-row table', q);
+  must(f?.type === 'table' && f.rows.length === 2, 'a two-row table', q);
   const [[a, ...xr], [b, ...yr]] = f.rows;
   must(a !== b, 'two different names', q);
   must(xr.length === n && yr.length === n, 'the table holds the stated number each', q);

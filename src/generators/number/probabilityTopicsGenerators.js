@@ -64,7 +64,6 @@ const freqTable = (names, freqs, solution) => ({
   header: 'row',
   rows: [['Colour', 'Frequency'], ...names.map((c, i) => [cap(c), freqs[i]])],
   ...(solution ? { solution: [['', ''], ...names.map((_c, i) => ['', solution[i]])] } : {}),
-  big: true,
 });
 const eventOf = (names) => (names.length === 1 ? names[0] : names.join(' or '));
 

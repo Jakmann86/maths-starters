@@ -313,7 +313,7 @@ function checkWindow(f, q) {
 function checkCommon(q, topic, band) {
   must(q.metadata?.topic === topic && q.metadata?.difficulty === band, 'metadata', q);
   const f = q.visualization;
-  must(f?.type === 'transform-grid' && f.big === true, 'a transform-grid figure', q);
+  must(f?.type === 'transform-grid', 'a transform-grid figure', q);
   must(typeof q.workingOut === 'string' && !q.workingOut.includes('\\n'), 'working uses real newlines', q);
   must(q.answerUnits === undefined, 'no units on a coordinate or a description', q);
   [q.answer, q.questionMath, q.workingOut].filter((s) => s !== undefined).forEach((s) => compiles(s));

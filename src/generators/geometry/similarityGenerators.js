@@ -80,7 +80,7 @@ function pairQuestion(difficulty) {
     answerUnits: '\\text{cm}',
     workingOut: [`k = ${frac(fmt(large[given]), fmt(small[given]))}`, ratio, `x = ${fmt(x)}`].join(NL),
     visualization: {
-      type: 'similar-pair', big: true, shape: triangle ? 'triangle' : 'rectangle',
+      type: 'similar-pair', shape: triangle ? 'triangle' : 'rectangle',
       left, right, turn,
       unknown: { side: (xOnLarge === largeFirst) ? 'left' : 'right', index: asked },
     },
@@ -216,7 +216,7 @@ function aShape(mode) {
     answer: `x = ${fmt(v[unknown])}`,
     answerUnits: '\\text{cm}',
     workingOut: steps.join(NL),
-    visualization: { type: 'similar-triangles', kind: 'A', big: true, mirror: _.sample([true, false]), vertices: L, labels, unknown },
+    visualization: { type: 'similar-triangles', kind: 'A', mirror: _.sample([true, false]), vertices: L, labels, unknown },
   };
 }
 
@@ -258,7 +258,7 @@ function xShape(wholeLine) {
     answer: `x = ${fmt(v[unknown])}`,
     answerUnits: '\\text{cm}',
     workingOut: steps.join(NL),
-    visualization: { type: 'similar-triangles', kind: 'X', big: true, mirror: _.sample([true, false]), vertices: L, labels, unknown },
+    visualization: { type: 'similar-triangles', kind: 'X', mirror: _.sample([true, false]), vertices: L, labels, unknown },
   };
 }
 
@@ -313,7 +313,7 @@ function areaFromSides() {
       askBig ? `A = ${fmt(A)} \\times (${frac(fmt(big), fmt(small))})^2 = ${fmt(B)}` : `A = ${fmt(B)} \\times (${frac(fmt(small), fmt(big))})^2 = ${fmt(A)}`,
     ].join(NL),
     visualization: {
-      type: 'similar-pair', big: true, shape: triangle ? 'triangle' : 'rectangle',
+      type: 'similar-pair', shape: triangle ? 'triangle' : 'rectangle',
       left: largeFirst ? lg : sm, right: largeFirst ? sm : lg,
       turn: triangle ? _.sample(['none', 'flip']) : 'none',
       unknown: { area: (askBig === largeFirst) ? 'left' : 'right' },
@@ -339,7 +339,7 @@ function lengthFromAreas() {
     answerUnits: '\\text{cm}',
     workingOut: [`k^2 = ${frac(fmt(B), fmt(A))}`, `k = ${frac(p, qd)}`, `x = ${fmt(xBig ? big : small)}`].join(NL),
     visualization: {
-      type: 'similar-pair', big: true, shape: triangle ? 'triangle' : 'rectangle',
+      type: 'similar-pair', shape: triangle ? 'triangle' : 'rectangle',
       left: largeFirst ? lg : sm, right: largeFirst ? sm : lg,
       turn: triangle ? _.sample(['none', 'flip']) : 'none',
       unknown: { side: (xBig === largeFirst) ? 'left' : 'right', index },
@@ -370,7 +370,7 @@ function volumeFromLengths() {
       askBig ? `x = ${fmt(V)} \\times (${frac(fmt(H), fmt(h))})^3 = ${fmt(W)}` : `x = ${fmt(W)} \\times (${frac(fmt(h), fmt(H))})^3 = ${fmt(V)}`,
     ].join(NL),
     visualization: {
-      type: 'similar-solids', big: true, solid,
+      type: 'similar-solids', solid,
       left: largeFirst ? lg : sm, right: largeFirst ? sm : lg,
       unknown: (askBig === largeFirst) ? 'left' : 'right',
     },
@@ -397,7 +397,7 @@ function lengthFromVolumes() {
       xBig ? `x = ${fmt(h)} \\times ${frac(p, qd)} = ${fmt(H)}` : `x = ${fmt(H)} \\times ${frac(qd, p)} = ${fmt(h)}`,
     ].join(NL),
     visualization: {
-      type: 'similar-solids', big: true, solid,
+      type: 'similar-solids', solid,
       left: largeFirst ? lg : sm, right: largeFirst ? sm : lg,
       unknown: `${(xBig === largeFirst) ? 'left' : 'right'}-length`,
     },
@@ -424,7 +424,7 @@ function volumeFromAreas() {
       askBig ? `x = ${fmt(V)} \\times (${frac(p, qd)})^3 = ${fmt(W)}` : `x = ${fmt(W)} \\times (${frac(qd, p)})^3 = ${fmt(V)}`,
     ].join(NL),
     visualization: {
-      type: 'similar-solids', big: true, solid,
+      type: 'similar-solids', solid,
       left: largeFirst ? lg : sm, right: largeFirst ? sm : lg,
       unknown: (askBig === largeFirst) ? 'left' : 'right',
     },
@@ -453,6 +453,6 @@ function trapeziumArea() {
       `\\text{Area of } ${name('ABC')} = ${fmt(small)} \\times (${frac(fmt(AD * k), fmt(AD))})^2 = ${fmt(big)}`,
       `${fmt(big)} - ${fmt(small)} = ${fmt(trap)}`,
     ].join(NL),
-    visualization: { type: 'similar-triangles', kind: 'A', big: true, mirror: _.sample([true, false]), vertices: L, labels, unknown: null },
+    visualization: { type: 'similar-triangles', kind: 'A', mirror: _.sample([true, false]), vertices: L, labels, unknown: null },
   };
 }

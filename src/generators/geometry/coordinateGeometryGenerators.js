@@ -106,7 +106,6 @@ const gridOf = (a, b, labels = ['A', 'B']) => ({
   points: [{ x: a[0], y: a[1], label: labels[0] }, { x: b[0], y: b[1], label: labels[1] }],
   segment: [a, b],
   // The grid is the whole question at Foundation, like a circle theorem.
-  big: true,
 });
 
 /**
@@ -472,7 +471,7 @@ export const generateEquationOfALine = (options = {}) => {
         `c = ${c}`,
         lineEquation(num, den, c),
       ].join(NL),
-      visualization: { type: 'coordinate-grid', line: { m: num / den, c }, big: true },
+      visualization: { type: 'coordinate-grid', line: { m: num / den, c } },
       metadata: { topic: 'equation-of-a-line', difficulty },
     };
   }
@@ -706,7 +705,7 @@ export const generateHorizontalVerticalLines = (options = {}) => {
       workingOut: vertical
         ? `\\text{every point on the line has } x = ${k}${NL}x = ${k}`
         : `\\text{every point on the line has } y = ${k}${NL}y = ${k}`,
-      visualization: { type: 'coordinate-grid', line: vertical ? { x: k } : { m: 0, c: k }, big: true },
+      visualization: { type: 'coordinate-grid', line: vertical ? { x: k } : { m: 0, c: k } },
       metadata: { topic, difficulty },
     };
   }

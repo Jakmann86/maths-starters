@@ -154,8 +154,8 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    graphs, bar charts, box plots and number lines). The box hugs the
    drawing: a tall shape is as wide as its height allows, not 580px. Only a
    row too short for the box (an answer showing) holds a figure in. A
-   branch's own sizing arguments to `svgWrap` (`big`, `scale`, `hug`,
-   `capScale`) are overridden and now do nothing.
+   branch gives `svgWrap` its viewBox and nothing else; the old per-figure
+   flags (`big`, `hug`, `beside`) are gone from the generators.
 6. **Label floor.** Text inside any figure or table is at least 20px at
    1920 × 1080. A figure that cannot meet it is redrawn with fewer labels,
    not shrunk. *Status: built*, in one place: `Figure` draws a figure once
@@ -284,10 +284,11 @@ everything else in ink. There are about fifty figure types; the list is the
 scale rule and the 3D conventions.
 
 A `table` is drawn to the table standard (rules 3 and 4 above): its size
-comes from its grid, not from `big` or a width cap.
+comes from its grid, not from a width cap.
 
-New figures follow the same construction — a `figNode` branch returning
-`svg([...], w, h, key, big, shown)`. Never introduce a charting or geometry
+New figures follow the same construction — a branch of `drawFigure` returning
+`svgWrap(nodes, w, h, key)`, a viewBox and nothing else, since the box
+sizes it. Never introduce a charting or geometry
 library for these.
 
 ## Interaction

@@ -369,7 +369,7 @@ function parallel(q, band) {
 function geometry(q, band) {
   common(q, 'vector-geometry', band);
   const f = q.visualization;
-  must(f?.type === 'vector-diagram' && f.big, 'a vector diagram', q);
+  must(f?.type === 'vector-diagram', 'a vector diagram', q);
   const V = f.vertices;
   must(new Set(V).size === V.length, 'distinct corners', q);
   const tri = f.layout === 'triangle';

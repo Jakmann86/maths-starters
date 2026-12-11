@@ -237,7 +237,6 @@ const figureOf = (c, journeys, extra = {}) => {
     type: 'travel-graph',
     ...axesFor(c, nx, ny),
     journeys: journeys.map((j) => ({ name: j.name, points: j.pts.map(([i, k]) => [tOf(c, i), dOf(c, k)]) })),
-    big: true,
     ...extra,
   };
 };

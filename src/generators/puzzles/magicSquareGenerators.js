@@ -61,7 +61,7 @@ const build = (fullGrid, magicSum, hidden, n, difficulty) => {
     instruction: 'Complete the magic square',
     answer: `\\text{Each line totals } ${magicSum}`,
     workingOut: `\\text{Rows, columns and diagonals all sum to } ${magicSum}`,
-    visualization: { type: 'magic-square', n, cells, solution, big: true },
+    visualization: { type: 'magic-square', n, cells, solution },
     metadata: { topic: 'magic-square', difficulty },
   };
 };

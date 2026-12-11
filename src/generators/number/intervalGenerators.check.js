@@ -118,7 +118,7 @@ const endText = (v, inc) => `\\text{${inc ? 'filled' : 'open'} at } ${v}\\text{:
 
 /** A number line's set, as a membership test, read off the figure. */
 function lineSet(f) {
-  must(f?.type === 'number-line' && f.big === true && Number.isInteger(f.min) && Number.isInteger(f.max), 'a number line', f);
+  must(f?.type === 'number-line' && Number.isInteger(f.min) && Number.isInteger(f.max), 'a number line', f);
   must(f.max - f.min >= 8 && f.max - f.min <= 11, 'eight to eleven units wide');
   const parts = f.set?.parts;
   must(Array.isArray(parts) && parts.length >= 1 && parts.length <= 2, 'one or two parts');

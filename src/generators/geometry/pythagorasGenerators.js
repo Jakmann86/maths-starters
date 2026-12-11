@@ -50,7 +50,7 @@ export const generatePythagorasHypotenuse = (options = {}) => {
     answer,
     answerUnits: '\\text{cm}',
     workingOut: steps.join(NL),
-    visualization: { type: 'right-triangle', a: `${a} cm`, b: `${b} cm`, c: 'x', big: true },
+    visualization: { type: 'right-triangle', a: `${a} cm`, b: `${b} cm`, c: 'x' },
     metadata: { topic: 'pythagoras-hypotenuse', difficulty },
   };
 };
@@ -104,7 +104,6 @@ export const generatePythagorasMissingSide = (options = {}) => {
       b: unknown === 'b' ? 'x' : `${bVal} cm`,
       c: `${c} cm`,
       unknown,
-      big: true,
     },
     metadata: { topic: 'pythagoras-missing-side', difficulty },
   };
@@ -142,7 +141,7 @@ export const generatePythagorasIsosceles = (options = {}) => {
     answer,
     answerUnits: '\\text{cm}',
     workingOut: steps.join(NL),
-    visualization: { type: 'isosceles-triangle', base: `${base} cm`, side: `${side} cm`, big: true },
+    visualization: { type: 'isosceles-triangle', base: `${base} cm`, side: `${side} cm` },
     metadata: { topic: 'pythagoras-isosceles', difficulty },
   };
 };

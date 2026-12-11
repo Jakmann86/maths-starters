@@ -283,7 +283,7 @@ function carryOut(r, { sentence, questionMath, showMirror, showCentre }, topic, 
     answer: `${named(primes)} = ${pt(r.image[i])}`,
     workingOut: steps.map((p, n) => `${named(n)} = ${pt(p)}`).join(NL),
     visualization: {
-      type: 'transform-grid', big: true,
+      type: 'transform-grid',
       shapes: [{ pts: r.object, vertex: { index: i, text: L } }],
       solution: [{ pts: r.image, vertex: { index: i, text: named(primes) } }],
       ...(showMirror ? { mirror: r.line, ...(lineLabel(r.line) ? { mirrorLabel: lineLabel(r.line) } : {}) } : {}),
@@ -303,7 +303,7 @@ function describe(r, topic, difficulty) {
     answer: ans,
     workingOut: ans,
     visualization: {
-      type: 'transform-grid', big: true,
+      type: 'transform-grid',
       shapes: [{ pts: r.object, name: 'A' }, { pts: r.image, name: 'B' }],
       ...reveal,
     },

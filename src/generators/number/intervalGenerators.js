@@ -183,7 +183,7 @@ export const generateIntervalWrite = (options = {}) => {
         ...base,
         answer,
         workingOut: [`${endText(lo, fromIn)}, \\ ${endText(hi, toIn)}`, answer].join(NL),
-        visualization: { type: 'number-line', big: true, ...box, set: { parts: [{ from: lo, to: hi, fromIn, toIn }] } },
+        visualization: { type: 'number-line', ...box, set: { parts: [{ from: lo, to: hi, fromIn, toIn }] } },
       };
     }
   }
@@ -212,7 +212,7 @@ export const generateIntervalWrite = (options = {}) => {
       ...base,
       answer,
       workingOut: [`${endText(v, inc)}\\text{; the arrow carries on}`, answer].join(NL),
-      visualization: { type: 'number-line', big: true, ...box, set: { parts: [part] } },
+      visualization: { type: 'number-line', ...box, set: { parts: [part] } },
     };
   }
   for (;;) {
@@ -227,7 +227,7 @@ export const generateIntervalWrite = (options = {}) => {
       answer,
       workingOut: [`${endText(a, aIn)}, \\ ${endText(b, bIn)}`, answer].join(NL),
       visualization: {
-        type: 'number-line', big: true, ...box,
+        type: 'number-line', ...box,
         set: { parts: [{ from: null, to: a, toIn: aIn }, { from: b, to: null, fromIn: bIn }] },
       },
     };

@@ -417,7 +417,7 @@ const SHARE = /^(?:A|An) (.+) and part of a regular polygon P share a side\. How
 function checkJoined(q) {
   const fail = (m) => { throw new Error(`${m}: ${JSON.stringify(q)}`); };
   const f = q.visualization;
-  if (f?.type !== 'polygons-at-point' || f.big !== true || f.unknown !== 'P') fail('figure');
+  if (f?.type !== 'polygons-at-point' || f.unknown !== 'P') fail('figure');
   if (q.questionMath !== null || q.answerUnits !== undefined) fail('no question line, no units');
   if (q.metadata?.topic !== 'polygon-interior-angles' || q.metadata?.difficulty !== 'stretch') fail('metadata');
   let known, gap = 0;
