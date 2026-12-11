@@ -119,7 +119,7 @@ const READING_OPS = {
   },
   'core: group size changed': (q) => {
     if (q.metadata.difficulty !== 'core') return false;
-    q.instruction = q.instruction.replace(/ (\d+) /, (m, n) => ` ${Number(n) + 4} `);
+    q.questionText = q.questionText.replace(/^There are (\d+) /, (m, n) => `There are ${Number(n) + 4} `);
     return true;
   },
   'core: side flipped': (q) => {

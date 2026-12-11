@@ -20,6 +20,7 @@ const INFERRABLE = {
   'scatter-correlation': COUNT_OF_THE_DATA,
   'line-of-best-fit': COUNT_OF_THE_DATA,
   'mean-point': COUNT_OF_THE_DATA,
+  'travel-graphs': / leaves [\d.]+ (?:minutes|hours?) after /, // the second line starts there on the graph
   'simultaneous-problem-solving': /\d+°/,            // the equations beside it carry it
   'tree-diagrams': /holds \d+ .+ replacement\.$/,    // every branch is labelled (Stretch's aren't, and swaps)
   'polygon-interior-angles': /irregular \d+-sided/,  // every angle is labelled

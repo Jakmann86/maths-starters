@@ -132,8 +132,10 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    or a wide table. Rewording cleared them (December 2026): what a question
    says beyond its ask goes in the instruction, which runs the full width,
    so the ask beside the figure stays short (line of best fit, travel
-   graphs at Stretch); the variation models are set one to a line; and a
-   single box plot takes the band layout of rule 4. The sweep then found 0
+   graphs at Stretch, where the second traveller's start is on the graph
+   too); the variation models are set one to a line; and a single box
+   plot takes the band layout of rule 4, its question keeping the group's
+   size, a number the student needs. The sweep then found 0
    defects at either size; scatter-correlation at Stretch, the one ask left
    with two sentences, still drops a step now and then.
 3. **Table size.** Text 24px, rows 42px, every column the same width: 56px
