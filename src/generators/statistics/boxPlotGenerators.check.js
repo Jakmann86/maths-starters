@@ -122,7 +122,7 @@ export function checkReading(q, difficulty) {
   must(q.metadata?.topic === 'box-plot-reading' && q.metadata?.difficulty === difficulty, 'metadata', q);
   must(q.answerUnits === undefined && q.questionMath === undefined, 'the plot carries the data', q);
   const f = q.visualization;
-  must(f?.type === 'box-plot' && !f.reveal && f.big === true, 'a big box plot, shown with the question', q);
+  must(f?.type === 'box-plot' && !f.reveal, 'a box plot, shown with the question', q);
   f.plots.forEach((p) => checkAxis(f.axis, p, q, true));
   const marked = (f.marks || []).map((m) => `${m.plot}:${m.value}`).sort();
   const w = q.workingOut.split('\n');

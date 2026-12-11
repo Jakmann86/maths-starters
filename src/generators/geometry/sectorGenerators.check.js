@@ -16,7 +16,7 @@ const SF_ASK = '. Give your answer to 3 significant figures';
 
 /** The sector: its drawn angle, the angle label, and the radius label. */
 function readSector(f) {
-  must(f?.type === 'sector' && f.big === true, 'a sector figure');
+  must(f?.type === 'sector', 'a sector figure');
   must(Number.isInteger(f.angle) && f.angle >= 25 && f.angle <= 160, 'drawn to a true angle the figure can show');
   const r = /^(\d+) (cm|m|mm)$/.exec(f.r ?? '');
   return { t: f.angle, label: f.angleLabel, r: r ? Number(r[1]) : null, u: r ? r[2] : null, rLabel: f.r };
@@ -63,8 +63,6 @@ export function checkArcLength(q, band) {
     must(w.join('|') === want.join('|'), `working: ${w.join(' / ')}`);
     return { kind: exact ? 'exact' : '3 s.f.' };
   }
-
-  must(q.visualization.hug === true, 'the figure hugs, beside its question line');
   const m = /^l = (\d*)\\pi\\text\{ (cm|m|mm)\}$/.exec(q.questionMath ?? '');
   must(m, `the arc given: ${q.questionMath}`);
   const k = m[1] ? Number(m[1]) : 1;
@@ -107,8 +105,6 @@ export function checkSectorArea(q, band) {
     must(w.join('|') === want.join('|'), `working: ${w.join(' / ')}`);
     return { kind: exact ? 'exact' : '3 s.f.' };
   }
-
-  must(q.visualization.hug === true, 'the figure hugs, beside its question line');
   const m = /^A = (\d*)\\pi\\text\{ (cm|m|mm)\}\^2$/.exec(q.questionMath ?? '');
   must(m, `the area given: ${q.questionMath}`);
   const k = m[1] ? Number(m[1]) : 1;

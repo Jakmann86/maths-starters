@@ -159,7 +159,7 @@ export function checkHorizontalVertical(q, band) {
   if (band === 'foundation') {
     must(q.instruction === 'Find the equation of this line' && q.questionMath === undefined, 'read off the graph');
     const { line } = q.visualization ?? {};
-    must(q.visualization?.type === 'coordinate-grid' && q.visualization.big === true && line, 'a drawn line');
+    must(q.visualization?.type === 'coordinate-grid' && line, 'a drawn line');
     const vertical = line.x !== undefined;
     must(vertical || (line.m === 0 && Object.keys(line).length === 2), 'a vertical or horizontal line');
     const k = vertical ? line.x : line.c;

@@ -186,7 +186,6 @@ const venn = (c, regions, unknown) => ({
   regions: Object.fromEntries(Object.entries(regions).map(([k, v]) => [k, String(v)])),
   unknown,
   universe: 'U',
-  big: true,
 });
 
 /* -------------------------------------------------------- set operations */
@@ -279,7 +278,6 @@ export const generateVennSetOperations = (options = {}) => {
       regions: Object.fromEntries(Object.entries(regions).map(([k, v]) => [k, chunk(v)])),
       unknown: null,
       universe: 'U',
-      big: true,
     },
     metadata: { topic: 'venn-set-operations', difficulty },
   };
@@ -398,7 +396,6 @@ function setOperationsThree() {
         regions: _.mapValues(regions, (v, k) => lines3(k, v)),
         unknown: null,
         universe: 'U',
-        big: true,
       },
       metadata: { topic: 'venn-set-operations', difficulty: 'stretch' },
     };
@@ -464,7 +461,6 @@ function placeTwo(difficulty) {
         solution: _.mapValues(regions, chunk),
         unknown: null,
         universe: 'U',
-        big: true,
       },
       metadata: { topic: 'venn-place-elements', difficulty },
     };
@@ -530,7 +526,6 @@ function placeThree() {
         solution: _.mapValues(regions, (v, k) => lines3(k, v)),
         unknown: null,
         universe: 'U',
-        big: true,
       },
       metadata: { topic: 'venn-place-elements', difficulty: 'stretch' },
     };
@@ -591,7 +586,6 @@ function describedSetup(pairs = LETTER_PAIRS) {
         solution: _.mapValues(regions, chunk),
         unknown: null,
         universe: 'U',
-        big: true,
       },
     };
   }

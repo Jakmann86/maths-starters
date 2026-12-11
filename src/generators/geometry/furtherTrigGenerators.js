@@ -75,7 +75,7 @@ function angleSet(min, max) {
 
 const nearRight = (a, gap = 3) => Math.abs(a - 90) < gap;
 
-const oblique = (extra) => ({ type: 'oblique-triangle', big: true, mirror: _.sample([true, false]), ...extra });
+const oblique = (extra) => ({ type: 'oblique-triangle', mirror: _.sample([true, false]), ...extra });
 
 /* ------------------------------------------------------ single steps */
 // Each builder returns a question body: figure, answer, working. The
@@ -633,7 +633,7 @@ function compound() {
       ...(answerUnits ? { answerUnits } : {}),
       workingOut: steps.join(NL),
       visualization: {
-        type: 'two-triangles', big: true, mirror: _.sample([true, false]),
+        type: 'two-triangles', mirror: _.sample([true, false]),
         vertices: L, sides, angles, unknown,
       },
     };

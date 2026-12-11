@@ -89,7 +89,6 @@ const onGrid = (v, axis) => near(Math.round((v - axis.min) / axis.step), (v - ax
 function checkScatterFig(q, minGap) {
   const f = q.visualization;
   must(f?.type === 'scatter', 'figure type', q);
-  must(f.big === true, 'big figure', q);
   for (const [k, cap] of [['xAxis', 12], ['yAxis', 8]]) {
     const a = f[k];
     must(a && a.max > a.min && a.step > 0, `${k} bounds`, q);
@@ -325,7 +324,7 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function checkMeanPoint(q, difficulty) {
   must(q.metadata?.difficulty === difficulty, 'metadata', q);
   const f = q.visualization;
-  must(f?.type === 'table' && f.header === 'column' && f.big === true, 'a table', q);
+  must(f?.type === 'table' && f.header === 'column', 'a table', q);
   const [xr, yr] = f.rows;
   must(f.rows.length === 2 && xr.length === yr.length, 'two equal rows', q);
   must(DIRECTION[`${xr[0]}|${yr[0]}`] !== undefined && DIRECTION[`${xr[0]}|${yr[0]}`] !== 0, 'a context with a trend', q);

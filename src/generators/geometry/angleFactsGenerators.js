@@ -93,7 +93,6 @@ export const generateAnglesOnALine = (options = {}) => {
       wrap: false,
       labels,
       unknownIndex,
-      big: true,
     },
     metadata: { topic: 'angles-on-a-line', difficulty },
   };
@@ -121,7 +120,7 @@ export const generateAnglesAtAPoint = (options = {}) => {
         `${totalM}x ${totalC >= 0 ? '+' : '-'} ${Math.abs(totalC)} = 360`,
         `x = ${x}`,
       ].join(NL),
-      visualization: { type: 'angle-rays', rays: rayAngles(vs), gapDegrees: vs, wrap: true, labels: exprs, big: true },
+      visualization: { type: 'angle-rays', rays: rayAngles(vs), gapDegrees: vs, wrap: true, labels: exprs },
       metadata: { topic: 'angles-at-a-point', difficulty },
     };
   }
@@ -148,7 +147,7 @@ export const generateAnglesAtAPoint = (options = {}) => {
       `x = 360^\\circ - ${sumOthers}^\\circ`,
       `x = ${found}^\\circ`,
     ].join(NL),
-    visualization: { type: 'angle-rays', rays: rayAngles(vs), gapDegrees: vs, wrap: true, labels, unknownIndex, big: true },
+    visualization: { type: 'angle-rays', rays: rayAngles(vs), gapDegrees: vs, wrap: true, labels, unknownIndex },
     metadata: { topic: 'angles-at-a-point', difficulty },
   };
 };
@@ -199,7 +198,7 @@ export const generateVerticallyOpposite = (options = {}) => {
         `${m1 - m2}x = ${c2 - c1}`,
         `x = ${x}`,
       ].join(NL),
-      visualization: { type: 'angle-rays', rays, gapDegrees, wrap: true, labels, big: true },
+      visualization: { type: 'angle-rays', rays, gapDegrees, wrap: true, labels },
       metadata: { topic: 'vertically-opposite', difficulty },
     };
   }
@@ -218,7 +217,7 @@ export const generateVerticallyOpposite = (options = {}) => {
     instruction: 'Find the size of angle x',
     answer: `x = ${found}^\\circ`,
     workingOut: steps.join(NL),
-    visualization: { type: 'angle-rays', rays, gapDegrees, wrap: true, labels, unknownIndex: targetIndex, big: true },
+    visualization: { type: 'angle-rays', rays, gapDegrees, wrap: true, labels, unknownIndex: targetIndex },
     metadata: { topic: 'vertically-opposite', difficulty },
   };
 };
@@ -246,7 +245,7 @@ export const generateTriangleAngleSum = (options = {}) => {
         `${totalM}x ${totalC >= 0 ? '+' : '-'} ${Math.abs(totalC)} = 180`,
         `x = ${x}`,
       ].join(NL),
-      visualization: { type: 'triangle', labels: exprs, big: true },
+      visualization: { type: 'triangle', labels: exprs },
       metadata: { topic: 'triangle-angle-sum', difficulty },
     };
   }
@@ -275,7 +274,7 @@ export const generateTriangleAngleSum = (options = {}) => {
       `x = 180^\\circ - ${others[0]}^\\circ - ${others[1]}^\\circ`,
       `x = ${found}^\\circ`,
     ].join(NL),
-    visualization: { type: 'triangle', labels, unknownIndex, obtuseIndex: obtuseIdx >= 0 ? obtuseIdx : undefined, big: true },
+    visualization: { type: 'triangle', labels, unknownIndex, obtuseIndex: obtuseIdx >= 0 ? obtuseIdx : undefined },
     metadata: { topic: 'triangle-angle-sum', difficulty },
   };
 };
@@ -309,7 +308,7 @@ export const generateTriangleExteriorAngle = (options = {}) => {
         `${m3}x ${c3 >= 0 ? '+' : '-'} ${Math.abs(c3)} = ${m1 + m2}x ${cSum >= 0 ? '+' : '-'} ${Math.abs(cSum)}`,
         `x = ${x}`,
       ].join(NL),
-      visualization: { type: 'triangle', labels: [expr1, '', expr2], exteriorLabel: expr3, big: true },
+      visualization: { type: 'triangle', labels: [expr1, '', expr2], exteriorLabel: expr3 },
       metadata: { topic: 'triangle-exterior-angle', difficulty },
     };
   }
@@ -329,7 +328,7 @@ export const generateTriangleExteriorAngle = (options = {}) => {
         `x = ${a}^\\circ + ${c}^\\circ \\text{ (exterior angle = sum of interior opposite angles)}`,
         `x = ${ext}^\\circ`,
       ].join(NL),
-      visualization: { type: 'triangle', labels: [`${a}^\\circ`, '', `${c}^\\circ`], exteriorLabel: 'x', exteriorUnknown: true, big: true },
+      visualization: { type: 'triangle', labels: [`${a}^\\circ`, '', `${c}^\\circ`], exteriorLabel: 'x', exteriorUnknown: true },
       metadata: { topic: 'triangle-exterior-angle', difficulty },
     };
   }
@@ -346,7 +345,7 @@ export const generateTriangleExteriorAngle = (options = {}) => {
       `x = ${ext}^\\circ - ${given}^\\circ`,
       `x = ${found}^\\circ`,
     ].join(NL),
-    visualization: { type: 'triangle', labels, exteriorLabel: `${ext}^\\circ`, unknownIndex: hideA ? 0 : 2, big: true },
+    visualization: { type: 'triangle', labels, exteriorLabel: `${ext}^\\circ`, unknownIndex: hideA ? 0 : 2 },
     metadata: { topic: 'triangle-exterior-angle', difficulty },
   };
 };
@@ -378,7 +377,7 @@ export const generateIsoscelesBaseAngles = (options = {}) => {
         `${baseExpr} = ${base}`,
         `x = ${x}`,
       ].join(NL),
-      visualization: { type: 'isosceles-angles', apexLabel: `${apex}^\\circ`, baseLabel: baseExpr, big: true },
+      visualization: { type: 'isosceles-angles', apexLabel: `${apex}^\\circ`, baseLabel: baseExpr },
       metadata: { topic: 'isosceles-base-angles', difficulty },
     };
   }
@@ -393,7 +392,7 @@ export const generateIsoscelesBaseAngles = (options = {}) => {
         `x = 180^\\circ - 2 \\times ${base}^\\circ \\text{ (base angles of an isosceles triangle are equal)}`,
         `x = ${apex}^\\circ`,
       ].join(NL),
-      visualization: { type: 'isosceles-angles', apexLabel: 'x', baseLabel: `${base}^\\circ`, unknownIsApex: true, big: true },
+      visualization: { type: 'isosceles-angles', apexLabel: 'x', baseLabel: `${base}^\\circ`, unknownIsApex: true },
       metadata: { topic: 'isosceles-base-angles', difficulty },
     };
   }
@@ -407,7 +406,7 @@ export const generateIsoscelesBaseAngles = (options = {}) => {
       `x = \\frac{180^\\circ - ${apex}^\\circ}{2} \\text{ (base angles of an isosceles triangle are equal)}`,
       `x = ${base}^\\circ`,
     ].join(NL),
-    visualization: { type: 'isosceles-angles', apexLabel: `${apex}^\\circ`, baseLabel: 'x', unknownIsApex: false, big: true },
+    visualization: { type: 'isosceles-angles', apexLabel: `${apex}^\\circ`, baseLabel: 'x', unknownIsApex: false },
     metadata: { topic: 'isosceles-base-angles', difficulty },
   };
 };
@@ -460,7 +459,7 @@ export const generateAnglesProblemSolving = (options = {}) => {
           `${expr} = ${total}^\\circ`,
           `x = ${x}`,
         ].join(NL),
-        visualization: { type: 'triangle', labels: ['', '', `${apex}^\\circ`], exteriorLabel: expr, exteriorUnknown: true, isosceles: true, big: true },
+        visualization: { type: 'triangle', labels: ['', '', `${apex}^\\circ`], exteriorLabel: expr, exteriorUnknown: true, isosceles: true },
         metadata: { topic: 'angles-problem-solving', difficulty },
       };
     }
@@ -480,7 +479,7 @@ export const generateAnglesProblemSolving = (options = {}) => {
         `${totalM}x ${totalC >= 0 ? '+' : '-'} ${Math.abs(totalC)} = ${p}`,
         `x = ${x}`,
       ].join(NL),
-      visualization: { type: 'triangle', labels: [exprs[0], '', exprs[1]], exteriorLabel: `${p}^\\circ`, big: true },
+      visualization: { type: 'triangle', labels: [exprs[0], '', exprs[1]], exteriorLabel: `${p}^\\circ` },
       metadata: { topic: 'angles-problem-solving', difficulty },
     };
   }
@@ -498,7 +497,7 @@ export const generateAnglesProblemSolving = (options = {}) => {
         `x = ${apex}^\\circ + ${base}^\\circ \\text{ (exterior angle = sum of interior opposite angles)}`,
         `x = ${exterior}^\\circ`,
       ].join(NL),
-      visualization: { type: 'triangle', labels: ['', '', `${apex}^\\circ`], exteriorLabel: 'x', exteriorUnknown: true, isosceles: true, big: true },
+      visualization: { type: 'triangle', labels: ['', '', `${apex}^\\circ`], exteriorLabel: 'x', exteriorUnknown: true, isosceles: true },
       metadata: { topic: 'angles-problem-solving', difficulty },
     };
   }
@@ -520,7 +519,7 @@ export const generateAnglesProblemSolving = (options = {}) => {
       `x = 180^\\circ - ${ib}^\\circ - ${q}^\\circ \\text{ (angle sum of a triangle)}`,
       `x = ${thirdInterior}^\\circ`,
     ].join(NL),
-    visualization: { type: 'triangle', labels: [`${q}^\\circ`, '', 'x'], unknownIndex: 2, exteriorLabel: `${p}^\\circ`, big: true },
+    visualization: { type: 'triangle', labels: [`${q}^\\circ`, '', 'x'], unknownIndex: 2, exteriorLabel: `${p}^\\circ` },
     metadata: { topic: 'angles-problem-solving', difficulty },
   };
 };
@@ -638,7 +637,7 @@ export const generateParallelChain = (variant = _.sample(PARALLEL_CHAINS)) => {
     questionMath: null,
     answer: `x = ${dg(x)}`,
     workingOut: steps.join(NL),
-    visualization: { type: 'parallel-chain', variant, a, b, labels, unknown, mirror: _.sample([true, false]), big: true },
+    visualization: { type: 'parallel-chain', variant, a, b, labels, unknown, mirror: _.sample([true, false]) },
     metadata: { topic: 'parallel-line-angles', difficulty: 'stretch', tags: ['angles', 'parallel', variant] },
   };
 };
@@ -697,7 +696,6 @@ export const generateParallelLineAngles = (options = {}) => {
       given: { position: givenPos, label: `${givenValue}^\\circ` },
       unknown: { position: unknownPos, label: unknownLabel },
       mirror: _.sample([true, false]),
-      big: true,
     },
     metadata: { topic: 'parallel-line-angles', difficulty, tags: ['angles', relationship] },
   };
@@ -792,7 +790,7 @@ function polygonsAtPoint(difficulty) {
       `180^\\circ - ${interiorAngleOf(n)}^\\circ = ${ext}^\\circ`,
       `n = \\frac{360}{${ext}} = ${n}`,
     ].join(NL),
-    visualization: { type: 'polygons-at-point', wedges, start: _.random(0, 359), mirror: _.sample([true, false]), unknown: 'P', big: true },
+    visualization: { type: 'polygons-at-point', wedges, start: _.random(0, 359), mirror: _.sample([true, false]), unknown: 'P' },
     metadata: { topic: 'polygon-interior-angles', difficulty, tags: ['angles', 'polygon', 'interior', 'joined'] },
   };
 }
@@ -852,7 +850,7 @@ export const generatePolygonInteriorAngles = (options = {}) => {
         `\\text{sum of interior angles} = 180(${n} - 2) = ${180 * (n - 2)}^\\circ` + NL +
         `x = ${180 * (n - 2)} - (${knownAngles.join(' + ')}) = ${missing}^\\circ`,
       visualization: {
-        type: 'polygon-irregular', n, interiorValues: interior, unknownIndex, big: true,
+        type: 'polygon-irregular', n, interiorValues: interior, unknownIndex,
         angles: interior.map((v, i) => (i === unknownIndex ? 'x' : `${v}^\\circ`)),
       },
       metadata: { topic, difficulty, tags: ['angles', 'polygon', 'interior', 'irregular'] },
@@ -868,7 +866,7 @@ export const generatePolygonInteriorAngles = (options = {}) => {
     questionText: `${n} sides`,
     answer: `${angle}^\\circ`,
     workingOut: `\\frac{180(${n}-2)}{${n}} = \\frac{${180 * (n - 2)}}{${n}} = ${angle}^\\circ`,
-    visualization: { type: 'polygon', n, angleLabel: 'x', big: true },
+    visualization: { type: 'polygon', n, angleLabel: 'x' },
     metadata: { topic, difficulty, tags: ['angles', 'polygon', 'interior'] },
   };
 };
@@ -924,7 +922,7 @@ export const generatePolygonExteriorAngles = (options = {}) => {
           `x = 360 - (${others.join(' + ')}) = ${x}^\\circ`,
         visualization: {
           type: 'polygon-irregular', n, angles: Array(n).fill(''), interiorValues: interior,
-          exteriorLabels: exterior.map((e, i) => (i === unknownIndex ? 'x' : `${e}^\\circ`)), unknownIndex, big: true,
+          exteriorLabels: exterior.map((e, i) => (i === unknownIndex ? 'x' : `${e}^\\circ`)), unknownIndex,
         },
         metadata: { topic: 'polygon-exterior-angles', difficulty, tags: ['angles', 'polygon', 'exterior', 'irregular'] },
       };
@@ -942,7 +940,7 @@ export const generatePolygonExteriorAngles = (options = {}) => {
         `\\text{missing interior angle} = ${sum} - (${others.join(' + ')}) = ${inner}^\\circ` + NL +
         `x = 180 - ${inner} = ${x}^\\circ \\text{ (angles on a line)}`,
       visualization: {
-        type: 'polygon-irregular', n, interiorValues: interior, unknownIndex, big: true,
+        type: 'polygon-irregular', n, interiorValues: interior, unknownIndex,
         angles: interior.map((v, i) => (i === unknownIndex ? '' : `${v}^\\circ`)),
         exteriorLabels: interior.map((_v, i) => (i === unknownIndex ? 'x' : '')),
       },
@@ -959,7 +957,7 @@ export const generatePolygonExteriorAngles = (options = {}) => {
     questionText: `${n} sides`,
     answer: `${angle}^\\circ`,
     workingOut: `360 \\div ${n} = ${angle}^\\circ`,
-    visualization: { type: 'polygon', n, exterior: true, angleLabel: 'x', big: true },
+    visualization: { type: 'polygon', n, exterior: true, angleLabel: 'x' },
     metadata: { topic: 'polygon-exterior-angles', difficulty, tags: ['angles', 'polygon', 'exterior'] },
   };
 };
@@ -1003,7 +1001,7 @@ export const generateQuadrilateralAngleSum = (options = {}) => {
       instruction: 'Find the size of angle x',
       answer: `x = ${d}^\\circ`,
       workingOut: `\\text{angles in a quadrilateral add to } 360^\\circ${NL}${a} + ${b} + ${c} = ${a + b + c}${NL}x = 360 - ${a + b + c} = ${d}`,
-      visualization: { type: 'polygon-irregular', n: 4, angles: labels, unknownIndex: mark, radiusFactors: radiusFactors(), big: true },
+      visualization: { type: 'polygon-irregular', n: 4, angles: labels, unknownIndex: mark, radiusFactors: radiusFactors() },
       metadata: { topic: 'quadrilateral-angle-sum', difficulty },
     };
   }
@@ -1022,7 +1020,7 @@ export const generateQuadrilateralAngleSum = (options = {}) => {
       instruction: 'The two unmarked angles are equal. Find x',
       answer: `x = ${x}^\\circ`,
       workingOut: `\\text{angles in a quadrilateral add to } 360^\\circ${NL}2x = 360 - ${a} - ${b} = ${360 - a - b}${NL}x = ${x}`,
-      visualization: { type: 'polygon-irregular', n: 4, angles: labels, unknownIndex: mark, radiusFactors: radiusFactors(), big: true },
+      visualization: { type: 'polygon-irregular', n: 4, angles: labels, unknownIndex: mark, radiusFactors: radiusFactors() },
       metadata: { topic: 'quadrilateral-angle-sum', difficulty },
     };
   }
@@ -1050,7 +1048,7 @@ export const generateQuadrilateralAngleSum = (options = {}) => {
     instruction: 'Form an equation and solve it to find x',
     answer: `x = ${x}`,
     workingOut: `\\text{angles in a quadrilateral add to } 360^\\circ${NL}${sumC}x + ${sumD} = 360${NL}${sumC}x = ${360 - sumD}${NL}x = ${x}`,
-    visualization: { type: 'polygon-irregular', n: 4, angles: labels, unknownIndex: mark, radiusFactors: radiusFactors(), big: true },
+    visualization: { type: 'polygon-irregular', n: 4, angles: labels, unknownIndex: mark, radiusFactors: radiusFactors() },
     metadata: { topic: 'quadrilateral-angle-sum', difficulty },
   };
 };

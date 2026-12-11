@@ -139,7 +139,7 @@ const lshape = () => {
     return [a, b, c, d];
   }
 };
-const lfig = (a, b, c, d, u) => ({ type: 'l-shape', big: true, a: lbl(a, u), b: lbl(b, u), c: lbl(c, u), d: lbl(d, u), dims: { a, b, c, d } });
+const lfig = (a, b, c, d, u) => ({ type: 'l-shape', a: lbl(a, u), b: lbl(b, u), c: lbl(c, u), d: lbl(d, u), dims: { a, b, c, d } });
 
 export const generatePerimeterCompound = (options = {}) => {
   const { difficulty = 'foundation' } = options;

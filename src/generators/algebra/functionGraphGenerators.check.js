@@ -35,7 +35,7 @@ function common(q, topic, band) {
 
 function grid(q) {
   const f = q.visualization;
-  must(f?.type === 'coordinate-grid' && f.big === true && Array.isArray(f.window), 'a coordinate grid with a window');
+  must(f?.type === 'coordinate-grid' && Array.isArray(f.window), 'a coordinate grid with a window');
   const [x0, x1, y0, y1] = f.window;
   must(x0 < 0 && x1 > 0 && y0 < 0 && y1 > 0, 'both axes on the grid');
   must(x1 - x0 <= 12 && y1 - y0 <= 12, 'a window small enough to count squares in');
@@ -271,7 +271,7 @@ export function checkExponential(q, band) {
   const [P] = fig.points ?? [];
   must(fig.points.length === 1 && P.x === 0 && P.y === k + c && P.label === ptLabel(0, k + c) && inWin([0, k + c]), 'the y-intercept marked with its coordinates');
   must(String(P.labelDir) === '1,-1', 'its label below and right, where the curve is not');
-  must(P.y !== 0 && fig.hug === true, 'the y-intercept off the origin; the graph hugs, beside its equation');
+  must(P.y !== 0, 'the y-intercept off the origin');
   must(inWin([fig.window[0], c]), 'the asymptote on the grid');
   must(q.answer === `k = ${P.y - asym.c}, \\ c = ${asym.c}`, `answer ${q.answer}`);
   const cs = c < 0 ? `- ${-c}` : `+ ${c}`;

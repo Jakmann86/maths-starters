@@ -190,7 +190,7 @@ export const generateSequencePatternGeometric = (options = {}) => {
     answer,
     workingOut: `\\text{generations shown: } ${generationCounts.join(', ')}` + NL +
       `\\text{each node branches into } ${r} \\text{ more}`,
-    visualization: { type: 'branching-pattern', ratio: r, generations: 3, counts: generationCounts, big: true },
+    visualization: { type: 'branching-pattern', ratio: r, generations: 3, counts: generationCounts },
     metadata: { topic: 'sequences-geometric-pattern', difficulty },
   };
 };
@@ -439,7 +439,7 @@ export const generateSequencePatternArithmetic = (options = {}) => {
     questionText: instruction,
     answer,
     workingOut: `\\text{terms shown: } ${shownCounts.join(', ')}` + NL + `\\text{each term adds } ${step}`,
-    visualization: { type: 'growing-pattern', ...fig, big: true },
+    visualization: { type: 'growing-pattern', ...fig },
     metadata: { topic: 'sequences-arithmetic-pattern', difficulty },
   };
 };

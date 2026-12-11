@@ -152,7 +152,6 @@ function quartilesFromTable() {
         type: 'table',
         header: 'column',
         rows: [[ctx.head, ...ctx.xs.map(String)], ['Frequency', ...fs.map(String)]],
-        big: true,
       },
       metadata: { topic: 'quartiles-iqr', difficulty: 'stretch' },
     };
@@ -183,7 +182,6 @@ const twoRows = (a, b, xs, ys) => ({
   type: 'table',
   header: 'column',
   rows: [[a, ...xs.map(String)], [b, ...ys.map(String)]],
-  big: true,
 });
 const range = (xs) => Math.max(...xs) - Math.min(...xs);
 const cafe = (ctx) => ctx.what(1).includes('cafés');

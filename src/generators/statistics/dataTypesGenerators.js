@@ -172,13 +172,11 @@ export const generateDataTypes = (options = {}) => {
       visualization: stretch ? {
         type: 'table',
         header: 'row',
-        big: true,
         rows: [['Variable', 'Type', 'Reason'], ...vs.map((v) => [v.name, '', ''])],
         solution: [['', '', ''], ...vs.map((v) => ['', v.type, v.reason])],
       } : {
         type: 'table',
         header: 'row',
-        big: true,
         rows: [['Variable', 'Type'], ...vs.map((v) => [v.name, ''])],
         solution: [['', ''], ...vs.map((v) => ['', label(v, difficulty)])],
       },

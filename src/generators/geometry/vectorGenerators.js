@@ -93,7 +93,7 @@ export const generateColumnVectors = (options = {}) => {
       instruction: 'Write the vector as a column vector.',
       answer: `${bf(name)} = ${col(v)}`,
       workingOut: [`x\\text{-step} = ${v[0]},\\ y\\text{-step} = ${v[1]}`, `${bf(name)} = ${col(v)}`].join(NL),
-      visualization: { type: 'vector-grid', big: true, arrows: [{ from, to: add(from, v), label: name }] },
+      visualization: { type: 'vector-grid', arrows: [{ from, to: add(from, v), label: name }] },
       metadata,
     };
   }
@@ -517,7 +517,7 @@ export const generateVectorGeometry = (options = {}) => {
     answer: `${arrow(X, Y)} = ${answer}`,
     workingOut: lines.join(NL),
     visualization: {
-      type: 'vector-diagram', big: true, layout, vertices: V,
+      type: 'vector-diagram', layout, vertices: V,
       arrows: S.arrows.map(([i, j], k) => ({ from: V[i], to: V[j], label: vn[k] })),
       points: point ? [{ name: point.name, on: point.on, t: toFig(point.t) }] : [],
       solution: [{ from: X, to: Y }],

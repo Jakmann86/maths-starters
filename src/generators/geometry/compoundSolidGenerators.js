@@ -66,7 +66,7 @@ export const generateCompoundVolume = (options = {}) => {
         `V = ${piTerm(a)} + ${piTerm(b)}`,
         `V = ${piTerm(a + b)}${closing(a + b, m, 'V')}`,
       ].join(NL),
-      visualization: { type: 'compound-solid', big: true, shape: 'cylinder-cylinder', r: lbl(r, u), h: lbl(h, u), r2: lbl(r2, u), h2: lbl(h2, u), unknown: null },
+      visualization: { type: 'compound-solid', shape: 'cylinder-cylinder', r: lbl(r, u), h: lbl(h, u), r2: lbl(r2, u), h2: lbl(h2, u), unknown: null },
       metadata: meta,
     };
   }
@@ -97,7 +97,7 @@ export const generateCompoundVolume = (options = {}) => {
         `V = ${piTerm(k)}${closing(k, m, 'V')}`,
       ].join(NL),
       visualization: {
-        type: 'compound-solid', big: true, shape, r: lbl(r, u),
+        type: 'compound-solid', shape, r: lbl(r, u),
         ...(h ? { h: lbl(h, u) } : {}), ...(hasCone ? { coneH: lbl(H, u) } : {}), unknown: null,
       },
       metadata: meta,
@@ -125,7 +125,7 @@ export const generateCompoundVolume = (options = {}) => {
       `V = ${piTerm(k)}${closing(k, m, 'V')}`,
     ].join(NL),
     visualization: {
-      type: 'compound-solid', big: true, shape: 'tube', h: lbl(h, u), unknown: null,
+      type: 'compound-solid', shape: 'tube', h: lbl(h, u), unknown: null,
       ...(fromWall ? { diameter: lbl(2 * R, u), thickness: lbl(R - r, u) } : { r: lbl(R, u), inner: lbl(r, u) }),
     },
     metadata: meta,
@@ -156,7 +156,7 @@ export const generateCompoundSurfaceArea = (options = {}) => {
         `A = ${piTerm(dome)} + ${piTerm(side)} + ${piTerm(base)}`,
         `A = ${piTerm(k)}${closing(k, m, 'A')}`,
       ].join(NL),
-      visualization: { type: 'compound-solid', big: true, shape: 'cylinder-hemisphere', r: lbl(r, u), h: lbl(h, u), unknown: null },
+      visualization: { type: 'compound-solid', shape: 'cylinder-hemisphere', r: lbl(r, u), h: lbl(h, u), unknown: null },
       metadata: meta,
     };
   }
@@ -181,7 +181,7 @@ export const generateCompoundSurfaceArea = (options = {}) => {
       `A = ${piTerm(k)}${closing(k, m, 'A')}`,
     ].join(NL),
     visualization: {
-      type: 'compound-solid', big: true, shape: 'cylinder-cone', r: lbl(r, u), h: lbl(h, u), unknown: null,
+      type: 'compound-solid', shape: 'cylinder-cone', r: lbl(r, u), h: lbl(h, u), unknown: null,
       ...(stretch ? { coneH: lbl(H, u) } : { slant: lbl(l, u) }),
     },
     metadata: meta,

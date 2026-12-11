@@ -125,7 +125,6 @@ function summaryFromTable() {
         type: 'table',
         header: 'column',
         rows: [[ctx.head, ...ctx.xs.map(String)], ['Frequency', ...fs.map(String)]],
-        big: true,
       },
       metadata: { topic: 'five-number-summary', difficulty: 'stretch' },
     };
@@ -181,7 +180,7 @@ export const generateBoxPlotReading = (options = {}) => {
   return readProportion();
 };
 
-const plotFig = (axis, plots, marks) => ({ type: 'box-plot', axis, plots, marks, big: true });
+const plotFig = (axis, plots, marks) => ({ type: 'box-plot', axis, plots, marks });
 
 function readOne() {
   const ctx = _.sample(READING_CONTEXTS);
@@ -235,7 +234,7 @@ function readProportion() {
       `${fmt(v)} \\text{ is } ${name} \\text{, so } ${frac} \\text{ of the ${ctx.count} ${side === 'more' ? 'are above' : 'are below'} it}`,
       `${frac} \\times ${N} = ${(N * quarters) / 4}`,
     ].join(NL),
-    visualization: { ...plotFig(ctx.axis, [p], [{ plot: 0, value: v }]), beside: true },
+    visualization: { ...plotFig(ctx.axis, [p], [{ plot: 0, value: v }]) },
     metadata: { topic: 'box-plot-reading', difficulty: 'core' },
   };
 }

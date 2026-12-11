@@ -35,7 +35,6 @@ const figure = (bars, xTitle, highlight = []) => ({
   xTitle,
   yTitle: 'Frequency',
   highlight,
-  big: true,
 });
 
 export const generateBarCharts = (options = {}) => {

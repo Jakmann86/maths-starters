@@ -53,7 +53,6 @@ const intervalTex = (lo, hi) => `${lo} \\le x < ${hi}`;  // answer: through the 
 const freqTable = (lows, highs, fs) => ({
   type: 'table',
   header: 'row',
-  big: true,
   rows: [['Value', 'Frequency'], ...lows.map((lo, i) => [interval(lo, highs[i]), String(fs[i])])],
 });
 // Cumulative frequencies written against upper bounds, the way a cumulative
@@ -61,7 +60,6 @@ const freqTable = (lows, highs, fs) => ({
 const cumulativeTable = (highs, cumulative) => ({
   type: 'table',
   header: 'row',
-  big: true,
   rows: [['Value', 'Cumulative frequency'], ...highs.map((hi, i) => [`x < ${hi}`, String(cumulative[i])])],
 });
 const runningTotals = (fs) => { let r = 0; return fs.map((f) => { r += f; return r; }); };

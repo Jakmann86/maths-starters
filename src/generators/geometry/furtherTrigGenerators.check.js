@@ -248,7 +248,7 @@ const angleOf = (label) => { const m = /^(\d+)\^\\circ$/.exec(label); return m ?
 // The labels on an oblique-triangle: numbers, or 'x', or null.
 function readOblique(q) {
   const f = q.visualization;
-  must(f?.type === 'oblique-triangle' && f.big === true && typeof f.mirror === 'boolean', 'an oblique-triangle figure', q);
+  must(f?.type === 'oblique-triangle' && typeof f.mirror === 'boolean', 'an oblique-triangle figure', q);
   must(Array.isArray(f.sides) && f.sides.length === 3 && Array.isArray(f.angleLabels) && f.angleLabels.length === 3, 'three sides and three angles', q);
   must(Array.isArray(f.angles) && f.angles.length === 3, 'the true angles, for the drawing', q);
   const read = (arr, parse) => arr.map((l) => {
@@ -561,7 +561,7 @@ const PLANS = {
 
 function checkCompound(q) {
   const f = q.visualization;
-  must(f.type === 'two-triangles' && f.big === true && typeof f.mirror === 'boolean', 'a two-triangles figure', q);
+  must(f.type === 'two-triangles' && typeof f.mirror === 'boolean', 'a two-triangles figure', q);
   noText(q);
   must(q.questionMath === undefined, 'no question line', q);
   const L = f.vertices;

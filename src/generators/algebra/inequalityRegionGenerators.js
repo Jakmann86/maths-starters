@@ -105,7 +105,7 @@ export const generateInequalityRegions = (options = {}) => {
   const { difficulty = 'core' } = options;
   const metadata = { topic: 'inequality-regions', difficulty };
   const fig = (bs, label) => ({
-    type: 'coordinate-grid', window: WINDOW, big: true, lines: bs.map(line), shade: bs.map(shadeOf), regionLabel: label,
+    type: 'coordinate-grid', window: WINDOW, lines: bs.map(line), shade: bs.map(shadeOf), regionLabel: label,
   });
 
   for (;;) {

@@ -158,7 +158,6 @@ const scatterFig = (c, pts, extra = {}) => ({
   xAxis: axisOf(c.x),
   yAxis: axisOf(c.y),
   points: pts,
-  big: true,
   ...extra,
 });
 
@@ -493,7 +492,6 @@ function meanPoint(difficulty) {
     const table = (xr, yr) => ({
       type: 'table',
       header: 'column',
-      big: true,
       rows: [[head(c.x), ...xr.map(String)], [head(c.y), ...yr.map(String)]],
     });
     if (difficulty !== 'stretch') {

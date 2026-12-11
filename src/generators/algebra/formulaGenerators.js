@@ -615,7 +615,7 @@ export const generateSimultaneousGraphical = (options = {}) => {
       questionMath,
       answer: answerOf(px, py),
       workingOut: `\\text{the lines cross at } ${pointOf(px, py)}${NL}${answerOf(px, py)}`,
-      visualization: { type: 'coordinate-grid', lines: [{ m: m1, c: c1 }, { m: m2, c: c2 }], window: GRAPH_WINDOW, big: true },
+      visualization: { type: 'coordinate-grid', lines: [{ m: m1, c: c1 }, { m: m2, c: c2 }], window: GRAPH_WINDOW },
       metadata: meta,
     };
   }
@@ -725,7 +725,7 @@ export const generateSimultaneousProblemSolving = (options = {}) => {
       `x + (x + ${diff}) = ${remainderSum}`,
       `x = ${x}^\\circ, \\ y = ${y}^\\circ`,
     ].join(NL),
-    visualization: { type: 'triangle', labels: ['x', 'y', `${given}^\\circ`], big: true },
+    visualization: { type: 'triangle', labels: ['x', 'y', `${given}^\\circ`] },
     metadata: { topic: 'simultaneous-problem-solving', difficulty, tags: ['algebra', 'simultaneous', 'problem-solving', 'angles'] },
   };
 };

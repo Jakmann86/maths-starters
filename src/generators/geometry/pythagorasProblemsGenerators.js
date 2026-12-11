@@ -91,7 +91,6 @@ export const generatePythagorasConverse = (options = {}) => {
         sides: figSides.map((n) => `${n} ${unit}`),
         ...(F ? {} : { vertices }),
         mirror: _.sample([true, false]),
-        big: true,
       },
       metadata: { topic: 'pythagoras-converse', difficulty },
     };
@@ -170,7 +169,7 @@ export const generatePythagoras3d = (options = {}) => {
         answer: `x = ${x}`,
         answerUnits: '\\text{cm}',
         workingOut: [first, `x^2 = ${x * x}`, `x = ${x}`].join(NL),
-        visualization: { type: 'cone', r: lab('r'), h: lab('h'), l: lab('l'), unknown, big: true },
+        visualization: { type: 'cone', r: lab('r'), h: lab('h'), l: lab('l'), unknown },
         metadata: { topic: 'pythagoras-3d', difficulty },
       };
     }
@@ -181,7 +180,7 @@ export const generatePythagoras3d = (options = {}) => {
       answer: `x = ${l}`,
       answerUnits: '\\text{cm}',
       workingOut: [`x^2 = ${dia}^2 + ${h}^2`, `x^2 = ${l * l}`, `x = ${l}`].join(NL),
-      visualization: { type: 'cylinder', diameter: `${dia} cm`, h: `${h} cm`, diagonal: 'x', unknown: 'diagonal', big: true },
+      visualization: { type: 'cylinder', diameter: `${dia} cm`, h: `${h} cm`, diagonal: 'x', unknown: 'diagonal' },
       metadata: { topic: 'pythagoras-3d', difficulty },
     };
   }
@@ -207,7 +206,7 @@ export const generatePythagoras3d = (options = {}) => {
           `x^2 = ${l * l + w * w} + ${h * h} = ${s}`,
           `x = ${x}`,
         ].join(NL),
-        visualization: { type: 'cuboid', l: `${l} cm`, d: `${w} cm`, h: `${h} cm`, diagonal: 'x', baseDiagonal: true, unknown: 'diagonal', big: true },
+        visualization: { type: 'cuboid', l: `${l} cm`, d: `${w} cm`, h: `${h} cm`, diagonal: 'x', baseDiagonal: true, unknown: 'diagonal' },
         metadata: { topic: 'pythagoras-3d', difficulty },
       };
     }
@@ -220,7 +219,7 @@ export const generatePythagoras3d = (options = {}) => {
       answer: `x = ${x}`,
       answerUnits: '\\text{cm}',
       workingOut: [`\\text{diameter} = ${2 * r}`, `x^2 = ${2 * r}^2 + ${h}^2`, `x^2 = ${s}`, `x = ${x}`].join(NL),
-      visualization: { type: 'cylinder', r: `${r} cm`, h: `${h} cm`, diagonal: 'x', unknown: 'diagonal', big: true },
+      visualization: { type: 'cylinder', r: `${r} cm`, h: `${h} cm`, diagonal: 'x', unknown: 'diagonal' },
       metadata: { topic: 'pythagoras-3d', difficulty },
     };
   }
@@ -236,7 +235,7 @@ export const generatePythagoras3d = (options = {}) => {
       answer: `x = ${x}`,
       answerUnits: '\\text{cm}',
       workingOut: [...lines, `x = ${x} \\text{ (3 s.f.)}`].join(NL),
-      visualization: { ...viz, big: true },
+      visualization: viz,
       metadata: { topic: 'pythagoras-3d', difficulty },
     };
   };

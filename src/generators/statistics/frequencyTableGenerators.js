@@ -140,7 +140,6 @@ const tableFig = (context, xs, shownFs) => ({
   // header to sit at the start of a horizontal row of values.
   header: 'row',
   rows: [[context.col, 'Frequency'], ...xs.map((x, i) => [String(x), shownFs[i]])],
-  big: true,
 });
 
 const unitsOf = (word) => `\\text{${word}}`;
@@ -334,7 +333,6 @@ function cumulativeDiscrete() {
     visualization: {
       type: 'table',
       header: 'row',
-      big: true,
       rows: [[context.col, 'Frequency', CF], ...xs.map((x, i) => [String(x), String(fs[i]), ''])],
       solution: [['', '', ''], ...cfs.map((c) => ['', '', String(c)])],
     },
@@ -352,7 +350,6 @@ function cumulativeGrouped() {
     visualization: {
       type: 'table',
       header: 'row',
-      big: true,
       rows: [[context.col, 'Frequency', CF], ...lows.map((lo, i) => [classOf(context.v, lo, highs[i]), String(fs[i]), ''])],
       solution: [['', '', ''], ...cfs.map((c) => ['', '', String(c)])],
     },
@@ -407,7 +404,6 @@ function cumulativeGaps(stretch) {
       visualization: {
         type: 'table',
         header: 'row',
-        big: true,
         rows: [[context.col, 'Frequency', CF], ...lows.map((lo, i) => [
           classOf(context.v, lo, highs[i]),
           gapF(hide[i]) ? '' : String(fs[i]),

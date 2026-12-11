@@ -120,7 +120,7 @@ export const generateTransformingGraphs = (options = {}) => {
       answer,
       workingOut: [`\\text{vertex } ${pt(p, q)} \\to ${pt(gp, gq)}`, say, answer].join(NL),
       visualization: {
-        type: 'coordinate-grid', big: true, window: win,
+        type: 'coordinate-grid', window: win,
         curves: [
           { ...f, ink: true, label: 'f', labelAt: spot[0] },
           { ...g, label: 'g', labelAt: spot[1] },
@@ -213,7 +213,7 @@ export const generateCubicGraphs = (options = {}) => {
         answer,
       ].join(NL),
       visualization: {
-        type: 'coordinate-grid', big: true, window: win,
+        type: 'coordinate-grid', window: win,
         curves: [{ cubic: coef }],
         points: [...roots.map((r) => ({ x: r, y: 0 })), { x: 0, y: d, label: ptLabel(0, d), labelDir: [1, up] }],
       },
@@ -281,7 +281,7 @@ export const generateTangentGradient = (options = {}) => {
         ? [...grad, `${y0} = ${mTex} \\times ${x0 < 0 ? `(${x0})` : x0} + c, \\ c = ${cInt}`, line]
         : grad).join(NL),
       visualization: {
-        type: 'coordinate-grid', big: true, window: win,
+        type: 'coordinate-grid', window: win,
         curves: [{ a, b, c, ink: true }],
         lines: [{ m, c: cInt }],
         points: [{ x: x0, y: y0, label: 'P', labelDir: dir }, { x: Q[0], y: Q[1], label: 'Q', labelDir: dir }],
@@ -346,13 +346,12 @@ export const generateExponentialGraphs = (options = {}) => {
       `k = ${k}, \\ c = ${c}`,
     ].join(NL),
     visualization: {
-      type: 'coordinate-grid', big: true, window: win,
+      type: 'coordinate-grid', window: win,
       curves: [{ exp: [k, b, c] }],
       lines: [{ m: 0, c, ink: true, dashed: true }],
       // Down and right of the y-intercept: the curve climbs away above it.
       points: [{ x: 0, y: top, label: ptLabel(0, top), labelDir: [1, -1] }],
       // The equation sits beside the graph: hug, so it keeps its width.
-      hug: true,
     },
     metadata: { topic, difficulty },
   };

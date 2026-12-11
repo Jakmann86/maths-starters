@@ -27,7 +27,7 @@ const cm = (label) => {
 
 function checkConverseFigure(q, band) {
   const f = q.visualization;
-  must(f?.type === 'oblique-triangle' && f.big === true, 'a big oblique triangle');
+  must(f?.type === 'oblique-triangle', 'an oblique triangle');
   must(q.questionMath === undefined, 'everything on the figure');
   const read3 = f.sides.map(read);
   must(read3.every(([, u]) => u === read3[0][1]), 'one unit');
@@ -101,7 +101,7 @@ const surd = (s) => (isSquare(s) ? `${Math.sqrt(s)}` : `\\sqrt{${s}}`);
 
 function check3d(q, band) {
   const f = q.visualization;
-  must(f?.big === true && q.questionMath === undefined, 'a big figure, nothing else');
+  must(Boolean(f) && q.questionMath === undefined, 'a figure, nothing else');
   must(q.answerUnits === '\\text{cm}', 'answer in cm');
   const w = lines(q.workingOut);
 

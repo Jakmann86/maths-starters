@@ -245,7 +245,6 @@ const figure = (sectors, unknownName, notes) => ({
   unknown: unknownName,
   // The chart is the question, not an illustration beside it, so it takes the
   // wide slot the way the coordinate grid does.
-  big: true,
 });
 
 /* ------------------------------------------------------------- the skill */
