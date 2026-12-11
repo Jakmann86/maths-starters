@@ -3163,8 +3163,17 @@ function drawFigure({ fig, color, shown }) {
       // since only its generator knows which way the curve leaves it.
       const ux = p.labelDir ? p.labelDir[0] : p.x === cx ? 1 : Math.sign(p.x - cx);
       const uy = p.labelDir ? p.labelDir[1] : p.y === cy ? 1 : Math.sign(p.y - cy);
-      nodes.push(figLabel(`pl${i}`, X(p.x) + ux * 11, Y(p.y) - uy * 11 + 6, p.label,
-        ux >= 0 ? 'start' : 'end', 'var(--ink)', NUM * 1.15));
+      // labelDir [0, -1] or [0, 1]: centred under or over the point, as a
+      // parabola's vertex is marked, clear of the curve leaving it.
+      // Haloed in the ground colour, like the axis numbers, so a label may
+      // cross an axis or a gridline and stay legible.
+      // `small`: the size of an axis number, for a mark on a crowded graph
+      // (a parabola's vertex).
+      const fs = p.small ? NUM : NUM * 1.15;
+      const label = ux === 0
+        ? figLabel(`pl${i}`, X(p.x), uy < 0 ? Y(p.y) + 12 + fs * 0.72 : Y(p.y) - 12 - fs * 0.22, p.label, 'middle', 'var(--ink)', fs)
+        : figLabel(`pl${i}`, X(p.x) + ux * 11, Y(p.y) - uy * 11 + 6, p.label, ux >= 0 ? 'start' : 'end', 'var(--ink)', fs);
+      nodes.push(<g key={`plh${i}`} stroke="var(--ground)" strokeWidth={5} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>{label}</g>);
     });
 
     if (fig.regionLabel) {

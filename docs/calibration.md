@@ -425,11 +425,23 @@ crossing.
 
 **Transforming graphs** — 20F. Haese works from f(x) to g(x) = f(x) + k,
 f(x − h), −f(x), kf(x) and f(−x). Here f is a parabola in ink and g its
-image in the slot colour; write g in terms of f. Foundation: one
-translation. Core: reflected in the x-axis, or stretched by 2 from it.
-Stretch: two at once, f(x − h) + k or −f(x) + k. f(−x) is left out: a
-parabola is symmetric, so its reflection in the y-axis is also a
-translation, and the question would have two right answers.
+image in the slot colour; write g in terms of f. The 0607 syllabus asks for
+translations; the user keeps reflections in the x-axis with them, and the
+stretches are a skill of their own in Beyond IGCSE. Foundation: one
+translation. Core: a translation both ways, or a reflection. Stretch: a
+reflection and a translation. Each vertex is marked with its coordinates,
+at the user's request (December 2026), so a class that cannot count
+squares can still read the move. f(−x) is left out: a parabola is
+symmetric, so its reflection in the y-axis is also a translation, and the
+question would have two right answers.
+
+**Stretching graphs** — 20F, Beyond IGCSE. Foundation: 2f(x) or 3f(x).
+Core: ½f(x), or −2f(x). Stretch: a stretch and a translation up or down.
+Stretches parallel to the x-axis are left out: f(2x) of a parabola is also
+4f(x − h) + k, two right answers. Unmarked: a stretch keeps the two
+vertices one above the other, where one's coordinates land on the other
+curve. Foundation and Core are the vertex and the factor alone, 45 and 25
+questions.
 
 **Graphs of cubics** — 23A. Foundation: where y = (x − p)(x − q)(x − r)
 meets each axis. Core: a repeated root and a leading coefficient, so where
