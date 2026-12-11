@@ -319,7 +319,7 @@ export const skills = {
   },
   'tangent-gradient': {
     label: 'Gradient of a curve',
-    topic: 'Graphs of functions',
+    topic: 'Beyond IGCSE',
     generate: (opts) => fgraphs.generateTangentGradient(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1840,7 +1840,8 @@ export const STRANDS = [
   {
     name: 'Number',
     // Beyond IGCSE holds skills the 0607 syllabus does not ask for (the log
-    // laws, the absolute value function), kept for other courses. It never
+    // laws, the absolute value function, the gradient of a curve), kept for
+    // other courses. It never
     // comes up in a pool unless the teacher picks it.
     topics: ['Number skills', 'Fractions and decimals', 'Indices', 'Standard form', 'Surds', 'Logarithms', 'Beyond IGCSE'],
   },
