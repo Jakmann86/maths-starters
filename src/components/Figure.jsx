@@ -1,5 +1,6 @@
 import './Figure.css';
 import { polygonFromInteriorAngles } from '../lib/polygonFromAngles.js';
+import { slotPx, tableLayout, TABLE_ROW, TABLE_TEXT } from '../lib/tableSize.js';
 
 // All sizes here are 1.2x the original figures — shapes and labels share one
 // viewBox-relative coordinate system, so scaling this shared wrapper scales
@@ -3506,25 +3507,13 @@ export default function Figure({ fig, color, shown }) {
     // convention, for a table the class completes (data-types).
     const { solution } = fig;
     const filled = (r, c) => (rows[r][c] === '' && solution ? solution[r]?.[c] ?? '' : '');
-    const CH = 34;            // cell height
-    // Measured for bold Archivo at .fig-label size, 10.3-13px a character
-    // ("Frequency" was 107px); KaTeX_Main runs narrower, so 12 still keeps a
-    // header off its cell borders.
-    const CHAR = 12;          // approximate width of one character at .fig-label size
-    const PAD = 24;
-    // Each column is sized to its own longest entry, so "0 <= x < 20" gets the
-    // room it needs without padding out a column of single digits.
-    const widths = rows[0].map((_c, c) => {
-      // Sized to the solution as well, so a column does not widen on reveal.
-      const chars = Math.max(...rows.map((r, i) => Math.max(
-        String(r[c] ?? '').length,
-        String(solution?.[i]?.[c] ?? '').length,
-      )));
-      return Math.max(46, chars * CHAR + PAD);
-    });
+    // The table standard (tableSize.js): its size comes from its grid. The
+    // data columns share one width, set by their longest entry, and a column
+    // of row names takes its own; rows are 42px and text 24px, drawn at
+    // exactly that size on the board.
+    const { widths, width: W, height: H } = tableLayout(fig);
     const x0 = widths.reduce((acc, w) => [...acc, acc[acc.length - 1] + w], [0]);
-    const W = x0[x0.length - 1];
-    const H = rows.length * CH;
+    const CH = TABLE_ROW;
     const nodes = [];
     // The header strip takes a light wash of the slot colour — the same
     // treatment the cuboid's cross-section face gets, so the two read as the
@@ -3545,21 +3534,26 @@ export default function Figure({ fig, color, shown }) {
         );
         const fill = shown ? filled(r, c) : '';
         nodes.push(figLabel(
-          `t${r}-${c}`, x0[c] + widths[c] / 2, r * CH + CH / 2 + 6,
-          fill || cell, 'middle', fill ? color : 'var(--ink)',
+          `t${r}-${c}`, x0[c] + widths[c] / 2, r * CH + CH / 2 + 8,
+          fill || cell, 'middle', fill ? color : 'var(--ink)', TABLE_TEXT,
         ));
       });
     });
-    // A table with a solution is read after the reveal, so like the magic
-    // square it keeps its size rather than shrinking for the answer band.
-    // `shrink` opts out: a seven-row sample-space grid kept at full size
-    // runs into the answer band on a 1366 board.
     // Cells are set lighter than other labels (.fig-table): a table's digits
     // are small, and at the heavy weight 6 and 8 fill in and look alike.
-    // A big table (a two-way table) hugs its drawing, so when its height
-    // binds the question beside it gets the spare width, and it stops short
-    // of the full big width so that question always keeps a column to read.
-    return svgWrap([<g key="tg" className="fig-table">{nodes}</g>], W, H, 'tb', fig.big, shown, Boolean(solution) && !fig.shrink, fig.big ? 0.8 : 1, Boolean(fig.big));
+    // Drawn at its own size, never scaled to a width cap; only a box too
+    // small for it (a narrow screen, a revealed answer) holds it in.
+    return (
+      <svg
+        key="tb"
+        className="fig-svg fig-svg--table"
+        viewBox={`-1 -1 ${W + 2} ${H + 2}`}
+        preserveAspectRatio="xMinYMin meet"
+        style={{ width: slotPx(W + 2), maxWidth: 'calc(100% - 2 * clamp(16px, 3cqi, 34px))', maxHeight: '100%' }}
+      >
+        <g className="fig-table">{nodes}</g>
+      </svg>
+    );
   }
 
   if (fig.type === 'stem-leaf') {
