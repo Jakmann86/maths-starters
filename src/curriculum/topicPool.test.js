@@ -144,11 +144,12 @@ describe('packStrands', () => {
   });
 
   it('gives each strand its own even column on a board, and packs them below', () => {
-    expect(panelLayout(1920)).toEqual({ even: true, columns: 0 });
-    expect(panelLayout(1600)).toEqual({ even: false, columns: 4 });
-    expect(panelLayout(1366)).toEqual({ even: false, columns: 4 });
-    expect(panelLayout(800)).toEqual({ even: false, columns: 3 });
-    expect(panelLayout(400)).toEqual({ even: false, columns: 1 });
+    expect(panelLayout(1920)).toEqual({ even: true, columns: 0, compact: false });
+    expect(panelLayout(1600)).toEqual({ even: true, columns: 0, compact: true });
+    expect(panelLayout(1366)).toEqual({ even: true, columns: 0, compact: true });
+    expect(panelLayout(1100)).toEqual({ even: true, columns: 0, compact: true });
+    expect(panelLayout(800)).toEqual({ even: false, columns: 3, compact: false });
+    expect(panelLayout(400)).toEqual({ even: false, columns: 1, compact: false });
   });
 });
 

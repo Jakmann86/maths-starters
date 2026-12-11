@@ -29,6 +29,10 @@ const strandColour = (name) => {
   return i < 0 ? undefined : { '--s': `var(--strand-${i + 1})` };
 };
 
+// Break points for a topic name too long for a compact tile's line. The
+// browser will not hyphenate a capitalised word on its own.
+const SOFT = { Transformations: 'Trans\u00ADfor\u00ADma\u00ADtions' };
+
 const skillLabels = (topic) => skillsInTopic(topic).map((id) => getSkill(id)?.label ?? id);
 
 function Tile({ topic, selected, open, up, match, onToggle, onOpen }) {
@@ -38,7 +42,7 @@ function Tile({ topic, selected, open, up, match, onToggle, onOpen }) {
   return (
     <div className={`topic-item${selected ? ' is-selected' : ''}${dim ? ' is-dim' : ''}${match?.hit ? ' is-lit' : ''}`}>
       <button type="button" className="topic-toggle" aria-pressed={selected} onClick={() => onToggle(topic)}>
-        <span className="topic-name">{topic}</span>
+        <span className="topic-name">{SOFT[topic] ?? topic}</span>
         <span className="topic-foot">
           <span className="topic-tick">{selected ? '✓' : ''}</span>
           {named.length
@@ -112,10 +116,11 @@ export default function TopicPanel({ open, selected, onToggle, onSetMany, onSele
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Below board width the sheet scrolls, so the first lit tile is brought
+  // Below board width the sheet may scroll, so the first lit tile is brought
   // into view. On a board everything is already on screen.
   useEffect(() => {
-    if (!query.trim() || panelLayout(width).even) return;
+    const { even, compact } = panelLayout(width);
+    if (!query.trim() || (even && !compact)) return;
     bodyRef.current?.querySelector('.topic-item.is-lit')?.scrollIntoView({ block: 'nearest' });
   }, [query, width]);
 
@@ -176,7 +181,7 @@ export default function TopicPanel({ open, selected, onToggle, onSetMany, onSele
           </div>
         )}
 
-        <div ref={bodyRef} className={`topic-panel-body${layout.even ? ' is-even' : ''}`} style={{ '--cols': columns.length }}>
+        <div ref={bodyRef} className={`topic-panel-body${layout.even ? ' is-even' : ''}${layout.compact ? ' is-compact' : ''}`} style={{ '--cols': columns.length }}>
           <div className="topic-columns">
             {columns.map((col, ci) => (
               <div key={ci} className="topic-column">

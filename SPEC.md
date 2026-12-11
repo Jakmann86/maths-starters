@@ -228,11 +228,14 @@ fullscreen. See §5 for the actions.
 ### 7.2 Topic panel
 
 A full-screen sheet opened from the header's topics segment, with every
-topic on it at once. On a board (1800px wide and up) each strand is a
-column and its tiles stretch, so every column ends on the same line;
-Problem solving is a strip under the grid. Below that width the strands are
-packed into four, three or one taller columns that scroll (`panelLayout`
-and `packStrands` in `topicPool.js`). Sizes follow Board paper 2: strand
+topic on it at once. From 1100px wide each strand is a column of its own,
+side by side, as the user wants them (December 2026), with Problem solving
+a strip under the grid. On a board (1800px and up) the tiles stretch, so
+every column ends on the same line; between 1100 and 1800px they are
+compact, a line each with the tick before the name and the skill count
+left out, and the sheet scrolls if it must. Under 1100px the strands are
+packed into three or one taller columns that scroll (`panelLayout` and
+`packStrands` in `topicPool.js`). Sizes follow Board paper 2: strand
 headings 14px in a two-line band, tile names 16 to 20px on two lines at
 most, spacing from the `--sp` scale.
 
