@@ -325,6 +325,12 @@ export const skills = {
     generate: (opts) => fgraphs.generateStretchingGraphs(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
+  'graph-constants': {
+    label: 'Constants from a graph',
+    topic: 'Graphs of functions',
+    generate: (opts) => fgraphs.generateGraphConstants(opts),
+    difficulties: ['foundation', 'core', 'stretch'],
+  },
   'cubic-graphs': {
     label: 'Graphs of cubics',
     topic: 'Graphs of functions',

@@ -456,6 +456,19 @@ family moved, against the four ways of signing the move. The reciprocal
 options are set as \tfrac so four of them fit the box. Trig graphs wait
 for a figure of their own: their x-axis is in degrees, not squares.
 
+**Constants from a graph** — E3.1b of the 0607 syllabus: find a, b, c, d
+from a graph. The equation's form is given, its constants found from
+points on the curve. Foundation: one constant from one point, y = ax² or
+y = a/x. Core: two, y = ax² + c from the y-intercept and a point, or
+y = a/x + c from the dashed asymptote and a point. Stretch: the whole
+equation, y = a(x − p)² + q from the vertex and a point, or
+y = a(x − p)(x − q)(x − r) from the roots, dotted on the x-axis, and one
+more point. Points are lettered P and Q on the graph and their coordinates
+given under the form: written beside the points on a grid of a dozen
+squares they crowded the curve and the axis numbers, and most questions
+found no room for them. One constant from one point is a small space:
+about 45 questions at Foundation.
+
 **Graphs of cubics** — 23A. Foundation: where y = (x − p)(x − q)(x − r)
 meets each axis. Core: a repeated root and a leading coefficient, so where
 it touches and where it cuts. Stretch: the graph with its intercepts
