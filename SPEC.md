@@ -240,6 +240,17 @@ several topics can be toggled in one visit. With nothing chosen a note says
 the board draws from every topic. Done draws a fresh four if the selection
 changed.
 
+A search box in the sheet's header finds a topic by its name or by any of
+its skills' names (`searchTopics` in `topicSearch.js`): every word typed
+must start a word of one name, in any order, ignoring case, accents and
+punctuation, so "pyth" finds Pythagoras and "area circle" finds Area of a
+circle. Tiles that do not match dim in place and still toggle; nothing
+moves. A tile lit by one of its skills, not its own name, shows that skill
+where its count was (and "+2" for two more), and its skill card sets the
+matching skills in bold. Below board width the first lit tile is scrolled
+into view. Escape clears the search, and Done clears it for the next
+visit.
+
 ### 7.3 Dev pages
 
 Not shipped to teachers. `math-test.html` renders a fixed list of LaTeX cases

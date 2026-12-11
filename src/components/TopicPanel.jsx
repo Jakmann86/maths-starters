@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { topicGroups, skillsInTopic, getSkill } from '../curriculum/skills.js';
 import { panelLayout, packStrands } from '../curriculum/topicPool.js';
+import { searchTopics } from '../lib/topicSearch.js';
 import './TopicPanel.css';
 
 // The pool picker (SPEC.md §2.3, §7.2). A full-screen sheet with every topic
@@ -13,18 +14,28 @@ import './TopicPanel.css';
 // stays open. A strand's heading chooses or clears the whole strand. The +
 // on a tile opens a card listing the topic's skills, in the order ↻ cycles
 // through them; it does not change the selection.
+//
+// The search box dims every tile that does not match, in place, so nothing
+// moves (DESIGN.md, sizing standard, rule 9). It reads skill names too: a
+// tile lit by one of its skills names that skill where its count was.
 
 const STRIP = 'Problem solving';
 
-function Tile({ topic, selected, open, up, onToggle, onOpen }) {
+const skillLabels = (topic) => skillsInTopic(topic).map((id) => getSkill(id)?.label ?? id);
+
+function Tile({ topic, selected, open, up, match, onToggle, onOpen }) {
   const ids = skillsInTopic(topic);
+  const dim = match && !match.hit;
+  const named = match?.skills ?? [];
   return (
-    <div className={`topic-item${selected ? ' is-selected' : ''}`}>
+    <div className={`topic-item${selected ? ' is-selected' : ''}${dim ? ' is-dim' : ''}${match?.hit ? ' is-lit' : ''}`}>
       <button type="button" className="topic-toggle" aria-pressed={selected} onClick={() => onToggle(topic)}>
         <span className="topic-name">{topic}</span>
         <span className="topic-foot">
           <span className="topic-tick">{selected ? '✓' : ''}</span>
-          <span className="topic-count">{ids.length} skills</span>
+          {named.length
+            ? <span className="topic-hit">{named[0]}{named.length > 1 ? ` +${named.length - 1}` : ''}</span>
+            : <span className="topic-count">{ids.length} skills</span>}
         </span>
       </button>
       <button
@@ -40,14 +51,17 @@ function Tile({ topic, selected, open, up, onToggle, onOpen }) {
         // A card over the tiles below (or above, for the bottom half of a
         // column), so opening it never reflows the grid.
         <ol className={`topic-skill-card${up ? ' is-up' : ''}`} onClick={(e) => e.stopPropagation()}>
-          {ids.map((id) => <li key={id}>{getSkill(id)?.label ?? id}</li>)}
+          {ids.map((id) => {
+            const label = getSkill(id)?.label ?? id;
+            return <li key={id} className={named.includes(label) ? 'is-hit' : undefined}>{label}</li>;
+          })}
         </ol>
       )}
     </div>
   );
 }
 
-function Strand({ group, selected, openTopic, onToggle, onSetMany, onOpen }) {
+function Strand({ group, selected, openTopic, matches, onToggle, onSetMany, onOpen }) {
   const allOn = group.topics.every((t) => selected.includes(t));
   return (
     <section className="topic-strand">
@@ -65,6 +79,7 @@ function Strand({ group, selected, openTopic, onToggle, onSetMany, onOpen }) {
             selected={selected.includes(topic)}
             open={openTopic === topic}
             up={i >= group.topics.length / 2}
+            match={matches?.[topic]}
             onToggle={onToggle}
             onOpen={onOpen}
           />
@@ -76,6 +91,8 @@ function Strand({ group, selected, openTopic, onToggle, onSetMany, onOpen }) {
 
 export default function TopicPanel({ open, selected, onToggle, onSetMany, onSelectAll, onSelectNone, onClose }) {
   const [openTopic, setOpenTopic] = useState(null);
+  const [query, setQuery] = useState('');
+  const bodyRef = useRef(null);
   const [width, setWidth] = useState(() => (typeof window === 'undefined' ? 1920 : window.innerWidth));
 
   useEffect(() => {
@@ -83,6 +100,13 @@ export default function TopicPanel({ open, selected, onToggle, onSetMany, onSele
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  // Below board width the sheet scrolls, so the first lit tile is brought
+  // into view. On a board everything is already on screen.
+  useEffect(() => {
+    if (!query.trim() || panelLayout(width).even) return;
+    bodyRef.current?.querySelector('.topic-item.is-lit')?.scrollIntoView({ block: 'nearest' });
+  }, [query, width]);
 
   if (!open) return null;
 
@@ -92,7 +116,11 @@ export default function TopicPanel({ open, selected, onToggle, onSetMany, onSele
   const layout = panelLayout(width);
   const columns = layout.even ? grid.map((g) => [g]) : packStrands(groups, layout.columns);
   const count = selected.length;
-  const strandProps = { selected, openTopic, onToggle, onSetMany, onOpen: setOpenTopic };
+  const matches = searchTopics(query, groups.flatMap((g) => g.topics), skillLabels);
+  const found = matches ? Object.values(matches).filter((m) => m.hit).length : 0;
+  const strandProps = { selected, openTopic, matches, onToggle, onSetMany, onOpen: setOpenTopic };
+  // The search is for this visit: Done clears it, so the sheet opens whole.
+  const close = () => { setQuery(''); setOpenTopic(null); onClose(); };
 
   return (
     <div className="topic-panel-overlay">
@@ -105,10 +133,27 @@ export default function TopicPanel({ open, selected, onToggle, onSetMany, onSele
               Topics <span className="topic-panel-count">{count ? `${count} chosen` : 'none chosen'}</span>
             </div>
           </div>
+          <div className="topic-search">
+            <input
+              type="search"
+              className="topic-search-input"
+              placeholder="Find a topic or skill"
+              aria-label="Find a topic or skill"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); }}
+              onClick={(e) => e.stopPropagation()}
+            />
+            {matches && (
+              <span className="topic-search-count" aria-live="polite">
+                {found ? `${found} ${found === 1 ? 'topic' : 'topics'}` : 'No match'}
+              </span>
+            )}
+          </div>
           <span className="topic-panel-spacer" />
           <button type="button" className="topic-panel-btn" onClick={onSelectAll}>All</button>
           <button type="button" className="topic-panel-btn" onClick={onSelectNone}>Clear</button>
-          <button type="button" className="topic-panel-btn topic-panel-btn--primary" onClick={onClose}>Done</button>
+          <button type="button" className="topic-panel-btn topic-panel-btn--primary" onClick={close}>Done</button>
         </div>
 
         {count === 0 && (
@@ -120,7 +165,7 @@ export default function TopicPanel({ open, selected, onToggle, onSetMany, onSele
           </div>
         )}
 
-        <div className={`topic-panel-body${layout.even ? ' is-even' : ''}`} style={{ '--cols': columns.length }}>
+        <div ref={bodyRef} className={`topic-panel-body${layout.even ? ' is-even' : ''}`} style={{ '--cols': columns.length }}>
           <div className="topic-columns">
             {columns.map((col, ci) => (
               <div key={ci} className="topic-column">
@@ -138,6 +183,7 @@ export default function TopicPanel({ open, selected, onToggle, onSetMany, onSele
                   selected={selected.includes(topic)}
                   open={openTopic === topic}
                   up
+                  match={matches?.[topic]}
                   onToggle={onToggle}
                   onOpen={setOpenTopic}
                 />

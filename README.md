@@ -22,7 +22,8 @@ Node 20 or later.
 ## How it works
 
 The teacher picks a pool of topics in the topic panel (Pythagoras, Volume,
-Sequences, ...). The pool is saved in the browser. Each of the four boxes
+Sequences, ...), and can search it by topic or skill name ("cone" finds
+Surface area and Volume). The pool is saved in the browser. Each of the four boxes
 draws a topic at random from the pool and asks a question from it.
 
 Questions are generated, not stored, so every board is fresh. Each box has
