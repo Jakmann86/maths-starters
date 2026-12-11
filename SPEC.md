@@ -49,7 +49,8 @@ export const skills = {
   not the textbook's. `topicOrder.test.js` holds the panel to that shape. A
   topic missing from `STRANDS` lands in "Other". Beyond IGCSE, last in
   Number, holds skills the 0607 syllabus does not ask for (the log laws,
-  the absolute value function), kept for other courses. It is drawn only
+  the absolute value function, the gradient of a curve), kept for other
+  courses. It is drawn only
   when the teacher taps its own tile: an empty pool, All and a strand's
   "all" leave it out (`OPT_IN`, `everydayTopics` in `skills.js`).
 - `generateForSkill(id, band)` is the board's single entry point. It returns

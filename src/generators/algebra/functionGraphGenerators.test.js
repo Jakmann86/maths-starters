@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { BANDS, sample, report, mutants, generic, bandMove } from '../harness.check';
 import { checkTransforming, checkCubic, checkTangent, checkExponential } from './functionGraphGenerators.check';
-import { skillsInTopic } from '../../curriculum/skills';
+import { getSkill, skillsInTopic } from '../../curriculum/skills';
 
 const N = 6000;
 const CHECKS = {
@@ -59,7 +59,9 @@ describe('graphs of functions', () => {
   }));
 
   it('sits in its topic in textbook order', () => {
-    expect(skillsInTopic('Graphs of functions')).toEqual(['transforming-graphs', 'cubic-graphs', 'tangent-gradient', 'exponential-graphs']);
+    expect(skillsInTopic('Graphs of functions')).toEqual(['transforming-graphs', 'cubic-graphs', 'exponential-graphs']);
+    // Gradients of curves are not on the 0607 syllabus.
+    expect(getSkill('tangent-gradient').topic).toBe('Beyond IGCSE');
   });
 
   it('rejects every broken copy', () => {
