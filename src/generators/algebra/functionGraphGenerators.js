@@ -3,6 +3,7 @@
 //   transforming-graphs   20F  g(x) in terms of f(x), from both graphs
 //   stretching-graphs     20F  the same, by a stretch (Beyond IGCSE)
 //   recognising-graphs    E3.1b which of four equations the graph is
+//   graph-constants       E3.1b the constants of an equation, from its graph
 //   cubic-graphs          23A  a cubic's intercepts, and its equation
 //   tangent-gradient      23D  the gradient of a curve, from its tangent
 //   exponential-graphs    28B  values, then the equation from a graph
@@ -99,9 +100,9 @@ function numberBoxes(win) {
  * one that is a maximum, where the curve leaves room; centred on it (ux 0)
  * or off to one side from a corner (ux ±1).
  */
-function vertexBox(win, [h, k], [ux, uy]) {
-  const em = lettering(win).label;
-  const w = textEm(ptLabel(h, k)) * em, u = 26;
+function vertexBox(win, [h, k], [ux, uy], text = ptLabel(h, k), size = 1) {
+  const em = lettering(win).label * size;
+  const w = textEm(text) * em, u = 26;
   // Top and bottom of the text below its baseline: brackets reach 0.75 em
   // up and 0.25 em down.
   const base = ux === 0 ? (uy < 0 ? 12 + 0.72 * em * u : -12 - 0.22 * em * u) : -uy * 11 + 6;
@@ -121,18 +122,43 @@ const between = (a, b) => Math.max(b.x0 - a.x1, a.x0 - b.x1, b.y0 - a.y1, a.y0 -
  */
 function boxSlack(box, win, curves, others) {
   const [x0, x1, y0, y1] = win;
-  const quad = ([a, h, k], x) => a * (x - h) ** 2 + k;
   const gaps = [box.x0 - x0 - 0.2, x1 - box.x1 - 0.2, box.y0 - y0 - 0.2, y1 - box.y1 - 0.2];
   numberBoxes(win).forEach((n) => gaps.push(between(box, n) - 0.25));
+  // A curve is a parabola [a, h, k] or any function of x.
   curves.forEach((c) => {
-    for (let x = box.x0; x <= box.x1 + 1e-9; x += 0.1) {
-      const y = quad(c, x);
-      gaps.push(Math.max(box.y0 - y, y - box.y1) - 0.15);
+    const f = typeof c === 'function' ? c : (x) => c[0] * (x - c[1]) ** 2 + c[2];
+    for (let x = box.x0; x <= box.x1 + 1e-9; x += 0.05) {
+      const y = f(x);
+      if (Number.isFinite(y)) gaps.push(Math.max(box.y0 - y, y - box.y1) - 0.15);
     }
   });
   others.forEach((o) => gaps.push(between(box, o) - 0.3));
   return Math.min(...gaps);
 }
+
+/**
+ * Where a marked point's label goes: below or above it, to one side or
+ * centred, whichever is furthest from the curves, the axis numbers and the
+ * `others` (boxes: other labels, dots, a dashed asymptote). Null if none is
+ * clear. `text` and `size` (against an axis number) default to the point's
+ * coordinates at an axis number's size.
+ */
+function placeLabel(win, [x, y], curves, others, text, size) {
+  let best = null, most = 0;
+  [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]].forEach((d) => {
+    const b = vertexBox(win, [x, y], d, text, size);
+    const slack = boxSlack(b, win, curves, others);
+    if (slack >= most) { most = slack; best = b; }
+  });
+  return best;
+}
+
+/** A dot's own room, so a label keeps off it. */
+const dotBox = ([x, y]) => ({ x0: x - 0.25, x1: x + 0.25, y0: y - 0.25, y1: y + 0.25 });
+/** A dashed asymptote's room: a line across the grid. */
+const lineBox = (l) => (l.x !== undefined
+  ? { x0: l.x - 0.1, x1: l.x + 0.1, y0: -1e9, y1: 1e9 }
+  : { x0: -1e9, x1: 1e9, y0: l.c - 0.1, y1: l.c + 0.1 });
 
 /**
  * Where to write f and g. Each label goes beside one arm of its parabola,
@@ -358,6 +384,146 @@ export const generateRecognisingGraphs = (options = {}) => {
     visualization: { type: 'coordinate-grid', window, curves: [right.curve] },
     metadata: { topic: 'recognising-graphs', difficulty },
   };
+};
+
+/* ------------------------------------------------ constants from a graph */
+// E3.1b of the 0607 syllabus: find a, b, c, d from a graph. The equation's
+// form is given; its constants are read off marked points, each with its
+// coordinates, so a class need not count squares.
+//   Foundation  one constant from one point: y = ax^2, or y = a/x
+//   Core        two: y = ax^2 + c from the y-intercept and a point, or
+//               y = a/x + c from the dashed asymptote and a point
+//   Stretch     the whole equation: y = a(x - p)^2 + q from the vertex and
+//               a point, or y = a(x - p)(x - q)(x - r) from the roots and
+//               the y-intercept
+
+const sq = (n) => (n < 0 ? `(${n})` : `${n}`);
+/** a written in front of a bracket or a power: 1 and -1 as signs. */
+const coeff = (a) => (a === 1 ? '' : a === -1 ? '-' : String(a));
+/** (x - p), or x when p is 0. */
+const xMinus = (p) => (p ? `(x ${signed(-p)})` : 'x');
+
+/**
+ * A marked-points question, or null if a label cannot be placed clear. Each
+ * point is lettered on the graph, P then Q, and its coordinates given under
+ * the equation's form: on a grid of a dozen squares, coordinates written
+ * beside the points crowd the curve and the axis numbers (and for most
+ * questions found no room), where one letter always does.
+ */
+function marked({ difficulty, instruction, questionMath, answer, working, win, curve, fn, lines = [], points, dots = [] }) {
+  const marks = [];
+  for (const [i, p] of points.entries()) {
+    // Clear of the asymptote, every other dot, and the labels placed so far.
+    const others = [...lines.map(lineBox), ...[...points, ...dots].filter((o) => o !== p).map(dotBox)];
+    const box = placeLabel(win, p, [fn], [...others, ...marks.map((m) => m.box)], 'PQ'[i], 1.15);
+    if (!box) return null;
+    marks.push({ box, p, name: 'PQ'[i] });
+  }
+  // A dot never on an axis number.
+  if ([...points, ...dots].some((p) => numberBoxes(win).some((n) => between(dotBox(p), n) < 0.05))) return null;
+  return {
+    instruction,
+    questionMath: [questionMath, marks.map(({ name, p }) => `${name}${pt(...p)}`).join(', \\quad ')].join(NL),
+    answer,
+    workingOut: [...working, answer].join(NL),
+    visualization: {
+      type: 'coordinate-grid', window: win, curves: [curve],
+      ...(lines.length ? { lines } : {}),
+      points: [...marks.map(({ box, p, name }) => ({ x: p[0], y: p[1], label: name, labelDir: box.dir })), ...dots.map(([x, y]) => ({ x, y }))],
+    },
+    metadata: { topic: 'graph-constants', difficulty },
+  };
+}
+
+function constantsFoundation(difficulty, kind) {
+  const win = [-4, 4, -6, 6];
+  if (kind === 0) {
+    const a = nonZero(-3, 3), x = nonZero(-2, 2), y = a * x * x;
+    if (Math.abs(y) > 5) return null;
+    return marked({
+      difficulty, instruction: 'Find a', questionMath: 'y = ax^2', answer: `a = ${a}`,
+      working: [`${pt(x, y)}: \\ ${y} = a \\times ${sq(x)}^2`, `${y} = ${x * x}a`],
+      win, curve: parabola(a, 0, 0), fn: (t) => a * t * t, points: [[x, y]],
+    });
+  }
+  const a = _.sample([2, 3, 4, 6, -2, -3, -4, -6]);
+  const x = _.sample([1, 2, 3, 6].filter((d) => a % d === 0)) * _.sample([1, -1]);
+  const y = a / x;
+  if (Math.abs(x) > 3 || Math.abs(y) > 5 || Math.abs(y) < 1) return null;
+  return marked({
+    difficulty, instruction: 'Find a', questionMath: 'y = \\frac{a}{x}', answer: `a = ${a}`,
+    working: [`${pt(x, y)}: \\ ${y} = \\frac{a}{${x}}`, `a = ${sq(y)} \\times ${sq(x)}`],
+    win, curve: { recip: [a, 0, 0] }, fn: (t) => a / t, points: [[x, y]],
+  });
+}
+
+function constantsCore(difficulty, kind) {
+  const win = [-4, 4, -6, 6];
+  const c = nonZero(-3, 3);
+  if (kind === 0) {
+    const a = nonZero(-2, 2), x = nonZero(-2, 2), y = a * x * x + c;
+    if (Math.abs(y) > 5 || y === c) return null;
+    return marked({
+      difficulty, instruction: 'Find a and c', questionMath: 'y = ax^2 + c', answer: `a = ${a}, \\ c = ${c}`,
+      working: [`${pt(0, c)}: \\ c = ${c}`, `${pt(x, y)}: \\ ${y} = a \\times ${sq(x)}^2 ${signed(c)}`, `${x * x}a = ${y - c}`],
+      win, curve: parabola(a, 0, c), fn: (t) => a * t * t + c, points: [[0, c], [x, y]],
+    });
+  }
+  const a = _.sample([1, 2, 3, 4, -1, -2, -3, -4]);
+  const x = _.sample([1, 2, 4].filter((d) => a % d === 0)) * _.sample([1, -1]);
+  const y = a / x + c;
+  if (Math.abs(y) > 5 || !y || y === c) return null;
+  const asym = { m: 0, c, dashed: true, ink: true };
+  return marked({
+    difficulty, instruction: 'Find a and c', questionMath: 'y = \\frac{a}{x} + c', answer: `a = ${a}, \\ c = ${c}`,
+    working: [`\\text{asymptote } y = ${c}, \\text{ so } c = ${c}`, `${pt(x, y)}: \\ ${y} = \\frac{a}{${x}} ${signed(c)}`, `\\frac{a}{${x}} = ${y - c}`],
+    win, curve: { recip: [a, 0, c] }, fn: (t) => a / t + c, lines: [asym], points: [[x, y]],
+  });
+}
+
+function constantsStretch(difficulty, kind) {
+  if (kind === 0) {
+    const win = [-5, 5, -6, 6];
+    const a = nonZero(-2, 2), p = nonZero(-3, 3), q = nonZero(-4, 4);
+    const x = p + _.sample([1, -1, 2, -2]), y = a * (x - p) ** 2 + q;
+    if (Math.abs(y) > 5 || !x) return null;
+    const answer = `y = ${coeff(a)}${xMinus(p)}^2 ${signed(q)}`;
+    return marked({
+      difficulty, instruction: 'Find the equation of the curve', questionMath: 'y = a(x - p)^2 + q', answer,
+      working: [`\\text{vertex } ${pt(p, q)}: \\ p = ${p}, \\ q = ${q}`, `${pt(x, y)}: \\ ${y} = a \\times ${sq(x - p)}^2 ${signed(q)}`, `a = ${a}`],
+      win, curve: parabola(a, p, q), fn: (t) => a * (t - p) ** 2 + q, points: [[p, q], [x, y]],
+    });
+  }
+  // Three whole roots, dotted on the x-axis to be read off it, and one more
+  // point on the curve, off it, to find a from.
+  const win = [-4, 4, -6, 6];
+  const roots = _.sortBy(_.sampleSize([-3, -2, -1, 0, 1, 2, 3], 3));
+  const a = _.sample([1, 2, -1, -2]);
+  const [p, q, r] = roots;
+  const f = (t) => a * (t - p) * (t - q) * (t - r);
+  const x = _.sample([-3, -2, -1, 0, 1, 2, 3].filter((t) => !roots.includes(t) && Math.abs(f(t)) <= 5));
+  if (x === undefined) return null;
+  const y = f(x);
+  // A root at 0 is the bare x, written first: y = 2x(x - 1)(x + 3).
+  const answer = `y = ${coeff(a)}${_.sortBy(roots, (t) => t !== 0).map(xMinus).join('')}`;
+  const cubic = [a, -a * (p + q + r), a * (p * q + q * r + r * p), -a * p * q * r];
+  return marked({
+    difficulty, instruction: 'Find the equation of the curve', questionMath: 'y = a(x - p)(x - q)(x - r)', answer,
+    working: [`\\text{roots } ${p}, ${q}, ${r}`, `${pt(x, y)}: \\ ${y} = a \\times ${sq(x - p)} \\times ${sq(x - q)} \\times ${sq(x - r)}`, `a = ${a}`],
+    win, curve: { cubic }, fn: f, points: [[x, y]], dots: roots.map((t) => [t, 0]),
+  });
+}
+
+export const generateGraphConstants = (options = {}) => {
+  const { difficulty = 'core' } = options;
+  const make = { foundation: constantsFoundation, core: constantsCore, stretch: constantsStretch }[difficulty];
+  // The kind is chosen once, so a kind that is harder to place still comes
+  // up half the time.
+  const kind = _.random(0, 1);
+  for (;;) {
+    const q = make(difficulty, kind);
+    if (q) return q;
+  }
 };
 
 /* ------------------------------------------------------ 23A cubic graphs */

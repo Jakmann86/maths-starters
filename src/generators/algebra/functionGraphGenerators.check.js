@@ -231,6 +231,124 @@ export function checkRecognising(q, band) {
   return { kind: fam };
 }
 
+/* -------------------------------------------------- constants from a graph */
+
+/**
+ * Constants from marked points. The curve is read from its own config; each
+ * marked point must be on it, lettered P or Q on the graph, with its own
+ * coordinates given under the equation's form; the constants are worked out
+ * here from those points (and the dashed asymptote) alone, and the answer
+ * must give that curve.
+ */
+export function checkConstants(q, band) {
+  common(q, 'graph-constants', band);
+  const [form, given, ...more] = lines(q.questionMath);
+  must(given !== undefined && !more.length, 'the form, then the points');
+  const { f: fig, inWin } = grid(q);
+  must(fig.curves?.length === 1, 'one curve');
+  const y = curveFn(fig.curves[0]);
+  const pts = fig.points ?? [];
+  const labelled = pts.filter((p) => p.label !== undefined);
+  const dots = pts.filter((p) => p.label === undefined);
+  pts.forEach((p) => {
+    must(Number.isInteger(p.x) && Number.isInteger(p.y) && inWin([p.x, p.y]), 'each point on a gridline crossing, on the grid');
+    must(close(y(p.x), p.y), `the point (${p.x}, ${p.y}) is on the curve`);
+  });
+  must(labelled.map((p) => p.label).join('') === 'PQ'.slice(0, labelled.length), 'the points lettered P, then Q');
+  labelled.forEach((p) => {
+    const [ux, uy] = p.labelDir ?? [];
+    must([-1, 0, 1].includes(ux) && [-1, 1].includes(uy), 'a label above or below, centred or to one side');
+  });
+  must(given === labelled.map((p) => `${p.label}(${p.x}, ${p.y})`).join(', \\quad '), `each point's own coordinates given: ${given}`);
+  const W = lines(q.workingOut);
+  const P = (p) => `(${p.x}, ${p.y})`;
+  const sq = (n) => (n < 0 ? `(${n})` : `${n}`);
+  const sgn = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+  let kind;
+  if (band === 'foundation') {
+    must(q.instruction === 'Find a' && labelled.length === 1 && !dots.length && !fig.lines, 'one marked point, find a');
+    const [A] = labelled;
+    if (form === 'y = ax^2') {
+      const a = A.y / (A.x * A.x);
+      must(Number.isInteger(a) && a !== 0, 'a whole a');
+      [-2, -1, 1, 3].forEach((x) => must(close(y(x), a * x * x), 'the curve is y = ax^2'));
+      must(q.answer === `a = ${a}`, `answer ${q.answer}`);
+      must(W.join('|') === [`${P(A)}: \\ ${A.y} = a \\times ${sq(A.x)}^2`, `${A.y} = ${A.x * A.x}a`, q.answer].join('|'), 'working');
+      kind = 'y = ax^2';
+    } else {
+      must(form === 'y = \\frac{a}{x}', 'the form');
+      const a = A.x * A.y;
+      [-3, -1, 2, 4].forEach((x) => must(close(y(x), a / x), 'the curve is y = a/x'));
+      must(q.answer === `a = ${a}`, `answer ${q.answer}`);
+      must(W.join('|') === [`${P(A)}: \\ ${A.y} = \\frac{a}{${A.x}}`, `a = ${sq(A.y)} \\times ${sq(A.x)}`, q.answer].join('|'), 'working');
+      kind = 'y = a/x';
+    }
+  } else if (band === 'core') {
+    must(q.instruction === 'Find a and c', 'instruction');
+    if (form === 'y = ax^2 + c') {
+      must(labelled.length === 2 && !dots.length && !fig.lines, 'two marked points');
+      const I = labelled.find((p) => p.x === 0), A = labelled.find((p) => p.x !== 0);
+      must(I && A, 'the y-intercept and one other point marked');
+      const c = I.y, a = (A.y - c) / (A.x * A.x);
+      must(Number.isInteger(a) && a !== 0 && c !== 0, 'whole a and c');
+      [-3, -1, 2, 3].forEach((x) => must(close(y(x), a * x * x + c), 'the curve is y = ax^2 + c'));
+      must(q.answer === `a = ${a}, \\ c = ${c}`, `answer ${q.answer}`);
+      must(W.join('|') === [`${P(I)}: \\ c = ${c}`, `${P(A)}: \\ ${A.y} = a \\times ${sq(A.x)}^2 ${sgn(c)}`, `${A.x * A.x}a = ${A.y - c}`, q.answer].join('|'), 'working');
+      kind = 'y = ax^2 + c';
+    } else {
+      must(form === 'y = \\frac{a}{x} + c', 'the form');
+      must(labelled.length === 1 && !dots.length, 'one marked point');
+      const [L] = fig.lines ?? [];
+      must(fig.lines?.length === 1 && L.m === 0 && L.dashed && L.ink, 'one dashed horizontal asymptote');
+      // The asymptote is where the curve levels off, far out either way.
+      must(Math.abs(y(1e12) - L.c) < 1e-6 && Math.abs(y(-1e12) - L.c) < 1e-6, 'the dashed line is the asymptote');
+      const c = L.c, [A] = labelled, a = (A.y - c) * A.x;
+      must(Number.isInteger(a) && a !== 0 && c !== 0, 'whole a and c');
+      [-3, -1, 2, 3].forEach((x) => must(close(y(x), a / x + c), 'the curve is y = a/x + c'));
+      must(q.answer === `a = ${a}, \\ c = ${c}`, `answer ${q.answer}`);
+      must(W.join('|') === [`\\text{asymptote } y = ${c}, \\text{ so } c = ${c}`, `${P(A)}: \\ ${A.y} = \\frac{a}{${A.x}} ${sgn(c)}`, `\\frac{a}{${A.x}} = ${A.y - c}`, q.answer].join('|'), 'working');
+      kind = 'y = a/x + c';
+    }
+  } else {
+    must(q.instruction === 'Find the equation of the curve' && !fig.lines, 'instruction');
+    const m = /^y = (.+)$/.exec(q.answer);
+    must(m, `answer ${q.answer}`);
+    // The answer, as written, is the curve.
+    [-3, -2, -1, 0, 1, 2, 3, 4].forEach((x) => must(close(at(m[1], x), y(x)), `the answer is the curve at x = ${x}`));
+    if (form === 'y = a(x - p)^2 + q') {
+      must(labelled.length === 2 && !dots.length, 'the vertex and a point marked');
+      // The vertex: the marked point the curve turns at.
+      const V = labelled.find((p) => close(y(p.x - 0.5), y(p.x + 0.5)));
+      const A = labelled.find((p) => p !== V);
+      must(V && A, 'the vertex marked');
+      must(V.x !== 0 && V.y !== 0, 'the vertex off the axes');
+      const a = (A.y - V.y) / (A.x - V.x) ** 2;
+      must(Number.isInteger(a) && a !== 0, 'a whole a');
+      const sh = V.x ? `(x ${sgn(-V.x)})` : 'x';
+      must(q.answer === `y = ${a === 1 ? '' : a === -1 ? '-' : a}${sh}^2 ${sgn(V.y)}`, `answer ${q.answer}`);
+      must(W.join('|') === [`\\text{vertex } ${P(V)}: \\ p = ${V.x}, \\ q = ${V.y}`, `${P(A)}: \\ ${A.y} = a \\times ${sq(A.x - V.x)}^2 ${sgn(V.y)}`, `a = ${a}`, q.answer].join('|'), 'working');
+      kind = 'vertex form';
+    } else {
+      must(form === 'y = a(x - p)(x - q)(x - r)', 'the form');
+      must(labelled.length === 1 && dots.length === 3, 'one point marked, the three roots dotted');
+      const roots = dots.map((d) => d.x).sort((u, v) => u - v);
+      must(dots.every((d) => d.y === 0) && new Set(roots).size === 3, 'three roots on the x-axis');
+      // Nowhere else does the curve cross the x-axis.
+      for (let x = fig.window[0]; x < fig.window[1]; x += 0.25) must(!(y(x) * y(x + 0.25) < 0) || roots.some((r) => r > x && r < x + 0.25), 'no other root');
+      const [A] = labelled;
+      must(!roots.includes(A.x) && A.y !== 0, 'the point off the x-axis');
+      const a = A.y / roots.reduce((v, r) => v * (A.x - r), 1);
+      must(Number.isInteger(a) && a !== 0, 'a whole a');
+      const br = (r) => (r ? `(x ${sgn(-r)})` : 'x');
+      const factors = [...roots.filter((r) => r === 0), ...roots.filter((r) => r !== 0)].map(br).join('');
+      must(q.answer === `y = ${a === 1 ? '' : a === -1 ? '-' : a}${factors}`, `answer ${q.answer}`);
+      must(W.join('|') === [`\\text{roots } ${roots.join(', ')}`, `${P(A)}: \\ ${A.y} = a \\times ${roots.map((r) => sq(A.x - r)).join(' \\times ')}`, `a = ${a}`, q.answer].join('|'), 'working');
+      kind = 'roots';
+    }
+  }
+  return { kind };
+}
+
 /* ------------------------------------------------------------ cubic graphs */
 
 /** The whole-number roots of a cubic in x, from -12 to 12, with multiplicity. */
