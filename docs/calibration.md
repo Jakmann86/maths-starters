@@ -447,6 +447,15 @@ vertices one above the other, where one's coordinates land on the other
 curve. Foundation and Core are the vertex and the factor alone, 45 and 25
 questions.
 
+**Recognising graphs** — E3.1b of the 0607 syllabus, which asks a class
+to recognise the shapes of cubic, reciprocal, exponential and trig graphs.
+One graph and four equations; which is it? Foundation: one equation from
+each family, quadratic, cubic, reciprocal and exponential. Core: two
+families, each both ways up (y = x³ and y = −x³; 2ˣ and 2⁻ˣ). Stretch: one
+family moved, against the four ways of signing the move. The reciprocal
+options are set as \tfrac so four of them fit the box. Trig graphs wait
+for a figure of their own: their x-axis is in degrees, not squares.
+
 **Graphs of cubics** — 23A. Foundation: where y = (x − p)(x − q)(x − r)
 meets each axis. Core: a repeated root and a leading coefficient, so where
 it touches and where it cuts. Stretch: the graph with its intercepts

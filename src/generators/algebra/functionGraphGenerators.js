@@ -2,6 +2,7 @@
 //
 //   transforming-graphs   20F  g(x) in terms of f(x), from both graphs
 //   stretching-graphs     20F  the same, by a stretch (Beyond IGCSE)
+//   recognising-graphs    E3.1b which of four equations the graph is
 //   cubic-graphs          23A  a cubic's intercepts, and its equation
 //   tangent-gradient      23D  the gradient of a curve, from its tangent
 //   exponential-graphs    28B  values, then the equation from a graph
@@ -273,6 +274,90 @@ export const generateStretchingGraphs = (options = {}) => {
     const out = transformQuestion({ topic: 'stretching-graphs', difficulty, p, q, a, h: 0, k, say, marked: false });
     if (out) return out;
   }
+};
+
+/* ------------------------------------------------- recognising graphs */
+// E3.1b of the 0607 syllabus: recognise a graph's family from its shape.
+// One graph, four equations, choose the one it is.
+//   Foundation  one equation from each family: quadratic, cubic,
+//               reciprocal, exponential
+//   Core        two families, each both ways up (y = x^3 and y = -x^3)
+//   Stretch     one family, moved: the four ways of signing the move,
+//               y = (x - 1)^3 + 2 against (x + 1)^3 + 2, and so on
+// Trigonometric graphs are left out: their x-axis is in degrees, not
+// squares, and wait for a figure of their own.
+
+const FAMILIES = ['quadratic', 'cubic', 'reciprocal', 'exponential'];
+
+/**
+ * One member of a family as { tex, curve, say }: s turns it the other way
+ * up (for the exponential, the power's sign), (h, k) moves it.
+ */
+function member(family, s, h, k) {
+  const tail = k ? ` ${signed(k)}` : '';
+  const xh = h ? `x ${signed(-h)}` : 'x';
+  const neg = s < 0 ? '-' : '';
+  if (family === 'quadratic') {
+    return { tex: `y = ${neg}${h ? `(${xh})` : 'x'}^2${tail}`, curve: parabola(s, h, k), say: `\\text{a parabola, vertex } ${pt(h, k)}${s < 0 ? '\\text{, upside down}' : ''}` };
+  }
+  if (family === 'cubic') {
+    return {
+      tex: `y = ${neg}${h ? `(${xh})` : 'x'}^3${tail}`,
+      curve: { cubic: [s, -3 * s * h, 3 * s * h * h, -s * h ** 3 + k] },
+      say: `\\text{a cubic, centred on } ${pt(h, k)}\\text{, ${s < 0 ? 'falling' : 'rising'}}`,
+    };
+  }
+  if (family === 'reciprocal') {
+    return {
+      // \\tfrac, a fraction at text height: four stacked \\frac lines are
+      // too tall for the box.
+      tex: `y = ${neg}\\tfrac{1}{${xh}}${tail}`,
+      curve: { recip: [s, h, k] },
+      say: `\\text{a reciprocal graph, asymptotes } x = ${h} \\text{ and } y = ${k}${s < 0 ? '\\text{, turned over}' : ''}`,
+    };
+  }
+  // y = 2^x or 2^-x, up or down k: h plays no part.
+  return {
+    tex: `y = 2^{${s < 0 ? '-x' : 'x'}}${tail}`,
+    curve: { exp: [1, s < 0 ? 0.5 : 2, k] },
+    say: `\\text{an exponential graph, asymptote } y = ${k}\\text{, ${s < 0 ? 'falling' : 'rising'}}`,
+  };
+}
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+const sgn = () => _.sample([1, -1]);
+
+export const generateRecognisingGraphs = (options = {}) => {
+  const { difficulty = 'core' } = options;
+  let options4, window;
+  if (difficulty === 'foundation') {
+    options4 = FAMILIES.map((fam) => member(fam, sgn(), 0, 0));
+    window = [-4, 4, -6, 6];
+  } else if (difficulty === 'core') {
+    options4 = _.sampleSize(FAMILIES, 2).flatMap((fam) => [member(fam, 1, 0, 0), member(fam, -1, 0, 0)]);
+    window = [-4, 4, -6, 6];
+  } else {
+    const fam = _.sample(FAMILIES);
+    const s = sgn(), h = _.sample([1, 2]), k = _.sample([1, 2, 3]);
+    // The four ways of signing the move; the exponential's are the power's
+    // sign and k's, as it has no h.
+    options4 = fam === 'exponential'
+      ? [[1, k], [-1, k], [1, -k], [-1, -k]].map(([e, kk]) => member(fam, e, 0, kk))
+      : [[h, k], [-h, k], [h, -k], [-h, -k]].map(([hh, kk]) => member(fam, s, hh, kk));
+    window = [-5, 5, -6, 6];
+  }
+  options4 = _.shuffle(options4);
+  const i = _.random(0, 3);
+  const right = options4[i];
+  const answer = `\\text{${LETTERS[i]}:} \\ ${right.tex}`;
+  return {
+    instruction: 'Which equation is the graph?',
+    questionMath: options4.map((o, j) => `\\text{${LETTERS[j]}} \\quad ${o.tex}`).join(NL),
+    answer,
+    workingOut: [right.say, answer].join(NL),
+    visualization: { type: 'coordinate-grid', window, curves: [right.curve] },
+    metadata: { topic: 'recognising-graphs', difficulty },
+  };
 };
 
 /* ------------------------------------------------------ 23A cubic graphs */

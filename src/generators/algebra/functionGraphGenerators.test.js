@@ -7,13 +7,14 @@
 
 import { describe, expect, it } from 'vitest';
 import { BANDS, sample, report, mutants, generic, bandMove } from '../harness.check';
-import { checkTransforming, checkStretching, checkCubic, checkTangent, checkExponential } from './functionGraphGenerators.check';
+import { checkTransforming, checkStretching, checkRecognising, checkCubic, checkTangent, checkExponential } from './functionGraphGenerators.check';
 import { getSkill, skillsInTopic } from '../../curriculum/skills';
 
 const N = 6000;
 const CHECKS = {
   'transforming-graphs': checkTransforming,
   'stretching-graphs': checkStretching,
+  'recognising-graphs': checkRecognising,
   'cubic-graphs': checkCubic,
   'tangent-gradient': checkTangent,
   'exponential-graphs': checkExponential,
@@ -25,6 +26,11 @@ const KINDS = {
     foundation: ['translate across', 'translate up or down'],
     core: ['reflect', 'translate both ways'],
     stretch: ['reflect and translate across', 'reflect and translate both ways', 'reflect and translate up or down'],
+  },
+  'recognising-graphs': {
+    foundation: ['cubic', 'exponential', 'quadratic', 'reciprocal'],
+    core: ['cubic', 'exponential', 'quadratic', 'reciprocal'],
+    stretch: ['cubic', 'exponential', 'quadratic', 'reciprocal'],
   },
   'stretching-graphs': {
     foundation: ['scale factor 2', 'scale factor 3'],
@@ -55,6 +61,9 @@ const KINDS = {
 const FLOOR = {
   'transforming-graphs': { foundation: 85, core: 650, stretch: 400 },
   'stretching-graphs': { foundation: 45, core: 25, stretch: 360 },
+  // Core is two families of six, each both ways up, in any order: 576, all
+  // of them seen.
+  'recognising-graphs': { foundation: 1300, core: 500, stretch: 2500 },
   'cubic-graphs': { foundation: 165, core: 280, stretch: 63 },
   'tangent-gradient': { foundation: 40, core: 100, stretch: 150 },
   'exponential-graphs': { foundation: 300, core: 250, stretch: 50 },
@@ -71,7 +80,7 @@ describe('graphs of functions', () => {
   }));
 
   it('sits in its topic in textbook order', () => {
-    expect(skillsInTopic('Graphs of functions')).toEqual(['transforming-graphs', 'cubic-graphs', 'exponential-graphs']);
+    expect(skillsInTopic('Graphs of functions')).toEqual(['recognising-graphs', 'transforming-graphs', 'cubic-graphs', 'exponential-graphs']);
     // Gradients of curves are not on the 0607 syllabus.
     expect(getSkill('tangent-gradient').topic).toBe('Beyond IGCSE');
   });
@@ -82,7 +91,7 @@ describe('graphs of functions', () => {
       'a curve moved': (q) => {
         const cv = q.visualization?.curves?.at(-1);
         if (!cv) return false;
-        if (cv.exp) cv.exp[0] += 1; else if (cv.cubic) cv.cubic[3] += 1; else cv.c += 1;
+        if (cv.exp) cv.exp[0] += 1; else if (cv.cubic) cv.cubic[3] += 1; else if (cv.recip) cv.recip[2] += 1; else cv.c += 1;
       },
       'the given curve moved': (q) => {
         const cv = q.visualization?.curves?.[0];
