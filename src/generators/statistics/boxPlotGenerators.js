@@ -227,6 +227,8 @@ function readProportion() {
   const name = { q1: 'Q_1', q2: '\\text{the median}', q3: 'Q_3' }[key];
   const frac = quarters === 2 ? '\\tfrac{1}{2}' : `\\tfrac{${quarters}}{4}`;
   return {
+    // On the board the question sits under the plot, full width (Slot.jsx):
+    // beside it, a sentence had a column too narrow for the Worded step.
     instruction: `The box plot shows ${ctx.what()}.`,
     questionText: `There are ${N} ${ctx.count}. About how many ${ctx[side](fmt(v))}?`,
     answer: String((N * quarters) / 4),

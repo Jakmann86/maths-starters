@@ -356,8 +356,10 @@ export const generateTravelGraphs = (options = {}) => {
     const askDistance = _.random(0, 1) === 1;
     const startWords = c.unit === 'minutes' ? `${tOf(c, i0)} minutes` : `${num(tOf(c, i0))} ${tOf(c, i0) === 1 ? 'hour' : 'hours'}`;
     return {
-      instruction: `The graph shows ${name}'s ${c.noun} to ${c.place}, and ${other}'s on the same route.`,
-      questionText: `${other} leaves ${startWords} after ${name}. ${askDistance
+      // Who left when goes in the instruction, which runs the full width, so
+      // the ask beside the graph stays short (DESIGN.md, sizing standard 2).
+      instruction: `The graph shows ${name}'s ${c.noun} to ${c.place}, and ${other}'s on the same route. ${other} leaves ${startWords} after ${name}.`,
+      questionText: `${askDistance
         ? `How far from home were they when ${other} passed ${name}?`
         : `How long after ${name} set off did ${other} pass ${name}?`}`,
       answer: askDistance ? num(dOf(c, jm)) : num(tOf(c, im)),

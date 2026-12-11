@@ -427,9 +427,10 @@ function readLine(difficulty) {
     if (show(r.x, c.x.dp) === show(r.y, c.y.dp)) continue;
     const fromY = difficulty === 'stretch' && _.random(0, 1) === 1;
     const given = fromY ? withUnit(r.y, c.y) : withUnit(r.x, c.x);
-    // Foundation names the line; at Stretch it is drawn and the question is
-    // long enough already.
-    const lead = difficulty === 'foundation' ? 'Use the line of best fit to estimate' : 'Estimate';
+    // The ask beside the graph is the estimate alone. What else to do with
+    // it goes in the instruction, which runs the full width (DESIGN.md,
+    // sizing standard 2): beside a 696px graph a long ask does not fit.
+    const lead = 'Estimate';
     const ask = fromY
       ? `${lead} ${c.x.phrase} when ${c.y.phrase} ${c.y.be} ${given}.`
       : `${lead} ${c.y.phrase} when ${c.x.phrase} ${c.x.be} ${given}.`;
@@ -441,7 +442,7 @@ function readLine(difficulty) {
     const n = L.pts.length;
     if (difficulty === 'foundation') {
       return {
-        instruction: `The scatter graph shows ${c.set(n)}.`,
+        instruction: `The scatter graph shows ${c.set(n)}, with a line of best fit.`,
         questionText: ask,
         ...out,
         workingOut: `\\text{read from } ${fromY ? 'y' : 'x'} = ${show(fromY ? r.y : r.x, fromY ? c.y.dp : c.x.dp)} \\text{ to the line}`,
@@ -459,8 +460,8 @@ function readLine(difficulty) {
     // answerUnits is not used.
     const valueTex = out.answerUnits ? `${out.answer}\\text{ ${axis.unit.post}}` : out.answer;
     return {
-      instruction: `The scatter graph shows ${c.set(n)}.`,
-      questionText: `${ask} ${core ? 'Is this interpolation or extrapolation?' : 'Is this reliable? Give a reason.'}`,
+      instruction: `The scatter graph shows ${c.set(n)}. ${core ? 'Is the estimate interpolation or extrapolation?' : 'Is the estimate reliable? Give a reason.'}`,
+      questionText: ask,
       // At Core the word goes on the same line, so the graph keeps its room.
       answer: core ? `${valueTex}\\text{, ${verdict}}` : `${valueTex}${NL}\\text{${verdict}}`,
       workingOut:

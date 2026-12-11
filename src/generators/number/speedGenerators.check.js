@@ -240,8 +240,10 @@ function checkTravel(q, band) {
     return { kind: 'round trip' };
   }
   must(journeys.length === 2 && B.name && B.name !== name, 'two named travellers');
-  const m = new RegExp(`^${B.name} leaves ${TIME_AT} after ${name}\\. (How far from home were they when ${B.name} passed ${name}\\?|How long after ${name} set off did ${B.name} pass ${name}\\?)$`).exec(t);
-  must(m, `question: ${t}`);
+  // Who left when is the instruction's last sentence; the ask is the question.
+  const lead = q.instruction.slice(q.instruction.lastIndexOf(`${B.name} leaves `));
+  const m = new RegExp(`^${B.name} leaves ${TIME_AT} after ${name}\\. (How far from home were they when ${B.name} passed ${name}\\?|How long after ${name} set off did ${B.name} pass ${name}\\?)$`).exec(`${lead} ${t}`);
+  must(m, `question: ${lead} ${t}`);
   const x0 = Number(m[1]);
   must((m[2] === 'minutes') === (unit === 'minutes'), 'time in the axis unit');
   must(B.points[0][0] === x0 && B.points[0][1] === 0, 'the second leaves home then');
@@ -263,7 +265,11 @@ export function checkSpeed(q, band) {
   const topic = q.metadata?.topic;
   must(CHECKS[topic], `unknown topic ${topic}`);
   must(q.metadata.difficulty === band, 'metadata difficulty');
-  must(!/\d/.test(q.instruction), 'a number in the instruction');
+  // Numbers belong in the question, except when the second traveller sets
+  // off: that sentence is in the instruction, to keep the ask beside the
+  // graph short. checkTravel reads it there.
+  const instr = topic === 'travel-graphs' && band === 'stretch' ? q.instruction.replace(/ \S+ leaves .+$/, '') : q.instruction;
+  must(!/\d/.test(instr), 'a number in the instruction');
   [q.questionMath ?? '1', q.answer, q.workingOut].forEach(compiles);
   const result = CHECKS[topic](q, band);
   // The working ends at the answer.
