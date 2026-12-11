@@ -127,7 +127,11 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    cut off. At the steps' landing (December 2026) the sweep found 22 of
    2,259 renders at 1920 × 1080 and 39 at 1366 × 768, every one a question
    beside a big figure (a scatter graph, a coordinate or transformation
-   grid, a vector diagram); the figure box (rule 5) is what clears them.
+   grid, a vector diagram). The figure box (rule 5) took that to 13 at
+   1920 × 1080, in four skills whose question is long beside a 696px graph
+   or a wide table: line of best fit, reading box plots, travel graphs at
+   Stretch and variation from a table at Core. Those are wording to fix
+   skill by skill.
 3. **Table size.** Text 24px, rows 42px, every column the same width: 56px
    if the longest entry is 2 characters or fewer, 100px for 3–5, 160px for
    6–10. A table is never scaled to a width cap. *Status: built*
@@ -144,10 +148,27 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    own height and the table gives way, never the question.
 5. **Figure box.** Every labelled shape is drawn in 580 × 309px. Graphs, bar
    charts and number lines use 696 × 309px. No figure sets its own box or
-   scale. *Status: pending.*
+   scale. *Status: built* (`Figure`, the default export of `Figure.jsx`,
+   sizes every drawing to its box; `WIDE_FIGURES` lists the 696px types:
+   the coordinate, transformation and vector grids, scatter and travel
+   graphs, bar charts, box plots and number lines). The box hugs the
+   drawing: a tall shape is as wide as its height allows, not 580px. Only a
+   row too short for the box (an answer showing) holds a figure in. A
+   branch's own sizing arguments to `svgWrap` (`big`, `scale`, `hug`,
+   `capScale`) are overridden and now do nothing.
 6. **Label floor.** Text inside any figure or table is at least 20px at
    1920 × 1080. A figure that cannot meet it is redrawn with fewer labels,
-   not shrunk. *Status: pending.*
+   not shrunk. *Status: built*, in one place: `Figure` draws a figure once
+   to learn its size, works out from its box how big a label must be in the
+   drawing's own units to show at 20px, and draws it again with every label
+   at least that (`floorNow`, read by `figLabel`, `vecLabel` and
+   `fitAngleLabel`, so a label is placed for the size it shows at). A label
+   drawn bigger keeps its size; `liftLabels` lifts any text a branch draws
+   for itself. Where lifted numbers would crowd, the figure draws fewer: the
+   coordinate and transformation grids number every other square once a
+   square is under 34px on screen. An angle whose arm is a tangent or an
+   extended chord keeps its label off the circle (`ring` in
+   `fitAngleLabel`).
 7. **Unchanged.** Instruction text keeps its 18px floor. The teacher
    controls (34px buttons, 12–14px eyebrows, 10px header labels) stay as
    confirmed.
@@ -199,6 +220,16 @@ under 20px there, as the standard's sizes are set at 1920 × 1080. With
 answers shown at 1920 × 1080, 34 of 142 table renders are under 20px: the
 answer band takes height a tall table needs.
 
+With the figure box and the label floor (rules 5 and 6): at 1920 × 1080, 0
+of 802 figure renders have text under 20px (from 120 before the standard),
+3 of 143 table renders (the cumulative-frequency and data-types tables
+above), 13 defects, nothing spills, and the biggest question on a random
+board a median 1.3 times the smallest, 98% within 1.5 times. At 1366 × 768
+the box scales with the screen, so 599 of 803 figure renders are under
+20px there, as the standard sets its sizes at 1920 × 1080; 14 defects. The
+floor is met with the answer hidden: an answer showing takes height from
+the row, and the figure gives way.
+
 ## Slot anatomy
 
 Top to bottom, as a 4-row grid (`auto auto minmax(0,1fr) auto`):
@@ -215,10 +246,10 @@ Top to bottom, as a 4-row grid (`auto auto minmax(0,1fr) auto`):
    Answer in KaTeX, in the slot hue. Working is not shown on the board.
 
 Figures shrink when the answer is showing so the slot never overflows on
-reveal: their height cap drops from `47cqh` to `34cqh` (`64cqh` to `41cqh`
-for a big figure; `svgWrap` in `Figure.jsx`, with 3D solids 14% larger than
-that and dropped clear of the instruction, through `solidWrap`). That is accepted — once the
-answer is up, the question matters less.
+reveal: a figure's box (sizing standard, rule 5) is held to the height of
+its row, and the answer band takes height from the row. 3D solids drop
+clear of the instruction (`solidWrap`), and the drop comes out of the box.
+That is accepted — once the answer is up, the question matters less.
 
 ## Header
 
@@ -241,15 +272,13 @@ question — see SPEC.md §6.
 ## Figures
 
 Inline SVG, no library. 3px `--ink` strokes, square linecaps, round linejoins,
-labels in KaTeX_Main 400 at 20px, a lone variable letter in KaTeX_Math
+labels in KaTeX_Main 400 at 20px, never under 20px on screen at
+1920 × 1080 (sizing standard, rule 6), a lone variable letter in KaTeX_Math
 italic. The unknown side is labelled in the slot hue;
 everything else in ink. There are about fifty figure types; the list is the
 `type` branches in `Figure.jsx`. `CLAUDE.md` §7 covers the schematic-vs-to-
 scale rule and the 3D conventions.
 
-`magic-square` is a grid, not a shape, and does not shrink on answer reveal
-(unlike the other figures) — the grid is what has to be read after the
-reveal.
 A `table` is drawn to the table standard (rules 3 and 4 above): its size
 comes from its grid, not from `big` or a width cap.
 

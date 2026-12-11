@@ -51,6 +51,10 @@ function measure(slot, job, data) {
   const svg = slot.querySelector('.slot-figure-wrap svg');
   const texts = svg ? [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim()) : [];
   const labelPx = texts.length ? Math.min(...texts.map(svgTextPx)) : null;
+  // The smallest label itself, so a figure under the floor can be redrawn
+  // where it fails: its text, its size in the drawing, and the scale.
+  const least = texts.length ? texts.reduce((a, t) => (svgTextPx(t) < svgTextPx(a) ? t : a)) : null;
+  const leastM = least?.getScreenCTM();
   // The drawing, not the svg element: a figure held to its height sits in a
   // wider box, letterboxed. Its viewBox mapped to the screen is what shows.
   const drawnBottom = (el) => {
@@ -75,6 +79,7 @@ function measure(slot, job, data) {
     defect: q?.dataset.defect === 'true',
     instrPx: instr ? parseFloat(getComputedStyle(instr).fontSize) : null,
     labelPx,
+    least: least ? { text: least.textContent.trim(), fs: parseFloat(getComputedStyle(least).fontSize), scale: leastM ? Math.hypot(leastM.a, leastM.b) : 1 } : null,
     use: b && bottoms.length ? (Math.max(...bottoms) - b.top) / b.height : null,
     spills,
     text: data.q ?? '',
