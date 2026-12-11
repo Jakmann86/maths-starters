@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { topicGroups, skillsInTopic, getSkill } from '../curriculum/skills.js';
+import { topicGroups, skillsInTopic, getSkill, OPT_IN } from '../curriculum/skills.js';
 import { panelLayout, packStrands } from '../curriculum/topicPool.js';
 import { searchTopics } from '../lib/topicSearch.js';
 import './TopicPanel.css';
@@ -62,12 +62,15 @@ function Tile({ topic, selected, open, up, match, onToggle, onOpen }) {
 }
 
 function Strand({ group, selected, openTopic, matches, onToggle, onSetMany, onOpen }) {
-  const allOn = group.topics.every((t) => selected.includes(t));
+  // A strand's all / none leaves an opt-in topic (Beyond IGCSE) alone: it is
+  // only ever chosen by its own tile.
+  const many = group.topics.filter((t) => !OPT_IN.includes(t));
+  const allOn = many.every((t) => selected.includes(t));
   return (
     <section className="topic-strand">
       <div className="topic-strand-head">
         <span className="topic-strand-label">{group.name}</span>
-        <button type="button" className="topic-strand-all" onClick={() => onSetMany(group.topics, !allOn)}>
+        <button type="button" className="topic-strand-all" onClick={() => onSetMany(many, !allOn)}>
           {allOn ? 'none' : 'all'}
         </button>
       </div>

@@ -845,7 +845,7 @@ export const skills = {
   },
   'absolute-value': {
     label: 'The absolute value function',
-    topic: 'Functions',
+    topic: 'Beyond IGCSE',
     generate: (opts) => functions.generateAbsoluteValue(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1467,19 +1467,19 @@ export const skills = {
   },
   'log-single': {
     label: 'Writing as a single logarithm',
-    topic: 'Logarithms',
+    topic: 'Beyond IGCSE',
     generate: (opts) => logs.generateLogSingle(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'log-in-terms': {
     label: 'Logarithms in terms of p and q',
-    topic: 'Logarithms',
+    topic: 'Beyond IGCSE',
     generate: (opts) => logs.generateLogInTerms(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
   'log-remove': {
     label: 'Equations without logarithms',
-    topic: 'Logarithms',
+    topic: 'Beyond IGCSE',
     generate: (opts) => logs.generateLogRemove(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
@@ -1839,7 +1839,10 @@ export const STRANDS = [
   // within a strand is the teaching order, not the textbook's.
   {
     name: 'Number',
-    topics: ['Number skills', 'Fractions and decimals', 'Indices', 'Standard form', 'Surds', 'Logarithms'],
+    // Beyond IGCSE holds skills the 0607 syllabus does not ask for (the log
+    // laws, the absolute value function), kept for other courses. It never
+    // comes up in a pool unless the teacher picks it.
+    topics: ['Number skills', 'Fractions and decimals', 'Indices', 'Standard form', 'Surds', 'Logarithms', 'Beyond IGCSE'],
   },
   // Ratio, percentages, money and speed together: one strand for the
   // multiplicative reasoning that was spread over three.
@@ -1927,6 +1930,13 @@ export const strandOf = (topicName) => STRANDS.find((s) => s.topics.includes(top
 
 /** Every topic once, in panel order. */
 export const topics = () => topicGroups().flatMap((g) => g.topics);
+
+// Topics only ever in the pool when their own tile is tapped: an empty pool,
+// All, and a strand's "all" leave them out. Beyond IGCSE holds skills the
+// 0607 syllabus does not ask for.
+export const OPT_IN = ['Beyond IGCSE'];
+/** Every topic but the opt-in ones: what an empty pool and All draw from. */
+export const everydayTopics = () => topics().filter((t) => !OPT_IN.includes(t));
 
 /** Skill ids whose topic matches `topicName`, in catalogue order. */
 export const skillsInTopic = (topicName) => skillIds.filter((id) => skills[id].topic === topicName);

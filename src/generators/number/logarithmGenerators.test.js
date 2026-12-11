@@ -65,9 +65,13 @@ describe('Logarithms', () => {
     });
   });
 
+  // The log laws are not on the 0607 syllabus: those skills sit in Beyond
+  // IGCSE, kept for other courses.
+  const LAWS = ['log-single', 'log-in-terms', 'log-remove'];
   it('is its own Number topic, after Indices, in teaching order', () => {
-    Object.keys(KINDS).forEach((id) => expect(getSkill(id).topic).toBe('Logarithms'));
-    expect(skillsInTopic('Logarithms')).toEqual(Object.keys(KINDS));
+    Object.keys(KINDS).forEach((id) => expect(getSkill(id).topic).toBe(LAWS.includes(id) ? 'Beyond IGCSE' : 'Logarithms'));
+    expect(skillsInTopic('Logarithms')).toEqual(Object.keys(KINDS).filter((id) => !LAWS.includes(id)));
+    expect(strandOf('Beyond IGCSE')).toBe('Number');
     expect(strandOf('Logarithms')).toBe('Number');
     const num = topicGroups().find((g) => g.name === 'Number').topics;
     expect(num).toContain('Logarithms');
