@@ -384,7 +384,11 @@ is ready for.
 Foundation: the asymptotes of `k/(x − a)`, or k from a point on `y = k/x`
 (19E Q3). Core: `k/(x − a) + b` (19E Q4c). Stretch: `(bx + c)/(x − a)`,
 which has to be rewritten as `b + k/(x − a)` first; or k from the
-asymptotes and a point.
+asymptotes and a point. Each band also reads asymptotes off a graph, for E3.5 of the 0607
+syllabus: Foundation with the asymptotes drawn dashed; Core from the curve
+alone, with k of 1 or 2 so it hugs them; Stretch the whole equation from a
+graph, its asymptotes dashed and a point marked to find k from. The
+asymptotes stay off the axes, so they are told apart from them.
 
 ## Quadratic graphs — Haese 21D–H
 

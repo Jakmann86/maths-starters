@@ -2931,7 +2931,8 @@ function drawFigure({ fig, color, shown }) {
     // Lines are { m, c } for y = mx + c, or { x } for a vertical line. `lines`
     // draws several (solving graphically); `line` is the one-line shorthand.
     // `curves` are { a, b, c } for y = ax^2 + bx + c, { cubic: [a, b, c, d] }
-    // for y = ax^3 + bx^2 + cx + d, or { exp: [k, b, c] } for y = k·b^x + c;
+    // for y = ax^3 + bx^2 + cx + d, { exp: [k, b, c] } for y = k·b^x + c,
+    // or { recip: [k, a, b] } for y = k/(x - a) + b, drawn in two branches;
     // a curve needs a `window`, since no rule here knows which part of it
     // matters. A line or curve is in the slot colour, as the subject of the
     // question; `ink: true` draws it in ink instead (the given curve, when
@@ -3054,6 +3055,8 @@ function drawFigure({ fig, color, shown }) {
     // and four boxes share a page.
     const curveFn = (cv) => {
       if (cv.cubic) { const [a, b, c, d] = cv.cubic; return (x) => ((a * x + b) * x + c) * x + d; }
+      // y = k/(x - a) + b, a reciprocal graph in two branches.
+      if (cv.recip) { const [k, a, b] = cv.recip; return (x) => k / (x - a) + b; }
       if (cv.exp) { const [k, b, c] = cv.exp; return (x) => k * b ** x + c; }
       return (x) => cv.a * x * x + cv.b * x + cv.c;
     };
@@ -3066,6 +3069,9 @@ function drawFigure({ fig, color, shown }) {
       let prev = null;
       for (let i = 0; i <= N; i += 1) {
         const x = x0 + ((x1 - x0) * i) / N;
+        // A reciprocal graph's branches are never joined across the
+        // asymptote, even where both sides are on the grid.
+        if (cv.recip && prev && prev[0] < cv.recip[1] && x >= cv.recip[1]) { run = null; prev = null; if (x === cv.recip[1]) continue; }
         const y = f(x);
         if (inY(y)) {
           if (!run) {

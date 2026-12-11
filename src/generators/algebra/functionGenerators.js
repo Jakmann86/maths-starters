@@ -592,19 +592,74 @@ function absAgainstLine() {
 }
 
 /* ----------------------------------------------- reciprocal functions */
-//   Foundation  the asymptotes of y = k/(x - a); or k from a point on
-//               y = k/x (Haese 19E Q3)
-//   Core        the asymptotes of y = k/(x - a) + b (Haese 19E Q4)
+//   Foundation  the asymptotes of y = k/(x - a); k from a point on
+//               y = k/x (Haese 19E Q3); or the asymptotes read off a graph,
+//               drawn dashed
+//   Core        the asymptotes of y = k/(x - a) + b (Haese 19E Q4); or read
+//               off a graph from the curve alone
 //   Stretch     the asymptotes of y = (bx + c)/(x - a), rewritten first;
-//               or k from the asymptotes and a point
+//               k from the asymptotes and a point; or the whole equation
+//               from a graph, its asymptotes and a marked point
+// The graphs answer E3.5 of the 0607 syllabus, asymptotes read from a
+// graph, which the equations alone did not ask for.
 export const generateReciprocalFunctions = (options = {}) => {
   const { difficulty = 'core' } = options;
+  const pick = (...ways) => _.sample(ways)();
   let q;
-  if (difficulty === 'foundation') q = Math.random() < 0.6 ? asymptotes(false) : kFromPoint();
-  else if (difficulty === 'core') q = asymptotes(true);
-  else q = Math.random() < 0.6 ? asymptotesRational() : kFromAsymptotes();
+  if (difficulty === 'foundation') q = pick(() => asymptotes(false), kFromPoint, () => asymptotesFromGraph(true));
+  else if (difficulty === 'core') q = pick(() => asymptotes(true), () => asymptotesFromGraph(false));
+  else q = pick(asymptotesRational, kFromAsymptotes, equationFromGraph);
   return { ...q, metadata: { topic: 'reciprocal-functions', difficulty } };
 };
+
+/**
+ * y = k/(x - a) + b on a grid, with its asymptotes off both axes so they
+ * are told apart from them, and room on every side for both branches.
+ */
+function reciprocalGraph(dashed) {
+  // Without the asymptotes drawn, the curve itself must hug them: a k of 1
+  // or 2 leaves the grid within half a square of each. Drawn, k may be
+  // larger, for a point to find it from.
+  const k = _.sample(dashed ? [1, 2, 3, 4, 6, -1, -2, -3, -4, -6] : [1, 2, -1, -2]);
+  const a = nz(-3, 3), b = nz(-3, 3);
+  const window = [Math.min(a - 5, -1), Math.max(a + 5, 1), Math.min(b - 5, -1), Math.max(b + 5, 1)];
+  const lines = dashed ? [{ x: a, dashed: true, ink: true }, { m: 0, c: b, dashed: true, ink: true }] : [];
+  return { k, a, b, fig: { type: 'coordinate-grid', window, curves: [{ recip: [k, a, b] }], ...(lines.length ? { lines } : {}) } };
+}
+
+function asymptotesFromGraph(dashed) {
+  const { a, b, fig } = reciprocalGraph(dashed);
+  return {
+    instruction: 'Write down the equations of the asymptotes',
+    answer: asyAnswer(a, b),
+    workingOut: [`\\text{the curve runs up and down beside } x = ${a}`, `\\text{and levels off along } y = ${b}`].join(NL),
+    visualization: fig,
+  };
+}
+
+// The asymptotes give a and b; a marked point on the curve gives k.
+function equationFromGraph() {
+  for (;;) {
+    const { k, a, b, fig } = reciprocalGraph(true);
+    const d = _.sample([1, 2, 3, 6].filter((n) => k % n === 0)) * _.sample([1, -1]);
+    const [px, py] = [a + d, b + k / d];
+    const [x0, x1, y0, y1] = fig.window;
+    // The point well inside the grid, off the axes, and not on the
+    // asymptotes' own gridlines.
+    if (px <= x0 + 1 || px >= x1 - 1 || py <= y0 + 1 || py >= y1 - 1 || !px || !py || Math.abs(k / d) < 1) continue;
+    // Its coordinates outward, away from where the asymptotes cross: the
+    // side the branch bends away from.
+    const point = { x: px, y: py, label: `(${px}, ${py})`.replace(/-(?=\d)/g, '\u2212'), labelDir: [Math.sign(d), Math.sign(k / d)] };
+    const answer = `y = ${frac(k, polyTex([-a, 1]))}${shift(b)}`;
+    return {
+      instruction: 'Find the equation of the curve',
+      questionMath: `y = ${frac('k', 'x - a')} + b`,
+      answer,
+      workingOut: [`a = ${a}, \\quad b = ${b}`, `${py} = ${frac('k', px - a)}${shift(b)}`, `k = ${k}`, answer].join(NL),
+      visualization: { ...fig, points: [point] },
+    };
+  }
+}
 
 const ASY = 'Find the equations of the asymptotes';
 const asyAnswer = (a, b) => `x = ${a}, \\quad y = ${b}`;

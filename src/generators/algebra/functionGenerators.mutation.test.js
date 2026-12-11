@@ -185,7 +185,7 @@ const OPS = {
     return true;
   },
   'a number in the question changed': (q) => {
-    const hits = [...q.questionMath.matchAll(/\d+/g)];
+    const hits = [...(q.questionMath ?? '').matchAll(/\d+/g)];
     if (!hits.length) return false;
     const k = _.random(0, hits.length - 1);
     q.questionMath = replaceNth(q.questionMath, /\d+/g, k, (n) => String(Number(n) + 1));
@@ -246,8 +246,28 @@ const OPS = {
     q.workingOut = lines.slice(0, -1).join('\n');
     return true;
   },
+  // A reciprocal graph: the curve, a dashed asymptote, or the marked point
+  // moved, each leaving the printed answer behind.
+  'the curve shifted': (q) => {
+    const c = q.visualization?.curves?.[0];
+    if (!c?.recip) return false;
+    c.recip[2] += 1;
+    return true;
+  },
+  'a dashed asymptote moved': (q) => {
+    const l = q.visualization?.lines?.[0];
+    if (l?.x === undefined) return false;
+    l.x += 1;
+    return true;
+  },
+  'the marked point moved': (q) => {
+    const p = q.visualization?.points?.[0];
+    if (!p) return false;
+    p.y += 1;
+    return true;
+  },
   'arrow notation broken': (q) => {
-    if (!q.questionMath.includes('(x) = ')) return false;
+    if (!q.questionMath?.includes('(x) = ')) return false;
     q.questionMath = q.questionMath.replace('(x) = ', '(y) = ');
     return true;
   },
