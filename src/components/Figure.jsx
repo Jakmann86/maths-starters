@@ -1,7 +1,7 @@
 import { cloneElement, isValidElement } from 'react';
 import './Figure.css';
 import { polygonFromInteriorAngles } from '../lib/polygonFromAngles.js';
-import { slotPx, tableLayout, TABLE_ROW, TABLE_TEXT } from '../lib/tableSize.js';
+import { cellLines, slotPx, tableLayout, TABLE_LINE, TABLE_TEXT } from '../lib/tableSize.js';
 import { SLOT_HEIGHT } from '../lib/typeSizing.js';
 
 // Every branch returns its drawing through svgWrap: a viewBox and nothing
@@ -3584,9 +3584,9 @@ function drawFigure({ fig, color, shown }) {
     // data columns share one width, set by their longest entry, and a column
     // of row names takes its own; rows are 42px and text 24px, drawn at
     // exactly that size on the board.
-    const { widths, width: W, height: H } = tableLayout(fig);
+    const { widths, width: W, height: H, rowHeights } = tableLayout(fig);
     const x0 = widths.reduce((acc, w) => [...acc, acc[acc.length - 1] + w], [0]);
-    const CH = TABLE_ROW;
+    const y0 = rowHeights.reduce((acc, h) => [...acc, acc[acc.length - 1] + h], [0]);
     const nodes = [];
     // The header strip takes a light wash of the slot colour — the same
     // treatment the cuboid's cross-section face gets, so the two read as the
@@ -3594,22 +3594,25 @@ function drawFigure({ fig, color, shown }) {
     // `both`: a two-way table or a sample-space grid, headed along the top
     // and down the side; the corner cell is part of both strips.
     if (fig.header === 'row' || fig.header === 'both') {
-      nodes.push(<rect key="hb" x={0} y={0} width={W} height={CH} fill={color} fillOpacity={0.12} stroke="none" />);
+      nodes.push(<rect key="hb" x={0} y={0} width={W} height={rowHeights[0]} fill={color} fillOpacity={0.12} stroke="none" />);
     }
     if (fig.header === 'column' || fig.header === 'both') {
-      const y = fig.header === 'both' ? CH : 0;
+      const y = fig.header === 'both' ? rowHeights[0] : 0;
       nodes.push(<rect key="hc" x={0} y={y} width={widths[0]} height={H - y} fill={color} fillOpacity={0.12} stroke="none" />);
     }
     rows.forEach((row, r) => {
       row.forEach((cell, c) => {
         nodes.push(
-          <rect key={`c${r}-${c}`} x={x0[c]} y={r * CH} width={widths[c]} height={CH} fill="none" stroke="var(--ink)" strokeWidth={2} />
+          <rect key={`c${r}-${c}`} x={x0[c]} y={y0[r]} width={widths[c]} height={rowHeights[r]} fill="none" stroke="var(--ink)" strokeWidth={2} />
         );
         const fill = shown ? filled(r, c) : '';
-        nodes.push(figLabel(
-          `t${r}-${c}`, x0[c] + widths[c] / 2, r * CH + CH / 2 + 8,
-          fill || cell, 'middle', fill ? color : 'var(--ink)', TABLE_TEXT,
-        ));
+        // One line or two (cellLines), centred in the row either way.
+        const lines = cellLines(fill || cell);
+        lines.forEach((line, i) => nodes.push(figLabel(
+          `t${r}-${c}-${i}`, x0[c] + widths[c] / 2,
+          y0[r] + rowHeights[r] / 2 + 8 + (i - (lines.length - 1) / 2) * TABLE_LINE,
+          line, 'middle', fill ? color : 'var(--ink)', TABLE_TEXT,
+        )));
       });
     });
     // Cells are set lighter than other labels (.fig-table): a table's digits

@@ -147,7 +147,15 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    literally, "Temperature (°C)" beside six two-digit readings set every
    column 238px wide and the table at 1,666px. Past 10 characters a column
    grows by 13px a character. Only a box too short for the table (a narrow
-   screen, a revealed answer) holds it in.
+   screen, a revealed answer) holds it in. A cell of words over 10
+   characters ("Cumulative frequency", "Number of people at the station")
+   is set on two lines, broken at the space nearest its middle, and its
+   column takes the width of the longer line; the row is then 70px, two
+   lines of 24px 28px apart (`cellLines`, at the user's request, December
+   2026). A cell with a digit in it ("20 ≤ t < 30") is never broken. With
+   that, at 1920 × 1080, 2 of 143 table renders have text under 20px with
+   the answer hidden (from 4): data types at Stretch, three columns of
+   two-line rows, at 19px. With the answer shown, 31 of 143 (from 34).
 4. **Table placement.** Up to 580px wide it sits beside the question. Wider,
    it takes the full width of the box and the question sits under it.
    *Status: built* (`.slot-row--band`). Under a band the question keeps its
