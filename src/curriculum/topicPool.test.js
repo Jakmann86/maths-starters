@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawBoxTopics, togglePool, pickSwapTopic, migratePool, packStrands, panelLayout, setPoolTopics } from './topicPool.js';
-import { topics, topicGroups } from './skills.js';
+import { topics, topicGroups, everydayTopics, OPT_IN } from './skills.js';
 
 describe('drawBoxTopics', () => {
   it('returns 4 distinct topics when the pool has at least 4', () => {
@@ -149,5 +149,21 @@ describe('packStrands', () => {
     expect(panelLayout(1366)).toEqual({ even: false, columns: 4 });
     expect(panelLayout(800)).toEqual({ even: false, columns: 3 });
     expect(panelLayout(400)).toEqual({ even: false, columns: 1 });
+  });
+});
+
+describe('opt-in topics', () => {
+  it('an empty pool, and All, never draw Beyond IGCSE', () => {
+    const every = everydayTopics();
+    expect(topics()).toContain('Beyond IGCSE');
+    expect(every).not.toContain('Beyond IGCSE');
+    expect(every.length).toBe(topics().length - OPT_IN.length);
+    for (let i = 0; i < 500; i += 1) expect(drawBoxTopics([], every)).not.toContain('Beyond IGCSE');
+  });
+
+  it('a pool that names it draws it', () => {
+    const drawn = new Set();
+    for (let i = 0; i < 50; i += 1) drawBoxTopics(['Beyond IGCSE'], everydayTopics()).forEach((t) => drawn.add(t));
+    expect([...drawn]).toEqual(['Beyond IGCSE']);
   });
 });

@@ -98,7 +98,8 @@ describe('Functions', () => {
 
   it('is served by the catalogue, in its own Algebra topic', () => {
     SKILLS.forEach(({ id, check }) => {
-      expect(getSkill(id).topic).toBe('Functions');
+      // The absolute value function is not on the 0607 syllabus.
+      expect(getSkill(id).topic).toBe(id === 'absolute-value' ? 'Beyond IGCSE' : 'Functions');
       BANDS.forEach((band) => check(generateForSkill(id, band), band));
     });
     expect(strandOf('Functions')).toBe('Graphs and sequences');

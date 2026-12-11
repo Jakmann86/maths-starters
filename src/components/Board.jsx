@@ -4,7 +4,7 @@ import Slot from './Slot.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import TopicPanel from './TopicPanel.jsx';
 import PrintSheet from '../print/PrintSheet.jsx';
-import { skillsInTopic, nextSkillInTopic, topics } from '../curriculum/skills.js';
+import { skillsInTopic, nextSkillInTopic, everydayTopics } from '../curriculum/skills.js';
 import { loadPool, savePool, togglePool, setPoolTopics, drawBoxTopics, pickSwapTopic } from '../curriculum/topicPool.js';
 import { preloadKatex } from '../lib/katexLoader.js';
 import { boxView } from '../lib/safeGenerate.js';
@@ -29,7 +29,7 @@ const slotData = (skillId, band) => boxView(skillId, band);
 // Used on mount and by "New questions" — every draw is independent, no memory of
 // the previous one.
 function drawBoxes(pool, diff) {
-  return drawBoxTopics(pool, topics()).map((topic, i) => {
+  return drawBoxTopics(pool, everydayTopics()).map((topic, i) => {
     const skillId = skillsInTopic(topic)[0];
     return { topic, skillId, data: slotData(skillId, bandFor(diff, i)) };
   });
@@ -94,7 +94,7 @@ export default function Board() {
 
   const swapOne = (i) => {
     const otherTopics = boxes.filter((_b, idx) => idx !== i).map((b) => b.topic);
-    const topic = pickSwapTopic(pool, topics(), boxes[i].topic, otherTopics);
+    const topic = pickSwapTopic(pool, everydayTopics(), boxes[i].topic, otherTopics);
     const skillId = skillsInTopic(topic)[0];
     setBox(i, { topic, skillId, data: slotData(skillId, bandFor(diff, i)) });
   };
@@ -115,7 +115,7 @@ export default function Board() {
   };
   const toggleTopic = (topicName) => changePool(togglePool(pool, topicName));
   const setTopics = (names, on) => changePool(setPoolTopics(pool, names, on));
-  const selectAllTopics = () => changePool(topics());
+  const selectAllTopics = () => changePool(everydayTopics());
   const selectNoneTopics = () => changePool([]);
 
   // Done draws a fresh four if the selection changed. Leaving the old boxes up
@@ -167,7 +167,7 @@ export default function Board() {
     return () => document.removeEventListener('keydown', handler);
   }, [panelOpen, printOpen, regenAll]);
 
-  const total = topics().length;
+  const total = everydayTopics().length;
   const poolSummary = (pool.length === 0 || pool.length === total)
     ? 'All topics'
     : `${pool.length} topic${pool.length === 1 ? '' : 's'}`;
