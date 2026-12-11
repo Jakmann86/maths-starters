@@ -401,3 +401,20 @@
 .topic-skill-card li.is-hit {
   font-weight: 800;
 }
+
+/* ---- Strand colour: 6px bars only (DESIGN.md, sizing standard, rule 9) ----
+   On the strand's heading rule and each tile's left edge, chosen or not.
+   Last in the file, so a chosen or lit tile's ink border keeps the bar. */
+
+.topic-strand-head {
+  border-bottom: 6px solid var(--s, var(--ink));
+}
+
+.topic-strip {
+  border-top: 6px solid var(--s, var(--ink));
+}
+
+.topic-strand .topic-item,
+.topic-strip .topic-item {
+  border-left: 6px solid var(--s, var(--hairline));
+}
