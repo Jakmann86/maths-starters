@@ -194,16 +194,18 @@ until it does, the old behaviour stands and is not to be tuned in passing.
 9. **Topic panel.** Search dims non-matching tiles in place and never
    reflows the grid. Strand colour appears only in 6px bars, on the strand
    heading rule and each tile's left edge, and only after search ships. A
-   chosen tile still fills ink. Seven even columns stay on a board;
-   collapsing is for layouts under 1800px only. *Status: search built*
+   chosen tile still fills ink. Seven even columns stay on a board; at the
+   user's request (December 2026) they stay side by side down to 1100px,
+   with compact one-line tiles under 1800px, and only under 1100px are
+   strands packed into fewer columns. *Status: search built*
    (`TopicPanel.jsx`, `topicSearch.js`; SPEC.md §7.2): the search box sits
    in the sheet's header, a non-matching tile drops to 25% opacity, and a
    lit tile takes an ink edge. *Strand colour built* (December 2026, the
-   user's pick of three mocked-up palettes): `--strand-1` to `--strand-8` in
-   `index.css`, one lightness and chroma with the hues spaced round the
-   wheel, in STRANDS order. A strand's colour is the 6px rule under its
+   user's pick of three mocked-up palettes, the brightest): `--strand-1` to
+   `--strand-8` in `index.css`, hues spaced round the wheel, in STRANDS
+   order. A strand's colour is the 6px rule under its
    heading and the 6px left edge of each of its tiles, chosen or not, and
-   it follows the strand wherever the panel packs it below board width.
+   it follows the strand to whatever column the panel puts it in.
 10. **Proof.** After any change, run the sizing sweep (`size-sweep.html`, a
     dev page) at 1920 × 1080 and at 1366 × 768, and report how many renders
     are under a floor, over 85% of the box, or shrunk below their step. It

@@ -108,11 +108,15 @@ export const pickSwapTopic = (pool, allTopics, currentTopic, otherTopics) => {
 };
 
 /**
- * Topic panel layout for a window width. On a board (1800px and up) every
- * strand has its own column and the columns end on one line; below that the
- * strands are packed into fewer, taller columns that scroll.
+ * Topic panel layout for a window width. From 1100px every strand has its
+ * own column, side by side, as the user wants them (December 2026): on a
+ * board (1800px and up) the columns end on one line and nothing scrolls;
+ * below that the tiles are compact, a line each, and the sheet may scroll.
+ * Under 1100px the strands are packed into fewer, taller columns.
  */
-export const panelLayout = (w) => (w >= 1800 ? { even: true, columns: 0 } : { even: false, columns: w >= 1100 ? 4 : w >= 700 ? 3 : 1 });
+export const panelLayout = (w) => (w >= 1100
+  ? { even: true, columns: 0, compact: w < 1800 }
+  : { even: false, columns: w >= 700 ? 3 : 1, compact: false });
 
 /**
  * Lays the panel's strands into `n` columns. Each strand, in panel order,

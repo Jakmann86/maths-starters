@@ -13,17 +13,18 @@
 
   /* Strand colours, in STRANDS order (Number, Ratio and rates, Algebra,
      Graphs and sequences, Geometry, Measures, Statistics and probability,
-     Problem solving). One lightness and chroma, hues spaced round the
-     wheel, so no strand shouts. Only ever 6px bars in the topic panel
+     Problem solving). Hues spaced round the wheel, bright enough to tell
+     the strands apart at a glance (the user's pick of three, December
+     2026). Only ever 6px bars in the topic panel
      (DESIGN.md, sizing standard, rule 9). */
-  --strand-1: oklch(0.5 0.11 30);
-  --strand-2: oklch(0.52 0.11 70);
-  --strand-3: oklch(0.5 0.1 115);
-  --strand-4: oklch(0.48 0.1 160);
-  --strand-5: oklch(0.48 0.09 205);
-  --strand-6: oklch(0.46 0.11 250);
-  --strand-7: oklch(0.46 0.11 295);
-  --strand-8: oklch(0.46 0.1 345);
+  --strand-1: oklch(0.6 0.17 30);
+  --strand-2: oklch(0.68 0.15 70);
+  --strand-3: oklch(0.62 0.15 125);
+  --strand-4: oklch(0.58 0.14 160);
+  --strand-5: oklch(0.58 0.12 205);
+  --strand-6: oklch(0.55 0.16 255);
+  --strand-7: oklch(0.52 0.17 300);
+  --strand-8: oklch(0.55 0.17 350);
 
   /* The spacing scale (Board paper 2): every gap and padding is one of
      these, rather than a one-off value. */

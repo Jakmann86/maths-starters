@@ -402,6 +402,68 @@
   font-weight: 800;
 }
 
+/* ---- Compact: every strand side by side below board width ----
+   Between 1100 and 1800px the seven strands keep a column each, as on a
+   board, but a tile is one line: its tick before its name, its count left
+   out, its + down the right-hand side, as in the strip. The tiles take the
+   height they need and the sheet scrolls if it must. */
+
+.topic-panel-body.is-even.is-compact {
+  overflow: auto;
+}
+
+.is-compact .topic-columns,
+.is-compact .topic-strand,
+.is-compact .topic-strand-tiles {
+  flex: none;
+}
+
+.is-compact .topic-columns {
+  align-items: start;
+}
+
+.is-compact .topic-strand-tiles .topic-item {
+  flex: none;
+  min-height: 52px;
+}
+
+.is-compact .topic-toggle {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 36px var(--sp-2) var(--sp-2);
+}
+
+/* Smaller as the columns narrow; a long word is hyphenated rather than
+   running under the + (TopicPanel.jsx gives Transformations its breaks). */
+.is-compact .topic-name {
+  min-width: 0;
+  font-size: clamp(13px, 0.95vw, 16px);
+  hyphens: auto;
+}
+
+.is-compact .topic-tick {
+  width: 16px;
+  height: 16px;
+}
+
+.is-compact .topic-foot {
+  order: -1;
+}
+
+.is-compact .topic-count,
+.is-compact .topic-hit {
+  display: none;
+}
+
+.is-compact .topic-expand-btn {
+  top: 0;
+  width: 32px;
+  height: auto;
+  border-top: 0;
+}
+
 /* ---- Strand colour: 6px bars only (DESIGN.md, sizing standard, rule 9) ----
    On the strand's heading rule and each tile's left edge, chosen or not.
    Last in the file, so a chosen or lit tile's ink border keeps the bar. */
