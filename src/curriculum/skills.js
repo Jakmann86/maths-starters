@@ -955,21 +955,17 @@ export const skills = {
     generate: (opts) => formulae.generateFormulaDerivation(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
-  // A pair of equations set at full display size filled the box and left
-  // the teacher nowhere to write the working (questionScale, typeSizing.js).
   'simultaneous-substitution': {
     label: 'Simultaneous equations: substitution',
     topic: 'Simultaneous equations',
     generate: (opts) => formulae.generateSimultaneousSubstitution(opts),
     difficulties: ['foundation', 'core', 'stretch'],
-    questionScale: 0.75,
   },
   'simultaneous-elimination': {
     label: 'Simultaneous equations: elimination',
     topic: 'Simultaneous equations',
     generate: (opts) => formulae.generateSimultaneousElimination(opts),
     difficulties: ['foundation', 'core', 'stretch'],
-    questionScale: 0.75,
   },
   // --- Y9 Unit 2 do-nows: solving simultaneous equations graphically ---
   'simultaneous-graphical': {
@@ -977,9 +973,6 @@ export const skills = {
     topic: 'Simultaneous equations',
     generate: (opts) => formulae.generateSimultaneousGraphical(opts),
     difficulties: ['foundation', 'core', 'stretch'],
-    // A pair of equations set at full display size filled the box and left
-    // the teacher nowhere to write the working (questionScale, typeSizing.js).
-    questionScale: 0.75,
   },
   // Last in 'Simultaneous equations': the worded problem comes after the
   // two methods it relies on.

@@ -96,12 +96,6 @@ do not change generator output to match the board's internal field names.
                                         // the parts of a multi-part question,
                                         // listed beside the figure in the
                                         // instruction's regular type
-  questionMathCompact: undefined,      // true → cap questionMath's size
-                                        // (the "given" line of a reverse
-                                        // question, e.g. "Volume = 1030 cm^3",
-                                        // names the given, not the answer, so
-                                        // it shouldn't outsize it, but keeps
-                                        // the same floor as any question)
   answer: '(x + 3)(x + 4)',
   answerUnits: undefined,              // 'cm' or '\\text{cm}^3' — never baked
                                         // into answer
@@ -179,10 +173,10 @@ it — expressions, lists, answers — is set in KaTeX's serif.
 
 **A worded question is set as prose in Archivo**, regular weight, full ink
 (`Prose`, `.mprose`), not through KaTeX: it is a sentence to read, and the
-serif made a story look like an equation. That covers `questionText`, at a
-fixed size a step above the instruction (`pSize` in `typeSizing.js`), and
-`questionMath` that is only words and numbers, which keeps its display size
-(`qSize`). `worded()` in `questionView.js` decides: with the `\text{}`
+serif made a story look like an equation. That covers `questionText`, set
+at the Worded step, and `questionMath` that is only words and numbers,
+which takes its step from its characters like any line (DESIGN.md "Sizing
+standard"). `worded()` in `questionView.js` decides: with the `\text{}`
 words taken out, a line may hold only digits, spaces, brackets and plain
 punctuation (`{:}`, `\%`, `\to` and LaTeX spaces become their plain
 characters, and a minus sign a true minus). A variable, `=`, a fraction, a

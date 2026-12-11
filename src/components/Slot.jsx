@@ -2,38 +2,49 @@ import { useLayoutEffect, useRef } from 'react';
 import MathDisplay, { Prose } from './MathDisplay.jsx';
 import Figure from './Figure.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
-import { iSize, pSize, qSize } from '../lib/typeSizing.js';
+import { iSize, questionStep, stepSize, STEPS } from '../lib/typeSizing.js';
 
-// qSize() estimates a question's width from its source, and KaTeX's serif
-// set runs wider than the estimate: on a 1366px board (or a 1920px one at
-// 125% scaling) the universal set and the three-set expressions ran off the
-// right edge. So the rendered question is measured, and if it is wider or
-// taller than its space its font is scaled down to fit. The scale goes in a
-// custom property rather than React state, so fitting never re-renders.
-function useFitToBox(innerRef, rowRef, content, revealed) {
+// A question is set at its step (typeSizing.js, DESIGN.md "Sizing
+// standard"), and its rendered size is measured: KaTeX's serif runs wider
+// than any estimate, and the space beside a figure varies. If it is wider or
+// taller than its space it drops a whole step at a time, down to Worded.
+// One that still does not fit at Worded is a defect (rule 2): it is marked
+// for the sizing sweep to report, and on a live board scaled down rather
+// than cut off. The size is set on the element directly, so fitting never
+// re-renders.
+function useStepFit(innerRef, rowRef, base, content, revealed) {
   useLayoutEffect(() => {
     const inner = innerRef.current;
     const row = rowRef.current;
     if (!inner || !row) return undefined;
     const fit = () => {
-      inner.style.setProperty('--fit', '1');
       const box = inner.parentElement;
-      const s = Math.min(
-        1,
-        box.clientWidth / Math.max(inner.scrollWidth, 1),
-        row.clientHeight / Math.max(inner.scrollHeight, 1),
-      );
-      if (s < 1) inner.style.setProperty('--fit', String(Math.floor(s * 98) / 100));
+      const over = () => inner.scrollWidth > box.clientWidth + 1 || inner.scrollHeight > row.clientHeight + 1;
+      const set = (i, f = 1) => { inner.style.fontSize = `calc(${stepSize(i)} * ${f})`; };
+      let i = base;
+      set(i);
+      while (over() && i < STEPS.length - 1) set(i += 1);
+      inner.dataset.step = STEPS[i].name;
+      inner.dataset.held = String(i === base);
+      if (over()) {
+        const f = Math.min(1, box.clientWidth / Math.max(inner.scrollWidth, 1), row.clientHeight / Math.max(inner.scrollHeight, 1));
+        set(i, Math.floor(f * 98) / 100);
+        inner.dataset.defect = 'true';
+      } else {
+        delete inner.dataset.defect;
+      }
     };
     fit();
     // The row resizes with the screen and on reveal; the content changes
-    // when KaTeX arrives after the first paint.
+    // when KaTeX arrives after the first paint, and widths change again when
+    // its fonts load.
     const ro = new ResizeObserver(fit);
     ro.observe(row);
     const mo = new MutationObserver(fit);
     mo.observe(inner, { childList: true, subtree: true, characterData: true });
-    return () => { ro.disconnect(); mo.disconnect(); };
-  }, [innerRef, rowRef, content, revealed]);
+    document.fonts?.addEventListener?.('loadingdone', fit);
+    return () => { ro.disconnect(); mo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', fit); };
+  }, [innerRef, rowRef, base, content, revealed]);
 }
 
 // What a box shows when its question could not be made or drawn: the
@@ -105,10 +116,11 @@ export default function Slot({ label, colorVar, data, revealed, onRegenSame, onR
 }
 
 function SlotContent({ data, colorVar, revealed }) {
-  const { instr, q, qProse, qWorded, qCompact, qScale, a, fig, parts } = data;
+  const { instr, q, qProse, qWorded, a, fig, parts } = data;
   const rowRef = useRef(null);
   const qRef = useRef(null);
-  useFitToBox(qRef, rowRef, parts ? null : q, revealed);
+  const step = questionStep(q, qProse);
+  useStepFit(qRef, rowRef, step, parts ? null : q, revealed);
 
   return (
     <>
@@ -118,10 +130,6 @@ function SlotContent({ data, colorVar, revealed }) {
           <div className="slot-figure-wrap">
             <Figure fig={fig} color={colorVar} shown={revealed} />
           </div>
-          {/* `.slot-question` is an inline-size container, so the font's cqi
-              term measures the width left beside the figure rather than the
-              whole slot (typeSizing.js). The size goes on the inner div: an
-              element cannot query its own container. */}
           {/* Parts take the instruction's size, set here on the container
               so cqi measures the slot, as it does for the instruction. */}
           <div className="slot-question" style={parts ? { fontSize: iSize(instr) } : undefined}>
@@ -130,9 +138,9 @@ function SlotContent({ data, colorVar, revealed }) {
                 {parts.map((p) => <div key={p}>{p}</div>)}
               </div>
             ) : (
-              <div ref={qRef} style={{ fontSize: `calc(${qProse ? pSize() : qSize(q, instr, qCompact, Boolean(fig), qScale)} * var(--fit, 1))` }}>
-                {/* A worded questionMath keeps its display size (qSize, from
-                    the LaTeX) but is set as prose, like questionText. */}
+              <div ref={qRef} style={{ fontSize: stepSize(step) }}>
+                {/* A worded questionMath takes its step from its characters,
+                    like any line, but is set as prose, like questionText. */}
                 {qProse || qWorded
                   ? <Prose text={qProse ? q : qWorded} />
                   : <MathDisplay math={q} />}

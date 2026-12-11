@@ -57,8 +57,6 @@ export function questionView(q, skillId) {
     // questionMath that is words and numbers only, as plain text (or null).
     qWorded: worded(q.questionMath),
     parts: q.questionParts ?? null,
-    qCompact: q.questionMathCompact === true,
-    qScale: getSkill(skillId)?.questionScale ?? 1,
     a: q.answerUnits ? `${q.answer}\\text{ }${unitsTex(q.answerUnits)}` : q.answer,
     fig: q.visualization,
   };

@@ -463,7 +463,7 @@ export function checkTriangleArea(q, difficulty) {
   }
   // Core: the area given, x one of the two sides beside the angle.
   const am = /^\\text\{Area\} = (\d+)\\text\{ cm\}\^2$/.exec(q.questionMath ?? '');
-  must(am && q.questionMathCompact === true, `the given area "${q.questionMath}"`, q);
+  must(am, `the given area "${q.questionMath}"`, q);
   const area = Number(am[1]);
   must(xs.length === 1 && xs[0].side != null, 'x is a side', q);
   const sUnit = s.map((v) => (v === 'x' ? 1 : v));

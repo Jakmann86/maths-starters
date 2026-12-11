@@ -254,7 +254,7 @@ function xShape(wholeLine) {
   }
   return {
     instruction: `${name('AB')} is parallel to ${name('ED')}. Find x.`,
-    ...(questionMath ? { questionMath, questionMathCompact: true } : {}),
+    ...(questionMath ? { questionMath } : {}),
     answer: `x = ${fmt(v[unknown])}`,
     answerUnits: '\\text{cm}',
     workingOut: steps.join(NL),
@@ -446,7 +446,6 @@ function trapeziumArea() {
   return {
     instruction: `${name('DE')} is parallel to ${name('BC')}. Find the area of ${name('DBCE')}.`,
     questionMath: `\\text{Area of triangle } ${name('ADE')}${NL}= ${fmt(small)}\\text{ cm}^2`,
-    questionMathCompact: true,
     answer: fmt(trap),
     answerUnits: '\\text{cm}^2',
     workingOut: [

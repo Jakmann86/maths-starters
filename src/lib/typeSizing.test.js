@@ -1,27 +1,41 @@
-import { describe, it, expect } from 'vitest';
-import { isSimpleFraction, qSize } from './typeSizing';
+import { describe, expect, it } from 'vitest';
+import { questionStep, stepSize, STEPS, visualLength } from './typeSizing';
 
-describe('isSimpleFraction', () => {
-  it.each([
-    '\\frac{3}{4}', '\\frac{15}{9y}', '-\\frac{2}{3}', '\\frac{x^{5}}{x^{2}}', '\\frac{x^{-2}}{y}', '\\frac{6x^2}{3x}',
-  ])('one term over one term: %s', (tex) => expect(isSimpleFraction(tex)).toBe(true));
+// The four steps of DESIGN.md "Sizing standard", rule 1.
+const step = (q, sentence) => STEPS[questionStep(q, sentence)].name;
 
-  it.each([
-    '\\frac{x + 1}{3}', '\\frac{x^2 + 3x + 2}{x + 1}', '\\frac{2(x + 1)}{3}', '\\frac{1}{2} + \\frac{1}{3}',
-    '\\frac{1}{2} \\times \\frac{3}{4}', 'x = \\frac{1}{2}', '\\frac{\\frac{1}{2}}{3}', '\\frac{1}{2}\n\\frac{3}{4}',
-  ])('anything more: %s', (tex) => expect(isSimpleFraction(tex)).toBe(false));
-});
-
-describe('qSize', () => {
-  it('caps a simple fraction below the ceiling of everything else', () => {
-    expect(qSize('\\frac{3}{4}', 'Simplify', false, false)).toMatch(/,54px\)$/);
-    expect(qSize('\\frac{x + 1}{3}', 'Simplify', false, false)).toMatch(/,76px\)$/);
-    expect(qSize('3x + 2', 'Simplify', false, false)).toMatch(/,76px\)$/);
+describe('questionStep', () => {
+  it('sets a line by its visible characters', () => {
+    expect(step('3x + 2')).toBe('short');
+    expect(step('x^2 + 7x + 12')).toBe('medium');
+    expect(step('2(3x - 4) + 5(x + 1) - 3(2x - 7)')).toBe('long');
   });
 
-  it('measures a log by what it shows, not its source', () => {
-    // log₂ x + log₂(x + 6) = 4 is as wide on screen as any 24-character line.
-    expect(qSize('\\log_{2} x + \\log_{2}(x + 6) = 4', 'Solve', false, false))
-      .toBe(qSize('abcd x + abcd(x + 6) = 4', 'Solve', false, false));
+  it('counts the boundaries: 12 short, 13 medium, 24 medium, 25 long', () => {
+    expect(step('a'.repeat(12))).toBe('short');
+    expect(step('a'.repeat(13))).toBe('medium');
+    expect(step('a'.repeat(24))).toBe('medium');
+    expect(step('a'.repeat(25))).toBe('long');
+  });
+
+  it('sets two lines Long and three or more Worded', () => {
+    expect(step('x + y = 5\nx - y = 1')).toBe('long');
+    expect(step('a\nb\nc')).toBe('worded');
+  });
+
+  it('sets a sentence Worded however short', () => {
+    expect(step('How many?', true)).toBe('worded');
+  });
+
+  it('counts a fraction by its wider half, and a log by what it shows', () => {
+    expect(step('\\frac{15}{9y}')).toBe('short');
+    expect(visualLength('\\log_{2} x + \\log_{2}(x + 6) = 4')).toBe(visualLength('logabc x + logabc(x + 6) = 4') - 4);
+  });
+});
+
+describe('stepSize', () => {
+  it('is the step in cqh of the 483px slot content box', () => {
+    expect(stepSize(0)).toBe(`${+(5600 / 483).toFixed(3)}cqh`);
+    expect(STEPS.map((s) => s.px)).toEqual([56, 50, 44, 38]);
   });
 });
