@@ -198,8 +198,12 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    collapsing is for layouts under 1800px only. *Status: search built*
    (`TopicPanel.jsx`, `topicSearch.js`; SPEC.md §7.2): the search box sits
    in the sheet's header, a non-matching tile drops to 25% opacity, and a
-   lit tile takes an ink edge. Strand colour is pending, for the user to see
-   the hues first.
+   lit tile takes an ink edge. *Strand colour built* (December 2026, the
+   user's pick of three mocked-up palettes): `--strand-1` to `--strand-8` in
+   `index.css`, one lightness and chroma with the hues spaced round the
+   wheel, in STRANDS order. A strand's colour is the 6px rule under its
+   heading and the 6px left edge of each of its tiles, chosen or not, and
+   it follows the strand wherever the panel packs it below board width.
 10. **Proof.** After any change, run the sizing sweep (`size-sweep.html`, a
     dev page) at 1920 × 1080 and at 1366 × 768, and report how many renders
     are under a floor, over 85% of the box, or shrunk below their step. It

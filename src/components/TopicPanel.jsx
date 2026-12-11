@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { topicGroups, skillsInTopic, getSkill, OPT_IN } from '../curriculum/skills.js';
+import { topicGroups, skillsInTopic, getSkill, OPT_IN, STRANDS } from '../curriculum/skills.js';
 import { panelLayout, packStrands } from '../curriculum/topicPool.js';
 import { searchTopics } from '../lib/topicSearch.js';
 import './TopicPanel.css';
@@ -20,6 +20,14 @@ import './TopicPanel.css';
 // tile lit by one of its skills names that skill where its count was.
 
 const STRIP = 'Problem solving';
+
+// A strand's colour, by its place in STRANDS (--strand-1 to --strand-8 in
+// index.css), so it follows the strand wherever the panel packs it. A topic
+// in "Other" has none and keeps the ink rule.
+const strandColour = (name) => {
+  const i = STRANDS.findIndex((s) => s.name === name);
+  return i < 0 ? undefined : { '--s': `var(--strand-${i + 1})` };
+};
 
 const skillLabels = (topic) => skillsInTopic(topic).map((id) => getSkill(id)?.label ?? id);
 
@@ -67,7 +75,7 @@ function Strand({ group, selected, openTopic, matches, onToggle, onSetMany, onOp
   const many = group.topics.filter((t) => !OPT_IN.includes(t));
   const allOn = many.every((t) => selected.includes(t));
   return (
-    <section className="topic-strand">
+    <section className="topic-strand" style={strandColour(group.name)}>
       <div className="topic-strand-head">
         <span className="topic-strand-label">{group.name}</span>
         <button type="button" className="topic-strand-all" onClick={() => onSetMany(many, !allOn)}>
@@ -177,7 +185,7 @@ export default function TopicPanel({ open, selected, onToggle, onSetMany, onSele
             ))}
           </div>
           {layout.even && strip && (
-            <div className="topic-strip">
+            <div className="topic-strip" style={strandColour(strip.name)}>
               <span className="topic-strand-label">{strip.name}</span>
               {strip.topics.map((topic) => (
                 <Tile
