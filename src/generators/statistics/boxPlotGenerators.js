@@ -227,8 +227,10 @@ function readProportion() {
   const name = { q1: 'Q_1', q2: '\\text{the median}', q3: 'Q_3' }[key];
   const frac = quarters === 2 ? '\\tfrac{1}{2}' : `\\tfrac{${quarters}}{4}`;
   return {
-    instruction: `The box plot shows ${ctx.what()}.`,
-    questionText: `There are ${N} ${ctx.count}. About how many ${ctx[side](fmt(v))}?`,
+    // The group's size goes in the instruction, which runs the full width,
+    // so the ask beside the plot stays short (DESIGN.md, sizing standard 2).
+    instruction: `The box plot shows ${ctx.what(N)}.`,
+    questionText: `About how many ${ctx[side](fmt(v))}?`,
     answer: String((N * quarters) / 4),
     workingOut: [
       `${fmt(v)} \\text{ is } ${name} \\text{, so } ${frac} \\text{ of the ${ctx.count} ${side === 'more' ? 'are above' : 'are below'} it}`,

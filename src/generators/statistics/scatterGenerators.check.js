@@ -258,9 +258,17 @@ export function checkLineOfBestFit(q, difficulty) {
   must(Math.abs(slopeCells(L.b) - slopeCells((y2 - y1) / (x2 - x1))) <= 0.35, 'gradient close to the least-squares one', q);
 
   // The question: which way it reads, and the value it gives.
-  const lead = difficulty === 'foundation' ? 'Use the line of best fit to estimate' : 'Estimate';
+  // The ask beside the graph is the estimate alone; what to say about it is
+  // the instruction's last sentence.
+  const lead = 'Estimate';
   const [xp, xb] = PHRASE[xa.title], [yp, yb] = PHRASE[ya.title];
-  const tail = { foundation: '', core: ' Is this interpolation or extrapolation?', stretch: ' Is this reliable? Give a reason.' }[difficulty];
+  const tail = '';
+  const then = {
+    foundation: ', with a line of best fit.',
+    core: '. Is the estimate interpolation or extrapolation?',
+    stretch: '. Is the estimate reliable? Give a reason.',
+  }[difficulty];
+  must(q.instruction.endsWith(then), `the instruction ends "${then}"`, q);
   const fromX = new RegExp(`^${lead} ${esc(yp)} when ${esc(xp)} ${xb} (.+)\\.${esc(tail)}$`).exec(q.questionText);
   const fromY = new RegExp(`^${lead} ${esc(xp)} when ${esc(yp)} ${yb} (.+)\\.${esc(tail)}$`).exec(q.questionText);
   must(Boolean(fromX) !== Boolean(fromY), `the ask reads one way: "${q.questionText}"`, q);

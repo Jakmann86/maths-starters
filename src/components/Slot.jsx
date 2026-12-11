@@ -126,8 +126,10 @@ function SlotContent({ data, colorVar, revealed }) {
   const qRef = useRef(null);
   const step = questionStep(q, qProse);
   // A table wider than 580px takes the full width of the box, with the
-  // question under it (DESIGN.md "Sizing standard", rule 4).
-  const band = fig?.type === 'table' && tableLayout(fig).band;
+  // question under it (DESIGN.md "Sizing standard", rule 4). So does a
+  // single box plot with a worded question: wide and short, it leaves too
+  // narrow a column beside it for a sentence at the Worded step.
+  const band = (fig?.type === 'table' && tableLayout(fig).band) || (fig?.type === 'box-plot' && fig.plots?.length === 1 && Boolean(qProse));
   useStepFit(qRef, rowRef, step, parts ? null : q, revealed);
 
   return (

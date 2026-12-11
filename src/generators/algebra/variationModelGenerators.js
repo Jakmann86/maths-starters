@@ -72,7 +72,8 @@ export const generateVariationModel = (options = {}) => {
 
     const offered = {
       foundation: `${D} \\propto ${I} \\ \\text{ or } \\ ${D} \\propto \\frac{1}{${I}}`,
-      core: `${D} \\propto ${I}^2, \\ \\ ${D} \\propto ${I}^3 \\ \\text{ or } \\ ${D} \\propto \\sqrt{${I}}`,
+      // One model a line: on one line the three are too wide beside the table.
+      core: [`${D} \\propto ${I}^2`, `${D} \\propto ${I}^3`, `\\text{or } ${D} \\propto \\sqrt{${I}}`].join(NL),
     }[difficulty];
 
     return {

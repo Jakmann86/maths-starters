@@ -54,7 +54,7 @@ export function checkVariationModel(q, band) {
   else {
     const offered = band === 'foundation'
       ? `${D} \\propto ${I} \\ \\text{ or } \\ ${D} \\propto \\frac{1}{${I}}`
-      : `${D} \\propto ${I}^2, \\ \\ ${D} \\propto ${I}^3 \\ \\text{ or } \\ ${D} \\propto \\sqrt{${I}}`;
+      : [`${D} \\propto ${I}^2`, `${D} \\propto ${I}^3`, `\\text{or } ${D} \\propto \\sqrt{${I}}`].join('\n');
     must(q.questionMath === offered, 'the models offered');
   }
 

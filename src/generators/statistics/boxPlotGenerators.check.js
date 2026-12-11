@@ -103,13 +103,13 @@ export function checkSummary(q, difficulty) {
 
 const ONE = /^The box plot shows (?:the marks of some students in a test|the times, in minutes, that some runners took to finish a race|the heights, in cm, of some sunflower seedlings|the ages of the people at a concert)\. Find the (median|range|interquartile range)\.$/;
 
-// Core: the sentence names the group size, the count noun, and a threshold
-// with the side it is on.
+// Core: the instruction names the group size and its count noun, the
+// question a threshold with the side it is on. Read as one sentence.
 const SIDES = [
-  [/^the marks of some students in a test\.$/, /^There are (\d+) (students)\. About how many scored (more|fewer) than (\d+) marks\?$/, { fewer: 'less' }],
-  [/^the times, in minutes, that some runners took to finish a race\.$/, /^There are (\d+) (runners)\. About how many took (longer|less) than (\d+) minutes\?$/, { longer: 'more' }],
-  [/^the heights, in cm, of some sunflower seedlings\.$/, /^There are (\d+) (seedlings)\. About how many were (taller|shorter) than (\d+) cm\?$/, { taller: 'more', shorter: 'less' }],
-  [/^the ages of the people at a concert\.$/, /^There are (\d+) (people)\. About how many were (older|younger) than (\d+)\?$/, { older: 'more', younger: 'less' }],
+  [/^the marks of (\d+) (students) in a test\. About how many scored (more|fewer) than (\d+) marks\?$/, { fewer: 'less' }],
+  [/^the times, in minutes, that (\d+) (runners) took to finish a race\. About how many took (longer|less) than (\d+) minutes\?$/, { longer: 'more' }],
+  [/^the heights, in cm, of (\d+) sunflower (seedlings)\. About how many were (taller|shorter) than (\d+) cm\?$/, { taller: 'more', shorter: 'less' }],
+  [/^the ages of (\d+) (people) at a concert\. About how many were (older|younger) than (\d+)\?$/, { older: 'more', younger: 'less' }],
 ];
 
 const TWO = [
@@ -149,7 +149,7 @@ export function checkReading(q, difficulty) {
     const head = 'The box plot shows ';
     must(q.instruction.startsWith(head), 'core instruction', q);
     const rest = q.instruction.slice(head.length);
-    const hit = SIDES.map(([what, re, map]) => [what.test(rest) && re.exec(q.questionText ?? ''), map]).find(([m]) => m);
+    const hit = SIDES.map(([re, map]) => [re.exec(`${rest} ${q.questionText ?? ''}`), map]).find(([m]) => m);
     must(hit, `instruction "${q.instruction}", question "${q.questionText}"`, q);
     const [m, map] = hit;
     const N = Number(m[1]);

@@ -128,10 +128,14 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    2,259 renders at 1920 × 1080 and 39 at 1366 × 768, every one a question
    beside a big figure (a scatter graph, a coordinate or transformation
    grid, a vector diagram). The figure box (rule 5) took that to 13 at
-   1920 × 1080, in four skills whose question is long beside a 696px graph
-   or a wide table: line of best fit, reading box plots, travel graphs at
-   Stretch and variation from a table at Core. Those are wording to fix
-   skill by skill.
+   1920 × 1080, in four skills whose question was long beside a 696px graph
+   or a wide table. Rewording cleared them (December 2026): what a question
+   says beyond its ask goes in the instruction, which runs the full width,
+   so the ask beside the figure stays short (line of best fit, travel
+   graphs at Stretch); the variation models are set one to a line; and a
+   single box plot takes the band layout of rule 4. The sweep then found 0
+   defects at either size; scatter-correlation at Stretch, the one ask left
+   with two sentences, still drops a step now and then.
 3. **Table size.** Text 24px, rows 42px, every column the same width: 56px
    if the longest entry is 2 characters or fewer, 100px for 3–5, 160px for
    6–10. A table is never scaled to a width cap. *Status: built*
@@ -145,7 +149,9 @@ until it does, the old behaviour stands and is not to be tuned in passing.
 4. **Table placement.** Up to 580px wide it sits beside the question. Wider,
    it takes the full width of the box and the question sits under it.
    *Status: built* (`.slot-row--band`). Under a band the question keeps its
-   own height and the table gives way, never the question.
+   own height and the table gives way, never the question. A single box
+   plot with a worded question takes the band too: wide and short, it
+   leaves too narrow a column beside it for a sentence.
 5. **Figure box.** Every labelled shape is drawn in 580 × 309px. Graphs, bar
    charts and number lines use 696 × 309px. No figure sets its own box or
    scale. *Status: built* (`Figure`, the default export of `Figure.jsx`,
@@ -233,6 +239,11 @@ the box scales with the screen, so 599 of 803 figure renders are under
 20px there, as the standard sets its sizes at 1920 × 1080; 14 defects. The
 floor is met with the answer hidden: an answer showing takes height from
 the row, and the figure gives way.
+
+After the rewording (rule 2): at 1920 × 1080, 0 defects, no question under
+38px, 0 of 809 figure renders and 4 of 144 table renders under 20px,
+nothing spills, and every random board within 1.5 times. At 1366 × 768, 0
+defects, and 773 of 807 figure renders under 20px.
 
 ## Slot anatomy
 
