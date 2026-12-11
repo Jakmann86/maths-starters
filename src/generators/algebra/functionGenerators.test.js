@@ -29,7 +29,7 @@ const KINDS = {
   'composite-functions': { foundation: ['value'], core: ['expression'], stretch: ['self', 'solve'] },
   'inverse-functions': { foundation: ['(x+b)/a', 'a(x+b)', 'ax+b'], core: ['(ax+b)/c', 'reversed', 'value'], stretch: ['meets inverse', 'rational'] },
   'absolute-value': { foundation: ['value in a and b', 'value in x'], core: ['two solutions'], stretch: ['line, both', 'line, one rejected'] },
-  'reciprocal-functions': { foundation: ['k from a point', 'plain'], core: ['shifted'], stretch: ['k from asymptotes', 'rewrite'] },
+  'reciprocal-functions': { foundation: ['graph, dashed', 'k from a point', 'plain'], core: ['graph', 'shifted'], stretch: ['equation from a graph', 'k from asymptotes', 'rewrite'] },
 };
 
 // Distinct questions per 6,000. Most bands are near 6,000; these are the
@@ -37,6 +37,9 @@ const KINDS = {
 // they reach, to catch a narrowing:
 //   reciprocal foundation  about 410: y = k/(x - a) has only k and a, and
 //                          widening k makes no better question
+//   reciprocal graphs      360 in all (k, a and b), a third of each band:
+//                          a graph you can read has small asymptotes, so
+//                          Core is about 2,000 and Stretch about 3,100
 //   absolute foundation    about 1,000: one x into a short expression, or
 //                          a and b into five set forms
 //   absolute core/stretch  about 700-1,000: whole-number solutions on both
@@ -49,7 +52,7 @@ const FLOOR = {
   'composite-functions': { foundation: 5500, core: 5500, stretch: 2800 },
   'inverse-functions': { foundation: 2200, core: 3300, stretch: 3700 },
   'absolute-value': { foundation: 900, core: 550, stretch: 900 },
-  'reciprocal-functions': { foundation: 370, core: 2500, stretch: 3400 },
+  'reciprocal-functions': { foundation: 370, core: 1850, stretch: 2900 },
 };
 
 describe('the checker itself', () => {

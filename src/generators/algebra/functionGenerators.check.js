@@ -225,6 +225,7 @@ const instr = (q) => q.instruction.replace(/\u2212/g, '-');
 // On the board the numbers asked about are the question's last line, big, with
 // a plain instruction above them. The checks read that back as one sentence.
 export const asked = (q) => {
+  if (q.questionMath === undefined) return q;
   const lines = q.questionMath.split('\n');
   if (lines.length < 2 || !['Evaluate', 'Find x'].includes(q.instruction)) return q;
   const last = lines.pop();
@@ -647,7 +648,51 @@ export function checkAbsolute(raw, difficulty) {
 
 /* ----------------------------------------------- reciprocal functions */
 
+/**
+ * A reciprocal graph, read back from the figure: the curve's own function,
+ * its asymptotes found by where it blows up and where it settles (never
+ * from the config's numbers), the dashed lines if drawn, and the window
+ * round them.
+ */
+function reciprocalFigure(q) {
+  const f = q.visualization;
+  must(f?.type === 'coordinate-grid' && Array.isArray(f.window) && f.curves?.length === 1 && f.curves[0].recip?.length === 3, 'a reciprocal graph on a grid', q);
+  const [k0, a0, b0] = f.curves[0].recip;
+  const y = (x) => k0 / (x - a0) + b0;
+  // Where it blows up: the gridline on which the curve runs off to infinity,
+  // one way on each side.
+  const [x0, x1, y0, y1] = f.window;
+  const ups = [];
+  for (let t = x0; t <= x1; t += 1) {
+    const l = y(t - 1e-9), r = y(t + 1e-9);
+    if (Math.abs(l) > 1e6 && Math.abs(r) > 1e6 && l * r < 0) ups.push(t);
+  }
+  must(ups.length === 1, 'one vertical asymptote, on a gridline', q);
+  const [a] = ups;
+  const b = y(1e9);
+  must(close(b, y(-1e9)) && Number.isInteger(Math.round(b)) && close(b, Math.round(b)), 'a horizontal asymptote on a gridline', q);
+  // Both asymptotes off the axes, with room for both branches each side.
+  must(a !== 0 && Math.round(b) !== 0, 'the asymptotes are not the axes', q);
+  must(a - x0 >= 4 && x1 - a >= 4 && b - y0 >= 4 && y1 - b >= 4, 'room for both branches', q);
+  must(x0 < 0 && x1 > 0 && y0 < 0 && y1 > 0 && x1 - x0 <= 12 && y1 - y0 <= 12, 'both axes on a countable grid', q);
+  const dashed = f.lines !== undefined;
+  // Undrawn, the curve leaves the grid within half a square of each
+  // asymptote, so it shows where they are.
+  if (!dashed) {
+    const k = Math.abs((y(a + 1) - b));
+    must(k / (y1 - b) <= 0.5 && k / (b - y0) <= 0.5 && k / (x1 - a) <= 0.5 && k / (a - x0) <= 0.5, 'the curve hugs its asymptotes', q);
+  }
+  return { f, y, a, b: Math.round(b), dashed };
+}
+
+function dashedAsymptotes(q, f, a, b) {
+  const ls = f.lines ?? [];
+  must(ls.length === 2 && ls.every((l) => l.dashed && l.ink), 'two dashed asymptotes in ink', q);
+  must(ls.some((l) => l.x === a) && ls.some((l) => l.m === 0 && l.c === b), 'the dashed lines are the asymptotes', q);
+}
+
 export function checkReciprocal(q, difficulty) {
+  if (q.visualization !== undefined) return checkReciprocalGraph(q, difficulty);
   meta(q, 'reciprocal-functions', difficulty); noExtras(q); renders(q);
   let kind;
   if (q.instruction === 'Find the equations of the asymptotes') {
@@ -696,6 +741,46 @@ export function checkReciprocal(q, difficulty) {
     }
   } else fail(`instruction "${q.instruction}"`, q);
   const allowed = { foundation: ['plain', 'k from a point'], core: ['shifted'], stretch: ['rewrite', 'k from asymptotes'] }[difficulty];
+  must(allowed.includes(kind), `${difficulty} does not ask "${kind}"`, q);
+  return { kind };
+}
+
+function checkReciprocalGraph(q, difficulty) {
+  meta(q, 'reciprocal-functions', difficulty); renders(q);
+  must(q.questionText === undefined && q.answerUnits === undefined, 'no prose question, no units', q);
+  const { f, y, a, b, dashed } = reciprocalFigure(q);
+  let kind;
+  if (q.instruction === 'Write down the equations of the asymptotes') {
+    must(q.questionMath === undefined && f.points === undefined, 'the graph alone', q);
+    must(q.answer === `x = ${a}, \\quad y = ${b}`, `answer "${q.answer}" is not x = ${a}, y = ${b}`, q);
+    if (dashed) dashedAsymptotes(q, f, a, b);
+    kind = dashed ? 'graph, dashed' : 'graph';
+    must(wlines(q).join('|') === [`\\text{the curve runs up and down beside } x = ${a}`, `\\text{and levels off along } y = ${b}`].join('|'), 'the working names both', q);
+  } else if (q.instruction === 'Find the equation of the curve') {
+    must(q.questionMath === 'y = \\frac{k}{x - a} + b', 'the form asked for', q);
+    must(dashed, 'its asymptotes drawn', q);
+    dashedAsymptotes(q, f, a, b);
+    // The marked point: on the curve, on a gridline crossing, labelled with
+    // its own coordinates.
+    const pts = f.points ?? [];
+    must(pts.length === 1, 'one marked point', q);
+    const [P] = pts;
+    must(Number.isInteger(P.x) && Number.isInteger(P.y) && close(y(P.x), P.y), 'the point is on the curve, on a gridline crossing', q);
+    must(P.label === `(${P.x}, ${P.y})`.replace(/-(?=\d)/g, '\u2212'), 'the point labelled with its coordinates', q);
+    must(P.x !== 0 && P.y !== 0 && P.x !== a && P.y !== b, 'the point off the axes and the asymptotes', q);
+    // k from the point, then the answer must be that curve.
+    const k = (P.y - b) * (P.x - a);
+    const m = /^y = (.+)$/.exec(q.answer);
+    must(m, `answer "${q.answer}"`, q);
+    const g = asFn(m[1]);
+    [a - 3, a - 1, a + 1, a + 2, a + 5].forEach((x) => must(close(g(x), k / (x - a) + b), `the answer is not the curve at x = ${x}`, q));
+    // The working reads a and b off the asymptotes, puts the point in, and
+    // finds k, then the equation.
+    const sh = b < 0 ? ` - ${-b}` : ` + ${b}`;
+    must(wlines(q).join('|') === [`a = ${a}, \\quad b = ${b}`, `${P.y} = \\frac{k}{${P.x - a}}${sh}`, `k = ${k}`, q.answer].join('|'), 'the working finds a and b, then k, then the equation', q);
+    kind = 'equation from a graph';
+  } else fail(`instruction "${q.instruction}"`, q);
+  const allowed = { foundation: ['graph, dashed'], core: ['graph'], stretch: ['equation from a graph'] }[difficulty];
   must(allowed.includes(kind), `${difficulty} does not ask "${kind}"`, q);
   return { kind };
 }
