@@ -1,5 +1,6 @@
 // Test support only. Checks the function-graph skills from what is printed:
-// transforming-graphs, cubic-graphs, tangent-gradient, exponential-graphs.
+// transforming-graphs, stretching-graphs, cubic-graphs, tangent-gradient,
+// exponential-graphs.
 // Equations are read back by evaluating them (latexArithmetic.check), and
 // curves, lines and points off the figure config; the answer is worked out
 // here and must agree, as must the working. Nothing is imported from the
@@ -48,8 +49,14 @@ function grid(q) {
 const quadAt = ({ a, b, c }, x) => a * x * x + b * x + c;
 const vertexOf = ({ a, b, c }) => { const h = -b / (2 * a); return [h, quadAt({ a, b, c }, h)]; };
 
-export function checkTransforming(q, band) {
-  common(q, 'transforming-graphs', band);
+/**
+ * g(x) = a·f(x - h) + k against f, read off the two curves and the answer.
+ * Shared by transforming-graphs and stretching-graphs; `rule` says which
+ * moves the band allows, `marked` whether each vertex carries its
+ * coordinates.
+ */
+function checkMove(q, band, topic, rule, marked) {
+  common(q, topic, band);
   must(q.instruction === 'Write g(x) in terms of f(x)' && q.questionMath === undefined, 'instruction');
   const { f: fig, inWin } = grid(q);
   const [F, G] = fig.curves ?? [];
@@ -69,30 +76,64 @@ export function checkTransforming(q, band) {
   // Clear of each other, and each clear of the other curve.
   must(Math.hypot(F.labelAt[0] - G.labelAt[0], F.labelAt[1] - G.labelAt[1]) >= 1.2, 'the labels apart');
   must(Math.abs(F.labelAt[1] - quadAt(G, F.labelAt[0])) >= 0.6 && Math.abs(G.labelAt[1] - quadAt(F, G.labelAt[0])) >= 0.6, 'each label clear of the other curve');
-  const m = /^g\(x\) = (-|2)?f\(x(?: ([+-]) (\d+))?\)(?: ([+-]) (\d+))?$/.exec(q.answer);
+  const m = /^g\(x\) = (-|\d|\\frac\{1\}\{2\}|-\d)?f\(x(?: ([+-]) (\d+))?\)(?: ([+-]) (\d+))?$/.exec(q.answer);
   must(m, `answer in the form a·f(x - h) + k: ${q.answer}`);
-  const a = m[1] === '-' ? -1 : m[1] === '2' ? 2 : 1;
+  const a = m[1] === undefined ? 1 : m[1] === '-' ? -1 : m[1] === '\\frac{1}{2}' ? 0.5 : Number(m[1]);
   const h = m[2] ? (m[2] === '-' ? 1 : -1) * Number(m[3]) : 0;
   const k = m[4] ? (m[4] === '+' ? 1 : -1) * Number(m[5]) : 0;
   // g(x) = a·f(x - h) + k, compared at several x.
   [-2, -1, 0, 1, 2, 3].forEach((x) => must(close(quadAt(G, x), a * quadAt(F, x - h) + k), `g is ${q.answer} at x = ${x}`));
   const [gp, gq] = vertexOf(G);
+  must(Number.isInteger(gp) && Number.isInteger(gq), 'g has its vertex on a gridline crossing');
   must(inWin([p, qq]) && inWin([gp, gq]), 'both vertices on the grid');
   must(Math.hypot(gp - p, gq - qq) >= 2, 'the two curves told apart');
-  const rule = {
-    foundation: a === 1 && (h === 0) !== (k === 0),
-    core: (a === -1 || a === 2) && h === 0 && k === 0,
-    stretch: (a === 1 && h !== 0 && k !== 0) || (a === -1 && h === 0 && k !== 0),
-  }[band];
-  must(rule, `the band's transformation: ${q.answer}`);
+  must(rule(a, h, k), `the band's transformation: ${q.answer}`);
+  if (marked) {
+    // Each vertex marked at the vertex, with its own coordinates, at the
+    // size of an axis number, on a side the figure draws.
+    const pts = fig.points ?? [];
+    must(pts.length === 2, 'both vertices marked');
+    [[p, qq], [gp, gq]].forEach(([x, y], i) => {
+      const P = pts[i];
+      must(P.x === x && P.y === y && P.label === ptLabel(x, y) && P.small === true, `vertex ${i} marked ${ptLabel(x, y)}`);
+      const [ux, uy] = P.labelDir ?? [];
+      must([-1, 0, 1].includes(ux) && [-1, 1].includes(uy), 'a vertex label above or below, centred or to one side');
+    });
+  } else {
+    must(fig.points === undefined, 'no vertices marked');
+  }
   const lr = (v) => (v > 0 ? 'right' : 'left'), ud = (v) => (v > 0 ? 'up' : 'down');
-  const say = a === 2 ? '\\text{stretched from the } x\\text{-axis, scale factor } 2'
-    : a === -1 ? (k ? `\\text{reflected in the } x\\text{-axis, then translated ${ud(k)} } ${Math.abs(k)}` : '\\text{reflected in the } x\\text{-axis}')
-      : h && k ? `\\text{translated ${lr(h)} } ${Math.abs(h)} \\text{ and ${ud(k)} } ${Math.abs(k)}`
-        : h ? `\\text{translated ${lr(h)} } ${Math.abs(h)}` : `\\text{translated ${ud(k)} } ${Math.abs(k)}`;
+  const moved = h && k ? `\\text{translated ${lr(h)} } ${Math.abs(h)} \\text{ and ${ud(k)} } ${Math.abs(k)}`
+    : h ? `\\text{translated ${lr(h)} } ${Math.abs(h)}` : k ? `\\text{translated ${ud(k)} } ${Math.abs(k)}` : '';
+  const factor = a === 0.5 ? '\\frac{1}{2}' : String(Math.abs(a));
+  const say = Math.abs(a) !== 1
+    ? `\\text{stretched from the } x\\text{-axis, scale factor } ${factor}${a < 0 ? '\\text{, and reflected in it}' : ''}${k ? `\\text{, then translated ${ud(k)} } ${Math.abs(k)}` : ''}`
+    : a === -1 ? (h || k ? `\\text{reflected in the } x\\text{-axis, then } ${moved}` : '\\text{reflected in the } x\\text{-axis}')
+      : moved;
   must(lines(q.workingOut).join('|') === [`\\text{vertex } (${p}, ${qq}) \\to (${gp}, ${gq})`, say, q.answer].join('|'), 'working: the vertex moves, how, then g');
-  const kind = a === 2 ? 'stretch' : a === -1 ? (k ? 'reflect and translate' : 'reflect') : h && k ? 'translate both ways' : h ? 'translate across' : 'translate up or down';
+  return { a, h, k };
+}
+
+export function checkTransforming(q, band) {
+  const rule = {
+    foundation: (a, h, k) => a === 1 && (h === 0) !== (k === 0),
+    core: (a, h, k) => (a === 1 && h !== 0 && k !== 0) || (a === -1 && h === 0 && k === 0),
+    stretch: (a, h, k) => a === -1 && (h !== 0 || k !== 0),
+  }[band];
+  const { a, h, k } = checkMove(q, band, 'transforming-graphs', rule, true);
+  const kind = a === -1 ? (h || k ? `reflect and translate ${h && k ? 'both ways' : h ? 'across' : 'up or down'}` : 'reflect')
+    : h && k ? 'translate both ways' : h ? 'translate across' : 'translate up or down';
   return { kind };
+}
+
+export function checkStretching(q, band) {
+  const rule = {
+    foundation: (a, h, k) => [2, 3].includes(a) && h === 0 && k === 0,
+    core: (a, h, k) => [0.5, -2].includes(a) && h === 0 && k === 0,
+    stretch: (a, h, k) => [2, 0.5, -2].includes(a) && h === 0 && k !== 0,
+  }[band];
+  const { a } = checkMove(q, band, 'stretching-graphs', rule, false);
+  return { kind: `scale factor ${a}` };
 }
 
 /* ------------------------------------------------------------ cubic graphs */

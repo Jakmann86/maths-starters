@@ -7,12 +7,13 @@
 
 import { describe, expect, it } from 'vitest';
 import { BANDS, sample, report, mutants, generic, bandMove } from '../harness.check';
-import { checkTransforming, checkCubic, checkTangent, checkExponential } from './functionGraphGenerators.check';
+import { checkTransforming, checkStretching, checkCubic, checkTangent, checkExponential } from './functionGraphGenerators.check';
 import { getSkill, skillsInTopic } from '../../curriculum/skills';
 
 const N = 6000;
 const CHECKS = {
   'transforming-graphs': checkTransforming,
+  'stretching-graphs': checkStretching,
   'cubic-graphs': checkCubic,
   'tangent-gradient': checkTangent,
   'exponential-graphs': checkExponential,
@@ -22,8 +23,13 @@ const check = (q, band) => CHECKS[q.metadata?.topic]?.(q, band) ?? (() => { thro
 const KINDS = {
   'transforming-graphs': {
     foundation: ['translate across', 'translate up or down'],
-    core: ['reflect', 'stretch'],
-    stretch: ['reflect and translate', 'translate both ways'],
+    core: ['reflect', 'translate both ways'],
+    stretch: ['reflect and translate across', 'reflect and translate both ways', 'reflect and translate up or down'],
+  },
+  'stretching-graphs': {
+    foundation: ['scale factor 2', 'scale factor 3'],
+    core: ['scale factor -2', 'scale factor 0.5'],
+    stretch: ['scale factor -2', 'scale factor 0.5', 'scale factor 2'],
   },
   'cubic-graphs': { foundation: ['root at 0', 'three roots'], core: ['repeated root'], stretch: ['a half', 'a of 1', 'a of 2'] },
   'tangent-gradient': { foundation: ['positive'], core: ['a half', 'negative'], stretch: ['a half', 'whole'] },
@@ -33,8 +39,13 @@ const KINDS = {
 // Distinct questions in 6,000. Graphs read off a grid have small pools by
 // nature: everything has to sit on a gridline crossing inside a window you
 // can count squares in. A parabola and one translation of it is a few
-// hundred; reflecting or stretching it adds no number at all, so Core
-// transforming is the vertex alone, about 30. Reading k and c off an
+// hundred, and marking each vertex with its coordinates costs most of that:
+// the dot must sit off the axis numbers, and the coordinates clear of the
+// numbers, the curves and each other. One translation is about 95 (it was
+// about 230 unmarked), two at once or a reflection about 700, a reflection
+// and a translation about 450. A stretch keeps the vertex's x and so adds little: Foundation
+// and Core stretching are the vertex and the factor alone, 45 and 25, every
+// one of them seen. Reading k and c off an
 // exponential is base, k and c, with the y-intercept kept off the origin: 50
 // in all, every one of them seen. A cubic
 // with three roots from -5 to 5 has exactly 165, all seen; with a repeated
@@ -42,7 +53,8 @@ const KINDS = {
 // its graph needs its y-intercept on a grid short enough to read, within 5,
 // and that keeps its roots small: 63 in all, every one of them seen.
 const FLOOR = {
-  'transforming-graphs': { foundation: 150, core: 25, stretch: 250 },
+  'transforming-graphs': { foundation: 85, core: 650, stretch: 400 },
+  'stretching-graphs': { foundation: 45, core: 25, stretch: 360 },
   'cubic-graphs': { foundation: 165, core: 280, stretch: 63 },
   'tangent-gradient': { foundation: 40, core: 100, stretch: 150 },
   'exponential-graphs': { foundation: 300, core: 250, stretch: 50 },
@@ -80,6 +92,21 @@ describe('graphs of functions', () => {
       'a point moved': (q) => { const p = q.visualization?.points?.at(-1); if (!p) return false; p.y += 1; },
       'the tangent tilted': (q) => { const l = q.visualization?.lines?.[0]; if (!l || l.dashed) return false; l.m += 1; },
       'the asymptote moved': (q) => { const l = q.visualization?.lines?.[0]; if (!l?.dashed) return false; l.c += 1; },
+      'the vertex labels swapped': (q) => {
+        const ps = q.visualization?.points;
+        if (ps?.length !== 2 || !ps[0].small) return false;
+        [ps[0].label, ps[1].label] = [ps[1].label, ps[0].label];
+      },
+      'a vertex label misread': (q) => {
+        const p = q.visualization?.points?.[0];
+        if (!p?.small) return false;
+        p.label = p.label.replace(/\d/, (d) => String((Number(d) + 1) % 10));
+      },
+      'a vertex label at text size': (q) => {
+        const p = q.visualization?.points?.[1];
+        if (!p?.small) return false;
+        delete p.small;
+      },
       'f and g swapped': (q) => {
         const cs = q.visualization?.curves;
         if (cs?.length !== 2) return false;

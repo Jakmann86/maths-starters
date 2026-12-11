@@ -311,6 +311,14 @@ export const skills = {
     generate: (opts) => fgraphs.generateTransformingGraphs(opts),
     difficulties: ['foundation', 'core', 'stretch'],
   },
+  // Stretches are not on the 0607 syllabus (translations are; the user
+  // keeps reflections with them): kept for other courses.
+  'stretching-graphs': {
+    label: 'Stretching graphs',
+    topic: 'Beyond IGCSE',
+    generate: (opts) => fgraphs.generateStretchingGraphs(opts),
+    difficulties: ['foundation', 'core', 'stretch'],
+  },
   'cubic-graphs': {
     label: 'Graphs of cubics',
     topic: 'Graphs of functions',

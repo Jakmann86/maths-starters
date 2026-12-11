@@ -141,7 +141,7 @@
     { "id": "20C", "ch": 20, "unit": "Transformation geometry", "lesson": "Reflections", "page": 406, "skills": ["reflection", "describe-transformation"], "status": "ready" },
     { "id": "20D", "ch": 20, "unit": "Transformation geometry", "lesson": "Enlargements and reductions", "page": 408, "skills": ["enlargement", "describe-transformation"], "status": "ready" },
     { "id": "20E", "ch": 20, "unit": "Transformation geometry", "lesson": "Stretches", "page": 410, "skills": [], "status": "todo" },
-    { "id": "20F", "ch": 20, "unit": "Transformation geometry", "lesson": "Transforming functions", "page": 413, "skills": ["transforming-graphs"], "status": "ready" },
+    { "id": "20F", "ch": 20, "unit": "Transformation geometry", "lesson": "Transforming functions", "page": 413, "skills": ["transforming-graphs", "stretching-graphs"], "status": "ready" },
     { "id": "20G", "ch": 20, "unit": "Transformation geometry", "lesson": "The inverse of a transformation", "page": 416, "skills": [], "status": "todo" },
     { "id": "20H", "ch": 20, "unit": "Transformation geometry", "lesson": "Combinations of transformations", "page": 417, "skills": [], "status": "todo" },
 

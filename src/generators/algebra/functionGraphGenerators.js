@@ -1,6 +1,7 @@
 // Graphs of functions — Haese 20F, 23A, 23D and 28B.
 //
 //   transforming-graphs   20F  g(x) in terms of f(x), from both graphs
+//   stretching-graphs     20F  the same, by a stretch (Beyond IGCSE)
 //   cubic-graphs          23A  a cubic's intercepts, and its equation
 //   tangent-gradient      23D  the gradient of a curve, from its tangent
 //   exponential-graphs    28B  values, then the equation from a graph
@@ -36,26 +37,112 @@ function windowFor(xs, ys, min = 6) {
 
 /* ------------------------------------------------ 20F transforming graphs */
 //   Foundation  a translation one way: f(x) + k, or f(x - h)
-//   Core        a reflection in the x-axis, -f(x), or a stretch, 2f(x)
-//   Stretch     two at once: f(x - h) + k, or -f(x) + k
+//   Core        a translation both ways, f(x - h) + k, or a reflection in
+//               the x-axis, -f(x)
+//   Stretch     a reflection and a translation: -f(x) + k, or -f(x - h)
+//
+// stretching-graphs (Beyond IGCSE: the 0607 syllabus has translations, and
+// the user keeps reflections with them; stretches are for other courses)
+//   Foundation  a stretch from the x-axis, 2f(x) or 3f(x)
+//   Core        a stretch by a half, or by 2 with a reflection, -2f(x)
+//   Stretch     a stretch and a translation, af(x) + k
 //
 // f is a parabola (x - p)^2 + q, drawn in ink and labelled f; g, its image,
-// is drawn in the slot colour and labelled g. A parabola is symmetric, so
-// f(-x) would be a translation of it and is left out: every g here has one
-// right answer.
+// is drawn in the slot colour and labelled g. Each vertex is marked with its
+// coordinates, so a class that cannot count squares can still read the
+// move. A parabola is symmetric, so f(-x) would be a translation of it and
+// is left out, as are stretches parallel to the x-axis (f(2x) is also
+// 4f(x - h) + k): every g here has one right answer.
 
 /** a(x - h)^2 + k as { a, b, c }. */
 const parabola = (a, h, k) => ({ a, b: -2 * a * h, c: a * h * h + k });
+
+// Widths, in ems, of the characters in a coordinate label, set in KaTeX_Main.
+const EM = { '(': 0.39, ')': 0.39, '−': 0.78, ',': 0.28, ' ': 0.25 };
+const textEm = (t) => [...t].reduce((w, ch) => w + (EM[ch] ?? 0.5), 0);
+
+/**
+ * The coordinate grid's lettering in a window, in grid squares, mirroring
+ * Figure.jsx: 26 units a square, padded 34 / 32 / 24 / 30; scaled into a
+ * 696 x 309 box; numbers at the larger of 16 a ten-square window and the
+ * 20px label floor, every square while a square shows 34px or more, every
+ * other square after. A vertex's coordinates are the size of a number
+ * (a point with `small: true`).
+ */
+function lettering([x0, x1, y0, y1]) {
+  const [sx, sy] = [x1 - x0, y1 - y0];
+  const zoom = Math.max(1, Math.max(sx, sy) / 10);
+  const fit = Math.min(696 / (sx * 26 + 66), 309 / (sy * 26 + 54));
+  const num = Math.max(16 * zoom, 20.1 / fit);
+  return { num: num / 26, label: num / 26, step: 26 * fit >= 34 ? 1 : 2 };
+}
+
+/** Where the axis numbers sit, as boxes in grid squares. */
+function numberBoxes(win) {
+  const [x0, x1, y0, y1] = win;
+  const { num, step } = lettering(win);
+  const out = [];
+  const width = (n) => textEm(String(n).replace('-', '−')) * num;
+  for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) {
+    if (x) out.push({ x0: x - width(x) / 2, x1: x + width(x) / 2, y0: -(3 / 26 + num), y1: -(3 / 26 + 0.25 * num) });
+  }
+  for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) {
+    if (y) out.push({ x0: -6 / 26 - width(y), x1: -6 / 26, y0: y - 0.36 * num, y1: y + 0.36 * num });
+  }
+  return out;
+}
+
+/**
+ * The box a vertex's coordinates take, in grid units, for a `labelDir`
+ * [ux, uy] as Figure.jsx draws it: under a vertex that is a minimum, over
+ * one that is a maximum, where the curve leaves room; centred on it (ux 0)
+ * or off to one side from a corner (ux ±1).
+ */
+function vertexBox(win, [h, k], [ux, uy]) {
+  const em = lettering(win).label;
+  const w = textEm(ptLabel(h, k)) * em, u = 26;
+  // Top and bottom of the text below its baseline: brackets reach 0.75 em
+  // up and 0.25 em down.
+  const base = ux === 0 ? (uy < 0 ? 12 + 0.72 * em * u : -12 - 0.22 * em * u) : -uy * 11 + 6;
+  const [top, bottom] = [base - 0.75 * em * u, base + 0.25 * em * u];
+  const [x0, x1] = ux === 0 ? [h - w / 2, h + w / 2] : ux > 0 ? [h + 11 / u, h + 11 / u + w] : [h - 11 / u - w, h - 11 / u];
+  return { x0, x1, y0: k - bottom / u, y1: k - top / u, dir: [ux, uy] };
+}
+
+/** Space between two boxes, in grid squares: negative where they overlap. */
+const between = (a, b) => Math.max(b.x0 - a.x1, a.x0 - b.x1, b.y0 - a.y1, a.y0 - b.y1);
+
+/**
+ * How far a box is from everything it could be misread against, in grid
+ * units (negative is a clash): the edge of the grid, the axis numbers, the
+ * curves, and the other boxes. It may cross an axis or a gridline: the
+ * label is haloed in the ground colour (Figure.jsx).
+ */
+function boxSlack(box, win, curves, others) {
+  const [x0, x1, y0, y1] = win;
+  const quad = ([a, h, k], x) => a * (x - h) ** 2 + k;
+  const gaps = [box.x0 - x0 - 0.2, x1 - box.x1 - 0.2, box.y0 - y0 - 0.2, y1 - box.y1 - 0.2];
+  numberBoxes(win).forEach((n) => gaps.push(between(box, n) - 0.25));
+  curves.forEach((c) => {
+    for (let x = box.x0; x <= box.x1 + 1e-9; x += 0.1) {
+      const y = quad(c, x);
+      gaps.push(Math.max(box.y0 - y, y - box.y1) - 0.15);
+    }
+  });
+  others.forEach((o) => gaps.push(between(box, o) - 0.3));
+  return Math.min(...gaps);
+}
 
 /**
  * Where to write f and g. Each label goes beside one arm of its parabola,
  * 0.6 out from a point a little way up (or down) it from the vertex. Of the
  * ways to choose an arm and a height for each, the one whose labels sit
  * furthest from everything they could be misread against: the other label,
- * the other curve, the axes and their numbers, and the edge of the grid.
- * Null when none is clear, and the question is drawn again.
+ * the other curve, the axes and their numbers, the vertices' coordinates
+ * (`boxes`), and the edge of the grid. Null when none is clear, and the
+ * question is drawn again.
  */
-function labelSpots([x0, x1, y0, y1], curves) {
+function labelSpots([x0, x1, y0, y1], curves, boxes = []) {
   const quad = ([a, h, k], x) => a * (x - h) ** 2 + k;
   const options = ([a, h, k]) => [2.25, 1.5, 3].flatMap((rise) => [-1, 1].map((side) => {
     const dx = Math.sqrt(rise / Math.abs(a));
@@ -63,12 +150,18 @@ function labelSpots([x0, x1, y0, y1], curves) {
   }));
   // Slack, in grid units, between a label and what it must keep clear of:
   // negative is a clash.
-  const slack = ([x, y], other) => Math.min(
-    Math.abs(y - quad(other, x)) - 0.6,
-    x > 0 ? x - 0.5 : -x - 0.9, // the y-axis, its numbers to its left
-    y > 0 ? y - 0.45 : -y - 1, // the x-axis, its numbers below
-    x - x0 - 0.3, x1 - x - 0.3, y - y0 - 0.4, y1 - y - 0.4,
-  );
+  // A letter's own box, about half a square wide and two-thirds tall.
+  const numbers = numberBoxes([x0, x1, y0, y1]);
+  const slack = ([x, y], other) => {
+    const me = { x0: x - 0.3, x1: x + 0.3, y0: y - 0.35, y1: y + 0.35 };
+    return Math.min(
+      Math.abs(y - quad(other, x)) - 0.6,
+      Math.abs(x) - 0.45, Math.abs(y) - 0.45, // off the axes themselves
+      x - x0 - 0.3, x1 - x - 0.3, y - y0 - 0.4, y1 - y - 0.4,
+      ...numbers.map((n) => between(me, n) - 0.15),
+      ...boxes.map((b) => between(me, b) - 0.3),
+    );
+  };
   let best = null;
   options(curves[0]).forEach((s0) => options(curves[1]).forEach((s1) => {
     const worst = Math.min(slack(s0, curves[1]), slack(s1, curves[0]), Math.hypot(s0[0] - s1[0], s0[1] - s1[1]) - 1.2);
@@ -77,57 +170,108 @@ function labelSpots([x0, x1, y0, y1], curves) {
   return best && best.spots;
 }
 
+const scale = (a) => (a === 0.5 ? '\\frac{1}{2}' : a === -0.5 ? '-\\frac{1}{2}' : a === -1 ? '-' : a === 1 ? '' : String(a));
+const scaleWords = (a) => (a === 0.5 ? '\\frac{1}{2}' : String(Math.abs(a)));
+
+/**
+ * g(x) = a·f(x - h) + k drawn against f(x) = (x - p)^2 + q, with both
+ * vertices marked. Null when the two do not fit a countable window with
+ * every label clear, and the question is drawn again.
+ */
+function transformQuestion({ topic, difficulty, p, q, a, h, k, say, marked = true }) {
+  const [gp, gq] = [p + h, a * q + k];
+  // The vertices apart, so the two curves are told apart.
+  if (Math.hypot(gp - p, gq - q) < 2) return null;
+  // Room for each curve's arms to rise 3, and for its vertex's coordinates
+  // on the other side of it.
+  const s = Math.sign(a);
+  const ys = [q, q + 3, q - 1.6, gq, gq + 3 * s, gq - 1.6 * s];
+  const win = windowFor([p - 2.5, p + 2.5, gp - 2.5, gp + 2.5], ys);
+  if (win[1] - win[0] > 12 || win[3] - win[2] > 12) return null;
+  const curves = [[1, p, q], [a, gp, gq]];
+  // A vertex's dot never sits on an axis number.
+  const dots = curves.map(([, x, y]) => ({ x0: x - 0.25, x1: x + 0.25, y0: y - 0.25, y1: y + 0.25 }));
+  const numbers = numberBoxes(win);
+  if (marked && dots.some((d) => numbers.some((n) => between(d, n) < 0.05))) return null;
+  // Each vertex's coordinates outside its curve, centred on it or off to
+  // either side, or centred inside the cup where the curve has opened wide
+  // enough: of the sixteen ways, the one furthest from everything else.
+  const ways = ([ca, x, y]) => {
+    const out = ca > 0 ? -1 : 1;
+    return [[0, out], [-1, out], [1, out], [0, -out]].map((d) => vertexBox(win, [x, y], d));
+  };
+  let boxes = null, most = 0;
+  ways(curves[0]).forEach((b0) => ways(curves[1]).forEach((b1) => {
+    const worst = Math.min(boxSlack(b0, win, curves, [b1, dots[1]]), boxSlack(b1, win, curves, [b0, dots[0]]));
+    if (worst >= most) { most = worst; boxes = [b0, b1]; }
+  }));
+  if (marked && !boxes) return null;
+  const spot = labelSpots(win, curves, marked ? boxes : []);
+  if (!spot) return null;
+  const inside = (h === 0 ? 'x' : `x ${signed(-h)}`);
+  const answer = `g(x) = ${scale(a)}f(${inside})${k ? ` ${signed(k)}` : ''}`;
+  return {
+    instruction: 'Write g(x) in terms of f(x)',
+    answer,
+    workingOut: [`\\text{vertex } ${pt(p, q)} \\to ${pt(gp, gq)}`, say, answer].join(NL),
+    visualization: {
+      type: 'coordinate-grid', window: win,
+      curves: [
+        { ...parabola(1, p, q), ink: true, label: 'f', labelAt: spot[0] },
+        { ...parabola(a, gp, gq), label: 'g', labelAt: spot[1] },
+      ],
+      // Each vertex marked with its coordinates.
+      ...(marked ? { points: curves.map(([, x, y], i) => ({ x, y, label: ptLabel(x, y), labelDir: boxes[i].dir, small: true })) } : {}),
+    },
+    metadata: { topic, difficulty },
+  };
+}
+
+const lr = (v) => (v > 0 ? 'right' : 'left'), ud = (v) => (v > 0 ? 'up' : 'down');
+/** How a translation moves the graph, in words: across, up, or both. */
+const moved = (h, k) => (h && k
+  ? `\\text{translated ${lr(h)} } ${Math.abs(h)} \\text{ and ${ud(k)} } ${Math.abs(k)}`
+  : h ? `\\text{translated ${lr(h)} } ${Math.abs(h)}` : `\\text{translated ${ud(k)} } ${Math.abs(k)}`);
+
 export const generateTransformingGraphs = (options = {}) => {
   const { difficulty = 'core' } = options;
-  const topic = 'transforming-graphs';
   for (;;) {
-    const p = _.random(-2, 2), q = _.random(-3, 1);
-    let kind, h = 0, k = 0, a = 1;
+    // Vertices off the y-axis as often as on it, so their coordinates have
+    // room clear of its numbers.
+    const p = _.random(-3, 3), q = _.random(-4, 2);
+    let h = 0, k = 0, a = 1, say;
     if (difficulty === 'foundation') {
-      kind = _.sample(['up', 'across']);
-      if (kind === 'up') k = nonZero(-4, 4); else h = nonZero(-3, 3);
+      if (_.sample(['up', 'across']) === 'up') k = nonZero(-4, 4); else h = nonZero(-3, 3);
+      say = moved(h, k);
     } else if (difficulty === 'core') {
-      kind = _.sample(['reflect', 'stretch']);
-      a = kind === 'reflect' ? -1 : 2;
+      if (_.sample(['both', 'reflect']) === 'both') { h = nonZero(-3, 3); k = nonZero(-4, 4); say = moved(h, k); } else { a = -1; say = '\\text{reflected in the } x\\text{-axis}'; }
     } else {
-      kind = _.sample(['both', 'reflect-up']);
-      if (kind === 'both') { h = nonZero(-3, 3); k = nonZero(-4, 4); } else { a = -1; k = nonZero(-4, 4); }
+      a = -1;
+      const kind = _.sample(['up', 'across', 'both']);
+      if (kind !== 'across') k = nonZero(-4, 4);
+      if (kind !== 'up') h = nonZero(-3, 3);
+      say = `\\text{reflected in the } x\\text{-axis, then } ${moved(h, k)}`;
     }
-    // g(x) = a·f(x - h) + k, so its vertex is (p + h, a·q + k).
-    const [gp, gq] = [p + h, a * q + k];
-    const ys = [q, q + 4, gq, gq + 4 * a];
-    const win = windowFor([p - 2, p + 2, gp - 2, gp + 2], ys);
-    if (win[1] - win[0] > 12 || win[3] - win[2] > 12) continue;
-    // The two vertices apart, so the two curves are told apart.
-    if (Math.hypot(gp - p, gq - q) < 2) continue;
-    const inside = (h === 0 ? 'x' : `x ${signed(-h)}`);
-    const body = `${a === -1 ? '-' : a === 2 ? '2' : ''}f(${inside})${k ? ` ${signed(k)}` : ''}`;
-    const answer = `g(x) = ${body}`;
-    const say = {
-      up: `\\text{translated ${k > 0 ? 'up' : 'down'} } ${Math.abs(k)}`,
-      across: `\\text{translated ${h > 0 ? 'right' : 'left'} } ${Math.abs(h)}`,
-      reflect: '\\text{reflected in the } x\\text{-axis}',
-      stretch: '\\text{stretched from the } x\\text{-axis, scale factor } 2',
-      both: `\\text{translated ${h > 0 ? 'right' : 'left'} } ${Math.abs(h)} \\text{ and ${k > 0 ? 'up' : 'down'} } ${Math.abs(k)}`,
-      'reflect-up': `\\text{reflected in the } x\\text{-axis, then translated ${k > 0 ? 'up' : 'down'} } ${Math.abs(k)}`,
-    }[kind];
-    const f = parabola(1, p, q);
-    const g = parabola(a, gp, gq);
-    const spot = labelSpots(win, [[1, p, q], [a, gp, gq]]);
-    if (!spot) continue;
-    return {
-      instruction: 'Write g(x) in terms of f(x)',
-      answer,
-      workingOut: [`\\text{vertex } ${pt(p, q)} \\to ${pt(gp, gq)}`, say, answer].join(NL),
-      visualization: {
-        type: 'coordinate-grid', window: win,
-        curves: [
-          { ...f, ink: true, label: 'f', labelAt: spot[0] },
-          { ...g, label: 'g', labelAt: spot[1] },
-        ],
-      },
-      metadata: { topic, difficulty },
-    };
+    const out = transformQuestion({ topic: 'transforming-graphs', difficulty, p, q, a, h, k, say });
+    if (out) return out;
+  }
+};
+
+export const generateStretchingGraphs = (options = {}) => {
+  const { difficulty = 'core' } = options;
+  for (;;) {
+    // q up to 4 either way, so a half of it still moves the vertex 2.
+    const p = _.random(-2, 2), q = _.random(-4, 4);
+    const a = { foundation: _.sample([2, 3]), core: _.sample([0.5, -2]), stretch: _.sample([2, 0.5, -2]) }[difficulty];
+    const k = difficulty === 'stretch' ? nonZero(-4, 4) : 0;
+    // g's vertex on a gridline crossing.
+    if (!Number.isInteger(a * q)) continue;
+    const stretch = `\\text{stretched from the } x\\text{-axis, scale factor } ${scaleWords(a)}${a < 0 ? '\\text{, and reflected in it}' : ''}`;
+    const say = k ? `${stretch}\\text{, then translated ${ud(k)} } ${Math.abs(k)}` : stretch;
+    // Unmarked: a stretch keeps the vertices one above the other, and the
+    // coordinates of one land on the other curve.
+    const out = transformQuestion({ topic: 'stretching-graphs', difficulty, p, q, a, h: 0, k, say, marked: false });
+    if (out) return out;
   }
 };
 
