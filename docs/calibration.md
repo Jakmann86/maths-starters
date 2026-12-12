@@ -842,7 +842,7 @@ round to the nearest whole one and never fall close to a half.
 IGCSE 0607 E1.10. Ratio has no chapter of its own in Haese; it is in the
 assumed knowledge (F.1–F.5). Its four skills open the topic Ratio and
 proportion, which used to be Variation, ahead of direct and inverse
-variation (30A–B), so ↻ runs from ratio into variation.
+variation (30A–B), so › runs from ratio into variation.
 
 **Simplifying ratios** — F.1–F.2. Foundation: whole numbers with a common
 factor, two or three parts. Core: two quantities in different units, put in

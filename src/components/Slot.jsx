@@ -66,7 +66,16 @@ function Failed() {
   );
 }
 
-export default function Slot({ label, colorVar, data, revealed, onRegenSame, onRegen, onSwap }) {
+// ‹ and ›, drawn to lucide's ChevronLeft and ChevronRight (24-unit box,
+// 2-unit round stroke), inline so as not to add a dependency for two icons:
+// a chevron, unlike the ⇄ topic swap, points one way along the topic.
+const Chevron = ({ back }) => (
+  <svg className="slot-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={back ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} />
+  </svg>
+);
+
+export default function Slot({ label, colorVar, data, revealed, place, onRegenSame, onPrev, onNext, onSwap }) {
   const { topic } = data;
 
   return (
@@ -75,7 +84,10 @@ export default function Slot({ label, colorVar, data, revealed, onRegenSame, onR
 
       <div className="slot-eyebrow-row">
         <span className="slot-eyebrow">{label}</span>
-        <span className="slot-topic">{topic}</span>
+        {/* The skill's name gives way first, with an ellipsis: its place in
+            the topic and the buttons never wrap or move off the row. */}
+        <span className="slot-topic" title={topic}>{topic}</span>
+        {place && <span className="slot-place">{place.n} of {place.of}</span>}
         <span className="slot-spacer" />
         <span className="slot-actions">
           <button
@@ -90,11 +102,20 @@ export default function Slot({ label, colorVar, data, revealed, onRegenSame, onR
           <button
             type="button"
             className="slot-action-btn"
-            title="New question type, same topic"
-            aria-label="New question type, same topic"
-            onClick={onRegen}
+            title="Previous skill"
+            aria-label="Previous skill"
+            onClick={onPrev}
           >
-            ↻
+            <Chevron back />
+          </button>
+          <button
+            type="button"
+            className="slot-action-btn"
+            title="Next skill"
+            aria-label="Next skill"
+            onClick={onNext}
+          >
+            <Chevron />
           </button>
           <button
             type="button"

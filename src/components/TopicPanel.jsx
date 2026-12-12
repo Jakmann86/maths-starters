@@ -12,7 +12,7 @@ import './TopicPanel.css';
 //
 // Tapping a tile adds its topic to the pool or takes it out, and the sheet
 // stays open. A strand's heading chooses or clears the whole strand. The +
-// on a tile opens a card listing the topic's skills, in the order ↻ cycles
+// on a tile opens a card listing the topic's skills, in the order › steps through
 // through them; it does not change the selection.
 //
 // The search box dims every tile that does not match, in place, so nothing

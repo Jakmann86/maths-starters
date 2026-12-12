@@ -13,16 +13,18 @@ choice is the topic, not the individual skill — there are a couple of dozen
 topics against well over a hundred skills, and a teacher thinks "we did
 Pythagoras this week".
 
-Every box has three buttons:
+Every box has four buttons, and its eyebrow shows the skill's place in the
+topic ("3 of 7"):
 
 | Button | Action |
 |--------|--------|
 | # | Same skill, fresh numbers |
-| ↻ | Next skill within the same topic, cycling in catalogue order |
+| ‹ | Previous skill within the same topic, cycling in catalogue order |
+| › | Next skill within the same topic, cycling in catalogue order |
 | ⇄ | Swap this box to a different topic from the pool |
 
 A fresh draw ("New questions", or ⇄) always opens a topic on its first skill in
-catalogue order; the others are reached with ↻. That is deliberate: a long
+catalogue order; the others are reached with › and ‹. That is deliberate: a long
 topic such as Sequences takes several presses to reach its later skills,
 which is the price of the teacher choosing topics rather than skills.
 
@@ -171,7 +173,7 @@ the figure as a dimension label. Follow that split.
   No functions, ever. Must survive `JSON.parse(JSON.stringify(scheme))`.
 
 Every catalogue entry carries a `topic`. The topic is what the teacher picks
-and what ↻ cycles within, so entries sharing a topic must be genuinely
+and what › and ‹ cycle within, so entries sharing a topic must be genuinely
 interchangeable within a lesson — and must sit in a sensible order, since
 that order is the cycle order.
 
@@ -304,7 +306,8 @@ Metric units. IGCSE/GCSE grade descriptors.
 - **The size minimums are for what students read**: instruction, question,
   figure and answer. Minimum body text 18px; question text larger.
 - **Teacher-facing parts keep their current sizes**: the header, each box's
-  eyebrow (topic and skill name) and the `#` `↻` `⇄` buttons. The teacher
+  eyebrow (topic, skill name and its place in the topic) and the `#` `‹`
+  `›` `⇄` buttons. The teacher
   stands at the board and the class doesn't need to read them. Buttons are
   34px, not 44px, and that is deliberate — don't enlarge them. Assume a
   finger, not a mouse: controls are always visible, never hover-revealed.
