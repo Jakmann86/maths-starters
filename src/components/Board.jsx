@@ -4,7 +4,7 @@ import Slot from './Slot.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import TopicPanel from './TopicPanel.jsx';
 import PrintSheet from '../print/PrintSheet.jsx';
-import { skillsInTopic, nextSkillInTopic, everydayTopics } from '../curriculum/skills.js';
+import { skillsInTopic, nextSkillInTopic, prevSkillInTopic, everydayTopics } from '../curriculum/skills.js';
 import { loadPool, savePool, togglePool, setPoolTopics, drawBoxTopics, pickSwapTopic } from '../curriculum/topicPool.js';
 import { preloadKatex } from '../lib/katexLoader.js';
 import { boxView } from '../lib/safeGenerate.js';
@@ -38,6 +38,14 @@ function drawBoxes(pool, diff) {
 // Re-rolls every box's question at the given difficulty without touching
 // topic or skill selection — used by the difficulty stepper (fresh numbers
 // at the new band, same skills).
+/** A box's skill's place in its topic, for the eyebrow's "n of N". */
+function placeInTopic(box) {
+  if (!box) return null;
+  const ids = skillsInTopic(box.topic);
+  const n = ids.indexOf(box.skillId) + 1;
+  return n ? { n, of: ids.length } : null;
+}
+
 function refreshBoxes(boxes, diff) {
   return boxes.map((b, i) => ({ ...b, data: slotData(b.skillId, bandFor(diff, i)) }));
 }
@@ -81,9 +89,11 @@ export default function Board() {
     setState((s) => ({ ...s, revealed: false, boxes: fresh }));
   }, [pool, diff]);
 
-  const regenOne = (i) => {
+  // › and ‹: the next or previous skill in the box's topic, in catalogue
+  // order, wrapping at either end.
+  const stepSkill = (i, step) => {
     const { topic, skillId: current } = boxes[i];
-    const skillId = nextSkillInTopic(topic, current);
+    const skillId = (step > 0 ? nextSkillInTopic : prevSkillInTopic)(topic, current);
     setBox(i, { topic, skillId, data: slotData(skillId, bandFor(diff, i)) });
   };
 
@@ -224,8 +234,10 @@ export default function Board() {
             colorVar={colorVar}
             data={boxes[i]?.data || { topic: '—', instr: '', q: '', a: '' }}
             revealed={revealed}
+            place={placeInTopic(boxes[i])}
             onRegenSame={() => regenSame(i)}
-            onRegen={() => regenOne(i)}
+            onPrev={() => stepSkill(i, -1)}
+            onNext={() => stepSkill(i, 1)}
             onSwap={() => swapOne(i)}
           />
         ))}

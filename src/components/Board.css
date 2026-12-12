@@ -280,6 +280,15 @@
   display: flex;
   align-items: baseline;
   gap: 14px;
+  min-width: 0;
+}
+
+/* The topic, its place and the buttons keep their size; only the skill's
+   name shrinks, to an ellipsis. */
+.slot-eyebrow,
+.slot-place,
+.slot-actions {
+  flex: none;
 }
 
 .slot-eyebrow {
@@ -291,8 +300,19 @@
 }
 
 .slot-topic {
+  min-width: 0;
+  overflow: hidden;
   font-size: 14px;
   color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.slot-place {
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .slot-spacer {
@@ -312,6 +332,11 @@
   color: var(--muted);
   font-size: 15px;
   cursor: pointer;
+}
+
+.slot-chevron {
+  display: block;
+  margin: auto;
 }
 
 .slot-action-btn:hover {

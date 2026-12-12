@@ -2,7 +2,7 @@
 //
 // Haese Chapter 25 A (introduction to probability) and F (theoretical
 // probability): one draw, one event. The skill ahead of `tree-diagrams` in
-// the Probability topic, so ↻ steps from one draw to two.
+// the Probability topic, so › steps from one draw to two.
 //
 //   foundation  one outcome: one colour from a bag of three, read as its
 //               count over the total; or the missing entry in a spinner's

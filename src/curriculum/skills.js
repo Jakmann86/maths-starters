@@ -620,7 +620,7 @@ export const skills = {
   },
 
   // --- Haese 4: angle problem solving (two-theorem chains) ---
-  // Last in 'Angle facts': it chains the facts above, so it is where ↻
+  // Last in 'Angle facts': it chains the facts above, so it is where ›
   // arrives once the single-fact skills have been seen.
   'angles-problem-solving': {
     label: 'Angle problem solving',
@@ -1617,7 +1617,7 @@ export const skills = {
   },
 
   // --- Haese 25A, 25F: one draw ---
-  // Ahead of tree-diagrams in the same topic, so ↻ steps from one draw to two.
+  // Ahead of tree-diagrams in the same topic, so › steps from one draw to two.
   'simple-probability': {
     label: 'Simple probability',
     topic: 'Probability',
@@ -1963,14 +1963,30 @@ export const everydayTopics = () => topics().filter((t) => !OPT_IN.includes(t));
 export const skillsInTopic = (topicName) => skillIds.filter((id) => skills[id].topic === topicName);
 
 /**
+ * One step through a list of skill ids, `step` places on (1 forward, -1
+ * back), wrapping at either end. A `current` not in the list (unknown, null
+ * or missing) gives the first; a one-skill list gives itself; an empty list
+ * gives null. Shared by nextSkillInTopic and prevSkillInTopic, and tested on
+ * its own, since the catalogue holds no one-skill topic to test them with.
+ */
+export const stepThrough = (ids, current, step) => {
+  if (ids.length === 0) return null;
+  const index = ids.indexOf(current);
+  if (index === -1) return ids[0];
+  return ids[(((index + step) % ids.length) + ids.length) % ids.length];
+};
+
+/**
  * The next skill id within a topic, cycling back to the first after the
  * last. An unknown/null/missing `currentSkillId` (or one not in the topic)
  * returns the topic's first skill. A single-skill topic returns itself.
  */
-export const nextSkillInTopic = (topicName, currentSkillId) => {
-  const ids = skillsInTopic(topicName);
-  if (ids.length === 0) return null;
-  const index = ids.indexOf(currentSkillId);
-  if (index === -1) return ids[0];
-  return ids[(index + 1) % ids.length];
-};
+export const nextSkillInTopic = (topicName, currentSkillId) => stepThrough(skillsInTopic(topicName), currentSkillId, 1);
+
+/**
+ * The mirror of nextSkillInTopic: the previous skill id within a topic,
+ * cycling from the first back to the last. An unknown/null/missing
+ * `currentSkillId` returns the topic's first skill, as next does. A
+ * single-skill topic returns itself.
+ */
+export const prevSkillInTopic = (topicName, currentSkillId) => stepThrough(skillsInTopic(topicName), currentSkillId, -1);

@@ -39,7 +39,7 @@ export const skills = {
 ```
 
 - `topic` groups skills. Skills sharing a topic must be interchangeable within
-  a lesson, and their order in the file is the order ↻ cycles through.
+  a lesson, and their order in the file is the order › and ‹ step through.
 - `difficulties` lists only the bands the generator genuinely varies across.
 - `STRANDS` sets the topic panel's display order, deliberately separate from
   file order: seven strands of six to eight tiles (Number, Ratio and rates,
@@ -140,7 +140,8 @@ box's topic and skill, and hides the answers.
 |---|---|
 | New questions (header), `r` | Four fresh topics from the pool, each on its first skill |
 | `#` on a box | Same skill, fresh numbers |
-| `↻` on a box | Next skill in the topic, in catalogue order, cycling back to the first |
+| `›` on a box | Next skill in the topic, in catalogue order, cycling back to the first (`nextSkillInTopic`) |
+| `‹` on a box | Previous skill in the topic, cycling from the first back to the last (`prevSkillInTopic`) |
 | `⇄` on a box | A different topic from the pool, on its first skill |
 | Show answers, Space | Toggle all four answers |
 
@@ -149,7 +150,8 @@ allows repeats below that. `⇄` prefers a topic not already on the board.
 Space and `r` are ignored while an input has focus.
 
 Always opening a topic on its first skill is deliberate: a long topic takes
-several presses of ↻ to reach its later skills, which is the price of the
+several presses of › to reach its later skills (or ‹ to reach the last at
+once), which is the price of the
 teacher choosing topics rather than skills.
 
 ### 5.1 When a question fails
@@ -222,7 +224,7 @@ KaTeX_Math italic and a degree sign drawn as a raised ∘ (`labelRuns` in
 ### 7.1 Board — `/`
 
 Header, then a 2×2 grid of boxes. Container-query type sizing (`DESIGN.md`),
-per-box `#` `↻` `⇄`, countdown timer (opens at 5:00), show answers, print,
+per-box `#` `‹` `›` `⇄`, countdown timer (opens at 5:00), show answers, print,
 fullscreen. See §5 for the actions.
 
 ### 7.2 Topic panel

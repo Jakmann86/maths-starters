@@ -27,12 +27,13 @@ Surface area and Volume). The pool is saved in the browser. Each of the four box
 draws a topic at random from the pool and asks a question from it.
 
 Questions are generated, not stored, so every board is fresh. Each box has
-three buttons:
+four buttons, and its skill's place in the topic ("3 of 7"):
 
 | Button | Action |
 |--------|--------|
 | # | Same skill, fresh numbers |
-| ↻ | Next skill within the same topic |
+| ‹ | Previous skill within the same topic |
+| › | Next skill within the same topic |
 | ⇄ | Swap this box to a different topic from the pool |
 
 The header sets the difficulty for the whole board: Foundation, Core or

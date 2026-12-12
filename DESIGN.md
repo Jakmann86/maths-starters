@@ -81,7 +81,8 @@ The board has two readers, and the size rules apply to them differently.
   on reveal, the answer. This is what has to read from the back of a room in
   daylight. Body text 18px minimum, question text larger, high contrast.
 - **The teacher reads the controls**: the header (difficulty, timer, buttons),
-  each box's eyebrow (topic and skill name) and its `#` `↻` `⇄` buttons. The
+  each box's eyebrow (topic, skill name and "n of N") and its `#` `‹` `›` `⇄`
+  buttons. The
   teacher is standing at the board. These stay at their current sizes —
   34px buttons, 12–14px eyebrow text, 10px header labels — and are not to be
   enlarged to the student minimums. The user has confirmed these sizes.
@@ -266,9 +267,14 @@ defects, and 773 of 807 figure renders under 20px.
 Top to bottom, as a 4-row grid (`auto auto minmax(0,1fr) auto`):
 
 1. A 10px full-bleed colour bar in the slot's hue.
-2. Eyebrow (the box's topic, uppercase, slot hue) · skill label (muted) · spacer ·
-   new numbers `#`, next skill `↻` and swap topic `⇄` buttons, 34px,
-   `--hairline` border.
+2. Eyebrow (the box's topic, uppercase, slot hue) · skill label (muted) ·
+   its place in the topic, "n of N" (muted) · spacer · new numbers `#`,
+   previous skill `‹`, next skill `›` and swap topic `⇄` buttons, 34px,
+   `--hairline` border, 8px apart. The chevrons are lucide's ChevronLeft
+   and ChevronRight drawn inline (no dependency), chosen to look nothing
+   like `⇄`. The row never wraps and stays 34px tall: when it is tight the
+   skill label alone gives way, to an ellipsis (its full name in the
+   tooltip), and the count and buttons keep their places.
 3. Instruction, then figure and question side by side. The figure is
    `flex: 0 0 auto`; the question takes the rest.
 4. The answer band — hidden at `opacity: 0` with no border, no padding and

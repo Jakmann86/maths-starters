@@ -1,6 +1,6 @@
 // The shape of the topic panel (Board paper 2, Dec 2026): seven strands of
 // six to eight tiles, so the panel's columns end on one line, and each tile
-// holds three to nine skills, enough for ↻ to cycle through and few enough
+// holds three to nine skills, enough for › and ‹ to step through and few enough
 // that a teacher can see what is in it. Problem solving is the exception: a
 // strip of one tile under the grid, ready to grow into a strand.
 //
