@@ -231,10 +231,6 @@ const formatArithmeticRule = (d, c) => {
   return `a_n = ${dPart} ${cPart}`;
 };
 
-const randomFirstTerm = (allowNegative) => {
-  const v = allowNegative ? _.random(-12, 12) : _.random(1, 12);
-  return v === 0 ? 1 : v; // 0 is a valid term but reads like a mistake on a board
-};
 
 // generateSequenceFindNthTermArithmetic --------------------------------------
 // Sequence -> a_n = dn + c. Each band is a shape the band below never shows
