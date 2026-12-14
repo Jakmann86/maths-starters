@@ -916,6 +916,34 @@ when no other kind of rule fits its four terms with different next terms.
 Core is a small pool by nature: four whole terms of a geometric sequence
 that stay readable, 197 in all.
 
+## Arithmetic and geometric sequences — Haese 26B and 26C
+
+Rebuilt after the difficulty band audit (December 2026) so each band is a
+shape the band below never shows.
+
+**Arithmetic, find the nth term:** Foundation increasing whole numbers,
+from four terms or from a₁ and d. Core decreasing, from four terms, so the
+rule reads −3n + 20 and the terms may cross zero. Stretch a step of a
+half, so the rule has a decimal coefficient.
+
+**Is it a term?** (arithmetic and geometric): Yes and No half each in
+every band, so the band never gives the answer away. Foundation gives the
+rule; Core gives the first four terms, so the rule or ratio is found
+first; Stretch gives the terms of a decreasing arithmetic sequence, or a
+geometric one with a negative ratio. Where the terms are given, the value
+asked about lies beyond them. With a negative ratio a No value lies
+between the two terms of its own sign either side of it.
+
+**Geometric, find and use the nth term:** Foundation a whole ratio 2 to
+5. Core a fractional ratio (½, ⅓, ¼, 3⁄2, 2⁄3), the first term a multiple
+that keeps the listed terms whole; use-the-rule's further term may be a
+fraction. Stretch a negative ratio. Pools: find the rule 48 / ~250 / 64,
+use the rule ~54 / ~200 / ~130.
+
+**Branching pattern:** four trees (one root doubling or tripling, two or
+three roots doubling), the third generation at most 12 nodes. A real
+ceiling: 12, 16 and 16 questions.
+
 ## Set symbols — Haese 2A, Rayner 12.1
 
 IGCSE 0607 E1.2b. First in Sets: two statements, each true or false, with
