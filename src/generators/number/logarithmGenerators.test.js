@@ -36,7 +36,7 @@ const KINDS = {
   },
   'evaluate-logs': { foundation: ['a power', 'log of 1', 'log of the base'], core: ['decimal', 'fraction'], stretch: ['power base', 'root argument', 'root base'] },
   'log-single': { foundation: ['difference', 'sum'], core: ['three terms', 'two terms'], stretch: ['a fraction in front', 'whole number'] },
-  'log-in-terms': { foundation: ['power', 'product', 'quotient'], core: ['product of powers', 'quotient of powers'], stretch: ['fraction or decimal', 'whole number'] },
+  'log-in-terms': { foundation: ['power', 'product'], core: ['a reciprocal', 'quotient of powers'], stretch: ['both letters', 'one letter'] },
   'log-remove': { foundation: ['from the definition', 'one law'], core: ['powers divided', 'powers multiplied'], stretch: ['a constant', 'a fraction in front'] },
   'log-solve-exponential': { foundation: ['negative answer', 'positive answer'], core: ['negative answer', 'positive answer'], stretch: ['coefficient', 'decay model', 'growth model', 'linear index'] },
   'log-equations': { foundation: ['find the base', 'find the number'], core: ['linear inside', 'negative or fractional'], stretch: ['combine with a number', 'two logs of x'] },
@@ -47,9 +47,9 @@ const FLOOR = {
   'log-index-form': { foundation: 85, core: 180, stretch: 950 },
   'evaluate-logs': { foundation: 60, core: 48, stretch: 125 },
   'log-single': { foundation: 820, core: 4100, stretch: 1450 },
-  'log-in-terms': { foundation: 260, core: 870, stretch: 2750 },
+  'log-in-terms': { foundation: 180, core: 700, stretch: 1050 },
   'log-remove': { foundation: 680, core: 1100, stretch: 2600 },
-  'log-solve-exponential': { foundation: 4000, core: 4000, stretch: 4800 },
+  'log-solve-exponential': { foundation: 4000, core: 3400, stretch: 4800 },
   'log-equations': { foundation: 78, core: 225, stretch: 280 },
 };
 

@@ -425,10 +425,12 @@ export const generateLogSingle = (options = {}) => {
 
 /* -------------------------------------------------------- log-in-terms */
 //
-//   foundation  one law: log 21 = p + q, log(3/7) = q − p, log 49 = 2p
-//   core        powers and quotients together: log(7/9) = p − 2q
-//   stretch     a power of the base folded in: log_2 56 = p + 3,
-//               log_2(5.25) = p + q − 2
+// Each band a shape the band below never shows, read off the number whose
+// log is asked for (the difficulty band audit, December 2026, option G):
+//   foundation  a whole number, one law: log 21 = p + q, log 49 = 2p
+//   core        a fraction, a power in it: log(7/9) = p − 2q, log(1/63)
+//   stretch     a decimal, a power of the base divided in:
+//               log_2(5.25) = p + q − 2, log 0.63 = 2q + p − 2
 
 const PRIMES = [2, 3, 5, 7, 11];
 
@@ -444,33 +446,32 @@ const factorTex = (factors) => {
 export const generateLogInTerms = (options = {}) => {
   const { difficulty = 'core' } = options;
   for (;;) {
-    const b = _.sample([2, 3, 5, 10, 10]);
+    const b = difficulty === 'stretch' ? _.sample([2, 5, 10, 10]) : _.sample([2, 3, 5, 10, 10]);
     const avail = PRIMES.filter((x) => b % x !== 0);
     const [m, n] = _.sampleSize(avail, 2);
     let i, j, c = 0;
     if (difficulty === 'foundation') {
-      const kind = _.sample(['product', 'quotient', 'power']);
-      if (kind === 'product') [i, j] = [1, 1];
-      else if (kind === 'quotient') [i, j] = _.sample([[1, -1], [-1, 1]]);
-      else [i, j] = _.sample([[_.random(2, 3), 0], [0, _.random(2, 3)]]);
+      [i, j] = _.random(0, 1) ? [1, 1] : _.sample([[_.random(2, 3), 0], [0, _.random(2, 3)]]);
     } else if (difficulty === 'core') {
       i = _.sample([-3, -2, -1, 1, 2, 3]); j = _.sample([-3, -2, -1, 1, 2, 3]);
-      if (Math.max(Math.abs(i), Math.abs(j)) < 2) continue;
+      if (Math.max(Math.abs(i), Math.abs(j)) < 2 || Math.min(i, j) > 0) continue;
     } else {
-      i = _.sample([-2, -1, 1, 1, 2]); j = _.sample([-2, -1, 0, 1, 2]);
-      c = _.sample([-3, -2, -1, 1, 2, 3]);
+      // Only the base below the line, so the number is a terminating decimal.
+      i = _.random(0, 3); j = _.random(0, 3);
+      if (i + j === 0) continue;
+      c = -_.random(1, 4);
     }
     const factors = [[b, c], [m, i], [n, j]].filter(([, e]) => e !== 0);
     let top = 1, bot = 1;
     factors.forEach(([x, e]) => { if (e > 0) top *= x ** e; else bot *= x ** -e; });
     if (top > 2000 || bot > 500) continue;
-    if (difficulty === 'foundation' && (top > 1000 || (top > 200 && bot === 1 && i && j))) continue;
-    if (top === 1 && bot === 1) continue;
+    if (difficulty === 'foundation' && (top > 1000 || (top > 200 && i && j))) continue;
 
     let target = ratTex(top, bot);
-    if (difficulty === 'stretch' && bot > 1) {
-      const dec = decimal(top, bot, 3);
-      if (dec && Math.random() < 0.4) target = dec;
+    if (difficulty === 'stretch') {
+      // At most four decimal places and seven characters, so it stays legible.
+      target = decimal(top, bot, 4);
+      if (!target || target.length > 7) continue;
     }
     // Write the factors with the base first, then m and n.
     const lines = [
@@ -737,18 +738,32 @@ export const generateLogSolveExponential = (options = {}) => {
   const { difficulty = 'core' } = options;
   const instruction = `Solve. ${SF3}`;
 
+  // Each band a shape the band below never shows (the difficulty band
+  // audit, December 2026, option G):
+  //   foundation  a whole-number base: 10^x = 45, or 3^x = 20
+  //   core        a decimal base, as in growth and decay: (1.05)^x = 2
+  //   stretch     a coefficient, a linear index, or a model in context
   if (difficulty === 'foundation') {
+    if (_.random(0, 1)) {
+      for (;;) {
+        const { v, tex } = someNumber();
+        const x = Math.log10(v);
+        if (!safe(x) || nearWhole(x)) continue;
+        return solved(instruction, `10^{x} = ${tex}`, [`x = ${log(10, tex)}`], 'x', x, difficulty);
+      }
+    }
     for (;;) {
-      const { v, tex } = someNumber();
-      const x = Math.log10(v);
-      if (!safe(x) || nearWhole(x)) continue;
-      return solved(instruction, `10^{x} = ${tex}`, [`x = ${log(10, tex)}`], 'x', x, difficulty);
+      const a = _.random(2, 9);
+      const bv = _.random(2, 500);
+      const x = Math.log(bv) / Math.log(a);
+      if (!safe(x) || nearWhole(x) || x < 0.15 || x > 30) continue;
+      return solved(instruction, `${a}^{x} = ${bv}`, [`x = ${logsTex(`${bv}`, `${a}`)}`], 'x', x, difficulty);
     }
   }
 
   if (difficulty === 'core') {
     for (;;) {
-      const a = _.sample([2, 3, 4, 5, 6, 7, 8, 9, 1.5, 1.2, 1.1, 1.05, 1.08, 0.5, 0.8, 0.9, 0.95]);
+      const a = _.sample([1.5, 1.25, 1.2, 1.1, 1.08, 1.05, 1.02, 0.5, 0.6, 0.75, 0.8, 0.9, 0.95]);
       const shape = _.random(0, 2);
       const bv = shape === 0 ? _.random(2, 500) : shape === 1 ? _.random(1, 95) / 100 : _.random(15, 500) / 10;
       const x = Math.log(bv) / Math.log(a);
