@@ -467,15 +467,17 @@ const WIDE_FIGURES = new Set([
 // draw fewer of them (axis numbers every other square, say).
 const boxScale = (type, W, H, drop = 0) => Math.min((WIDE_FIGURES.has(type) ? BOX_WIDE : BOX_W) / W, (BOX_H - drop) / H);
 
-// The label floor: no text in a figure shows under 20px at 1920 × 1080
+// The label floor: no text in a figure shows under 22px at 1920 × 1080
 // (DESIGN.md, sizing standard, rule 6). It is met here, in one place, so no
 // figure has to know its own scale: the figure is drawn once to learn its
 // size, then again with every label (figLabel, vecLabel) at least the floor
 // in its own units, and anything placed round a label's size (fitAngleLabel)
 // placed for the lifted size. A label drawn bigger keeps its size. Text a
 // branch draws itself is lifted after, by liftLabels, as a backstop.
-const LABEL_FLOOR = 20.1;
-const DEFAULT_LABEL = 20; // .fig-label in Figure.css
+// 22px since December 2026 (from 20), at the user's request: figure labels
+// a touch bigger. Tables keep their own standard (24px text, rule 3).
+const LABEL_FLOOR = 22.1;
+const DEFAULT_LABEL = 22; // .fig-label in Figure.css
 const liftLabels = (node, floor) => {
   if (Array.isArray(node)) return node.map((n) => liftLabels(n, floor));
   if (!isValidElement(node)) return node;
@@ -535,8 +537,10 @@ function drawFigure({ fig, color, shown }) {
       );
       if (value !== null) {
         const cx = inset + (col + 0.5) * cellSize;
-        const cy = inset + (row + 0.5) * cellSize + 7;
-        nodes.push(figLabel(`v${i}`, cx, cy, value, 'middle', isBlank ? color : 'var(--ink)'));
+        // The numbers are the question, so they are set well above the
+        // label floor: a 22px number sat lost in a 100px cell.
+        const cy = inset + (row + 0.5) * cellSize + 6.5;
+        nodes.push(figLabel(`v${i}`, cx, cy, value, 'middle', isBlank ? color : 'var(--ink)', 18));
       }
     }
     return svgWrap(nodes, w, h, 'ms');
@@ -2848,8 +2852,16 @@ function drawFigure({ fig, color, shown }) {
       elements.push(<line key="ext" x1={x0} y1={y0} x2={ext[0]} y2={ext[1]} stroke="var(--ink)" strokeWidth={2} strokeDasharray="5,5" />);
       // Outside the polygon the arc has no neighbouring corner to run into,
       // so it only has to stay shorter than the side it ends on.
-      const extR = Math.min(30, 0.8 * side);
+      const extR = Math.min(36, 0.9 * side);
       if (fig.angleLabel) elements.push(...angleMarker([x0, y0], ext, [xNext, yNext], fig.angleLabel, 'al', color, fitOpts, extR));
+      // The extension runs up past the top vertex, out of the 168-unit
+      // square, where it used to cross into the instruction above: the box
+      // takes in the extension and room for the label beside it.
+      const xs = [...verts.map((v) => v[0]), ext[0]], ys = [...verts.map((v) => v[1]), ext[1]];
+      const PAD = 26;
+      const bx = Math.min(...xs) - PAD, by = Math.min(...ys) - PAD;
+      const bw = Math.max(...xs) + PAD - bx, bh = Math.max(...ys) + 8 - by;
+      return svgWrap(<g transform={`translate(${-bx} ${-by})`}>{elements}</g>, bw.toFixed(1), bh.toFixed(1), 'pg');
     } else {
       // Interior: same angleMarker reuse, at vertex 0 between its two real
       // neighbours — bigger (r=30) and the label always lands inside the
@@ -2893,7 +2905,8 @@ function drawFigure({ fig, color, shown }) {
     const extCount = exteriorLabels.filter(Boolean).length;
     const ringed = extCount > 1;
     const radius = ringed ? 72 : 90, cx = 98, cy = 98;
-    const EXT_LEN = ringed ? 32 : 46;
+    // Long enough that the dashes show clearly past the arc on them.
+    const EXT_LEN = ringed ? 44 : 56;
     let verts = [];
     if (Array.isArray(interiorValues) && interiorValues.length === n) {
       // Scaled so the outline spans what the radius-90 drawing does.
@@ -2923,7 +2936,9 @@ function drawFigure({ fig, color, shown }) {
       // carrying the same x. Every existing caller passes a number and is
       // unaffected.
       const labelColor = isUnknown(i) ? color : 'var(--ink)';
-      elements.push(...angleMarker(v, prev, next, label, `pi${i}`, labelColor, { fit: true, fontSize: 17 }, 8));
+      // An arc of radius 8 read as a small bump at an obtuse corner, not as
+      // an angle; 13 is as big as neighbouring labels allow at n = 7.
+      elements.push(...angleMarker(v, prev, next, label, `pi${i}`, labelColor, { fit: true, fontSize: 17 }, 13));
     });
     // The box fits the drawn outline. A fixed 200 x 200 box let a stretched
     // top vertex (radius factor up to 1.25) poke above the figure and into the
