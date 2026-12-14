@@ -173,11 +173,14 @@ until it does, the old behaviour stands and is not to be tuned in passing.
    row too short for the box (an answer showing) holds a figure in. A
    branch gives `svgWrap` its viewBox and nothing else; the old per-figure
    flags (`big`, `hug`, `beside`) are gone from the generators.
-6. **Label floor.** Text inside any figure or table is at least 20px at
-   1920 × 1080. A figure that cannot meet it is redrawn with fewer labels,
-   not shrunk. *Status: built*, in one place: `Figure` draws a figure once
-   to learn its size, works out from its box how big a label must be in the
-   drawing's own units to show at 20px, and draws it again with every label
+6. **Label floor.** Text inside any figure is at least 22px at 1920 ×
+   1080, and text in a table at least 20px. (The figure floor was 20px
+   until December 2026, when the user asked for shape labels a touch
+   bigger; tables keep their own 24px standard, rule 3.) A figure that
+   cannot meet it is redrawn with fewer labels, not shrunk. *Status:
+   built*, in one place: `Figure` draws a figure once to learn its size,
+   works out from its box how big a label must be in the drawing's own
+   units to show at 22px, and draws it again with every label
    at least that (`floorNow`, read by `figLabel`, `vecLabel` and
    `fitAngleLabel`, so a label is placed for the size it shows at). A label
    drawn bigger keeps its size; `liftLabels` lifts any text a branch draws
@@ -262,6 +265,15 @@ After the rewording (rule 2): at 1920 × 1080, 0 defects, no question under
 nothing spills, and every random board within 1.5 times. At 1366 × 768, 0
 defects, and 773 of 807 figure renders under 20px.
 
+With the figure floor raised to 22px (December 2026), a sweep of 1,522
+renders at 1920 × 1080: 0 of 557 figure renders under 22px, 0 of 95 table
+renders under 20px, 0 defects, and every random board within 1.5× (median
+1.3). At 1366 × 768, 0 defects; labels there scale below the floor, as the
+standard sets its sizes at 1920 × 1080. The same three questions stepped
+down a size at both floors (a Stretch cuboid volume, a worded Stretch
+simultaneous problem, a worded reciprocal graph), so the bigger labels
+moved nothing.
+
 ## Slot anatomy
 
 Top to bottom, as a 4-row grid (`auto auto minmax(0,1fr) auto`):
@@ -309,7 +321,7 @@ question — see SPEC.md §6.
 ## Figures
 
 Inline SVG, no library. 3px `--ink` strokes, square linecaps, round linejoins,
-labels in KaTeX_Main 400 at 20px, never under 20px on screen at
+labels in KaTeX_Main 400 at 22px, never under 22px on screen at
 1920 × 1080 (sizing standard, rule 6), a lone variable letter in KaTeX_Math
 italic. The unknown side is labelled in the slot hue;
 everything else in ink. There are about fifty figure types; the list is the

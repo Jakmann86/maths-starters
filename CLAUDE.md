@@ -319,7 +319,8 @@ Metric units. IGCSE/GCSE grade descriptors.
   34px, not 44px, and that is deliberate — don't enlarge them. Assume a
   finger, not a mouse: controls are always visible, never hover-revealed.
 - Sizes follow the sizing standard in `DESIGN.md` (Board paper 3): four
-  question steps, a table standard, one figure box, a 20px label floor.
+  question steps, a table standard, one figure box, a 22px label floor
+  (20px for tables).
   Prove any sizing change with the sizing sweep (`size-sweep.html`) at
   1920 × 1080 and 1366 × 768, and report the counts it gives.
 

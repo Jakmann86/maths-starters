@@ -29,7 +29,8 @@ const noop = () => {};
 
 // Floors and limits the standard sets, in px at the window's size.
 const INSTR_FLOOR = 18;
-const LABEL_FLOOR = 20;
+const LABEL_FLOOR = 22; // figure labels (DESIGN.md rule 6)
+const TABLE_FLOOR = 20; // table text keeps the 20px floor
 const BOX_LIMIT = 0.85;
 
 const pairs = () => (ONLY.length ? ONLY : Object.keys(skills)).flatMap((id) => getSkill(id).difficulties.map((band) => [id, band]));
@@ -113,7 +114,7 @@ function summarise(rows) {
     instrUnderFloor: rows.filter((x) => x.instrPx && x.instrPx < INSTR_FLOOR - 0.01).length,
     labelsUnderFloor: shapes.filter((x) => x.labelPx < LABEL_FLOOR - 0.01).length,
     labelsTotal: shapes.length,
-    tablesUnderFloor: tables.filter((x) => x.labelPx < LABEL_FLOOR - 0.01).length,
+    tablesUnderFloor: tables.filter((x) => x.labelPx < TABLE_FLOOR - 0.01).length,
     tablesTotal: tables.length,
     boxUse: { median: r1(100 * quantile(rows.map((x) => x.use ?? 0), 0.5)), over65: rows.filter((x) => x.use > 0.65).length, over85: rows.filter((x) => x.use > BOX_LIMIT).length },
     spills: rows.filter((x) => x.spills).length,
