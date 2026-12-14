@@ -111,8 +111,22 @@ quadratic, `(x + a)(x² + bx + c)`. Core: three monic brackets, or
 quadratic, or three brackets. Answers in descending powers.
 
 **Perfect squares** — Haese 1I. Foundation: `x² ± 2ax + a²`, in a mix of
-letters. Core: a coefficient, `(px + q)²`. Stretch: a common factor first,
-`k(px + q)²`, including a negative k.
+letters. Core: a coefficient, `(px + q)²`. Stretch: a square that is not a
+quadratic in one letter, either two letters `(2x − 3y)²` or a square in x²,
+`(x² + 5)²`. (Stretch took a common factor out first until the difficulty
+band audit of December 2026: half of it read as Core, and a common factor
+first is factorising fully's job.)
+
+**Difficulty band audit, December 2026 — the rest of Factorising.**
+Grouping: Foundation monic and positive, Core `x²` with a coefficient and a
+negative term (and a two-letter form with a coefficient, `3xy + 6x − 2y −
+4`), Stretch the two-letter and four-letter forms only. x² + bx + c:
+Foundation every positive pair to 9 (45 questions). ax² + bx + c: the
+leading coefficient decides how many factor pairs there are, so Foundation
+is a prime and positive, Core a prime with a negative term, Stretch a
+composite with both brackets non-monic. The audit's measure merges + and −,
+so for x² + bx + c and ax² + bx + c a Core question still reads to it as
+Foundation's shape; the two bands share no question.
 
 **Factorising fully** — Haese 1M. Foundation: a common factor, then the
 difference of two squares. Core: a number or x out first, then a monic

@@ -99,24 +99,60 @@ function checkExpand(q, band) {
 
 function checkPerfectSquare(q, band) {
   must(q.instruction === 'Fully factorise', 'instruction');
+  if (band === 'stretch') return checkPerfectSquareStretch(q);
   const v = letterOf(q.questionMath);
   const e = readPoly(q.questionMath, v);
   must(Object.keys(e).length === 3 && e[2] && e[1] && e[0], 'a three-term quadratic');
-  const m = new RegExp(`^(-?\\d*)(\\(.+\\))\\^2$`).exec(q.answer);
+  const m = new RegExp(`^(\\(.+\\))\\^2$`).exec(q.answer);
   must(m, `answer: ${q.answer}`);
-  const k = m[1] === '' ? 1 : m[1] === '-' ? -1 : Number(m[1]);
-  must(m[1] !== '1', 'a coefficient of 1 shown');
-  const [p, c] = readLin(m[2], v);
+  const [p, c] = readLin(m[1], v);
   must(p > 0 && gcd(p, c) === 1, 'the bracket has no common factor');
   sameFunction(q.questionMath, q.answer, v);
   workingHolds(q, v);
   // The working writes it as a square plus twice the product: every power is 2
   // (1^3 is 1 too, and would hide a slip).
   must(!/\^[^2]/.test(q.workingOut), 'the working squares');
-  if (band === 'foundation') { must(k === 1 && p === 1, 'Foundation is (x + a)^2'); return { kind: c > 0 ? 'plus' : 'minus' }; }
-  if (band === 'core') { must(k === 1 && p > 1, 'Core is (px + q)^2'); return { kind: c > 0 ? 'plus' : 'minus' }; }
-  must(k !== 1, 'Stretch takes out a common factor first');
-  return { kind: k < 0 ? 'a negative factor' : 'a number factor' };
+  if (band === 'foundation') must(p === 1, 'Foundation is (x + a)^2');
+  else must(p > 1, 'Core is (px + q)^2');
+  return { kind: c > 0 ? 'plus' : 'minus' };
+}
+
+// Stretch: (Au ± Bw)^2 in two letters, or (Av^2 ± B)^2. Read the answer's
+// bracket, square it here, and compare term for term with the question; the
+// working's first line is the same three terms written as squares.
+function checkPerfectSquareStretch(q) {
+  const m = /^\((\d*)([a-z])(\^2)? ([+-]) (\d*)([a-z]?)\)\^2$/.exec(q.answer);
+  must(m, `answer: ${q.answer}`);
+  const [, aS, u, sq, sg, bS, w] = m;
+  must(aS !== '1' && (w === '' || bS !== '1'), 'a coefficient of 1 shown');
+  const [A, B] = [Number(aS || 1), Number(bS || 1)];
+  must(gcd(A, B) === 1, 'the bracket has no common factor');
+  const s = sg === '-' ? -1 : 1;
+  const coef = (n, body) => `${n === 1 ? '' : n}${body}`;
+  let expected, kind;
+  if (w) {
+    must(!sq && w !== u, 'two different letters');
+    expected = `${coef(A * A, `${u}^2`)} ${sg} ${2 * A * B}${u}${w} + ${coef(B * B, `${w}^2`)}`;
+    kind = 'two letters';
+  } else {
+    must(sq === '^2' && bS !== '', 'a square in x^2');
+    expected = `${coef(A * A, `${u}^4`)} ${sg} ${2 * A * B}${u}^2 + ${B * B}`;
+    kind = 'a square in x^2';
+  }
+  must(q.questionMath === expected, `question ${q.questionMath}, the square of the answer is ${expected}`);
+  // The square, checked as numbers at a few points, two letters or one.
+  [[1.3, -0.7], [2.1, 1.9], [-1.6, 2.4]].forEach(([x, y]) => {
+    const lhs = (A * x ** (sq ? 2 : 1) + s * B * (w ? y : 1)) ** 2;
+    const rhs = A * A * x ** (sq ? 4 : 2) + s * 2 * A * B * x ** (sq ? 2 : 1) * (w ? y : 1) + B * B * (w ? y * y : 1);
+    must(close(lhs, rhs), 'the square expands');
+  });
+  const lines = q.workingOut.split('\n');
+  const Atex = coef(A, `${u}${sq ?? ''}`);
+  const Btex = w ? coef(B, w) : `${B}`;
+  const first = `${A === 1 && !sq ? `${u}^2` : `(${Atex})^2`} ${sg} 2 \\times ${Atex} \\times ${Btex} + ${w && B === 1 ? `${w}^2` : w ? `(${Btex})^2` : `${B}^2`}`;
+  must(lines.length === 2 && lines[0] === first && lines[1] === q.answer, `working: ${q.workingOut}`);
+  must(q.metadata.tags?.[0] === kind, 'tagged');
+  return { kind };
 }
 
 /* ---------------------------------------------------- factorise-fully */

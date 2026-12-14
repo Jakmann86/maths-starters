@@ -14,7 +14,7 @@ const SAMPLES = 6000;
 
 export const KINDS = {
   'expand-further': { foundation: ['linear by quadratic'], core: ['a cube', 'three brackets'], stretch: ['a cube', 'linear by quadratic', 'three brackets'] },
-  'factorise-perfect-square': { foundation: ['minus', 'plus'], core: ['minus', 'plus'], stretch: ['a negative factor', 'a number factor'] },
+  'factorise-perfect-square': { foundation: ['minus', 'plus'], core: ['minus', 'plus'], stretch: ['a square in x^2', 'two letters'] },
   'factorise-fully': { foundation: ['a coefficient', 'x squared'], core: ['a number first', 'x first'], stretch: ['a negative first', 'a number, then non-monic'] },
   'rearrange-harder': { foundation: ['a root', 'a square'], core: ['over a bracket', 'over x'], stretch: ['a fraction', 'a product'] },
   'add-algebraic-fractions': { foundation: ['adding', 'subtracting'], core: ['adding', 'subtracting'], stretch: ['adding', 'subtracting'] },
@@ -27,7 +27,7 @@ export const KINDS = {
 // root of x over a number (about 160).
 const FLOOR = {
   'expand-further': { foundation: 1800, core: 1000, stretch: 2350 },
-  'factorise-perfect-square': { foundation: 100, core: 180, stretch: 820 },
+  'factorise-perfect-square': { foundation: 100, core: 180, stretch: 420 },
   'factorise-fully': { foundation: 140, core: 690, stretch: 1550 },
   'rearrange-harder': { foundation: 150, core: 360, stretch: 900 },
   'add-algebraic-fractions': { foundation: 3500, core: 5400, stretch: 4400 },
