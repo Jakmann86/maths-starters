@@ -177,7 +177,7 @@ describe('factorise-splitting-middle', () => {
       const factors = splitFactors(q.answer);
       expect(factors.length).toBe(2);
       factors.forEach((f) => expect(noCommonFactor(f), q.answer).toBe(true));
-      const leads = factors.map((f) => Number((/^(\d*)x/.exec(f) ?? [, ''])[1] || 1));
+      const leads = factors.map((f) => Number(/^(\d*)x/.exec(f)?.[1] || 1));
       const prime = [2, 3, 5, 7].includes(a);
       if (difficulty === 'stretch') {
         expect(leads.every((k) => k > 1), q.answer).toBe(true);
