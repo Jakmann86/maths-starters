@@ -114,5 +114,8 @@ describe('arithmetic growing pattern', () => {
     // pool, and the ask is the same kind each time; Core and Stretch range
     // over more steps and terms.
     expect(seen.size).toBeGreaterThanOrEqual({ foundation: 150, core: 500, stretch: 500 }[difficulty]);
-  });
+  // Each run renders the figure (Figure draws it twice, for the label
+  // floor) and counts its marks: 3,000 runs take 28-47s a band on a slow
+  // runner, too near the 60s default, so these three get 180s of their own.
+  }, 180000);
 });
