@@ -178,7 +178,10 @@ alone.
 - **Formula rearrangement**: Solve for x has gone (it is an equation; see
   Equations, unknown on both sides). F `ax + by = c`; C a negative y
   coefficient, the answer tidied (`(4x − 20)/3`, never over a negative);
-  S the subject in a denominator or under a root.
+  S the subject in a denominator or under a root. (The difficulty band
+  audit of December 2026 read Core as Foundation's shape because its
+  measure merges + and −; the negative coefficient and the tidied answer
+  are the Core step, and the two bands share no question, so it stands.)
 - **Simultaneous equations** split by method. Substitution: F `y = …` with
   another `y = …` or `x + y = k`; C into `ax + by = k`; S neither in `y =`
   form, one rearranged first. Elimination: F the y coefficients already
@@ -739,8 +742,10 @@ Changes Joakim decided in the November 2026 skill-ladder review. Rows still
     percentage, so 1% first; S the amount after an increase or decrease.
   - *Finding a multiplier*: F a whole percentage; C an awkward one (45.9%,
     or past 100%); S two changes as one multiplier.
-  - *Reading a multiplier as a change* (new): F × 1.15; C × 1.075;
-    S two multipliers in turn as one overall change.
+  - *Reading a multiplier as a change* (new): F × 1.15; C a fraction as
+    the multiplier, × 7/8 or × 9/4 (after the difficulty band audit of
+    December 2026; it was × 1.075, Foundation's question with harder
+    numbers); S two multipliers in turn as one overall change.
   - *Increasing or decreasing by a percentage*: F one step; C two steps;
     S the same change compounded over several years.
   - *Percentage change, profit and loss* (new): F a whole-number change;
@@ -760,7 +765,8 @@ Changes Joakim decided in the November 2026 skill-ladder review. Rows still
 - **Standard form** is four skills. Writing in standard form: F large;
   C small; S already a × 10ⁿ but with a outside 1 to 10 (45 × 10³,
   0.0004 × 10⁵). As an ordinary number (new): F positive power; C negative;
-  S powers of 8 to 12. Multiplying and dividing: F × with no carry; C ×
+  S a quantity in context with its unit, powers 8 to 12 either way (the
+  audit of December 2026: it was a bare number with a bigger power). Multiplying and dividing: F × with no carry; C ×
   with a carry, or ÷ exactly; S ÷ needing adjustment. Adding and
   subtracting: F the same power; C powers one apart; S two or three apart.
 - **Simplifying surds** already held one task after Joakim's own surds
@@ -881,7 +887,9 @@ multiplied by the lowest common denominator first.
 
 **Recipes and best value** — F.3–F.4 and the syllabus's recipes and best
 value. Foundation: a recipe scaled up or down by a whole number. Core: the
-unitary method (Example 24), a recipe or a price through one. Stretch:
+unitary method (Example 24), a price or a machine's rate through one (the
+recipe went to Foundation alone after the difficulty band audit of December
+2026: it was the same sentence). Stretch:
 which of two packs is better value, per 100 g or ml. The two prices are
 within a quarter of each other, so it takes the working to tell, and the
 bigger pack wins as often as the smaller.
@@ -972,6 +980,24 @@ use the rule ~54 / ~200 / ~130.
 **Branching pattern:** four trees (one root doubling or tripling, two or
 three roots doubling), the third generation at most 12 nodes. A real
 ceiling: 12, 16 and 16 questions.
+
+## Difficulty band audit, December 2026 — the rest
+
+**SOHCAHTOA.** Find a side: Stretch is two right-angled triangles sharing
+a side (the `right-triangle-pair` figure): the shared side h from one,
+then the marked side from the other, h kept exact. Find an angle declares
+Foundation and Core only until it has a Stretch of its own.
+
+**Simultaneous equations: problem solving.** Foundation: two numbers from
+their sum and difference, or a jar of two kinds of coin. Core: two
+shopping trips, neither equation x + y. Stretch: a triangle with the
+second fact in words, or y = mx + c through two points, find m and c.
+
+**Magic squares** are generated, not listed: one 3×3 and one 4×4 built by
+rule, turned and reflected, the 4×4 also reordered by the row-and-column
+swaps that keep its diagonals, then scaled and shifted. Foundation
+positive, Core with negatives, Stretch 4×4; blanks one per row and column,
+in patterns that fix every blank and the total.
 
 ## Set symbols — Haese 2A, Rayner 12.1
 

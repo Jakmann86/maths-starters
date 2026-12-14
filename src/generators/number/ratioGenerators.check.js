@@ -197,9 +197,18 @@ export function checkRatioProportion(q, band) {
       must(whole && from !== to, 'scaled by a whole number');
       return { kind: to > from ? 'scaled up' : 'scaled down' };
     }
-    must(!whole, 'Core goes through one: neither a multiple of the other');
-    must(w[0] === `${amount} \\div ${from} = ${amount / from}`, 'through one');
-    return { kind: 'recipe' };
+    must(band === 'foundation', 'a recipe is Foundation');
+  }
+
+  m = /^A ([a-z ]+) makes (\d+) ([a-z]+) in (\d+) minutes\. How many does it make in (\d+) minutes\?$/.exec(t);
+  if (m) {
+    must(band === 'core' && q.instruction === 'Find how many', 'a rate is Core');
+    const [made, n, k] = [Number(m[2]), Number(m[4]), Number(m[5])];
+    must(made % n === 0 && n !== k && k % n !== 0 && n % k !== 0, 'through one, not a multiple');
+    const v = made / n * k;
+    must(q.answer === String(v) && !q.answerUnits, `answer ${q.answer}, expected ${v}`);
+    must(w.join('|') === `${made} \\div ${n} = ${made / n}|${made / n} \\times ${k} = ${v}`, 'through one');
+    return { kind: 'rate' };
   }
 
   m = new RegExp(`^(\\d+) ([a-z ]+) cost ${MONEY}\\. Find the cost of (\\d+) \\2\\.$`).exec(t);

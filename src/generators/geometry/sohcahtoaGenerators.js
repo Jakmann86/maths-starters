@@ -15,7 +15,6 @@ import _ from 'lodash';
 
 const NL = '\n';
 const toSig3 = (n) => n.toPrecision(3); // string, so a significant trailing zero survives
-const round1 = (n) => Math.round(n * 10) / 10;
 const toRad = (deg) => (deg * Math.PI) / 180;
 
 const RATIO_FN = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
@@ -38,9 +37,50 @@ const sideRoles = (angleAt) => (angleAt === 'top'
 //   Foundation  integer angle 20-70, sin/cos only, hypotenuse always given  answer 3 s.f.
 //   Core        integer angle 10-80, any ratio (incl. tan), either of the
 //               ratio's two sides may be the given one                      answer 3 s.f.
-//   Stretch     as Core, but the given side may be a 1 d.p. value too       answer 3 s.f.
+//   Stretch     two right-angled triangles sharing a side: find the shared
+//               side h in one, then use it in the other                     answer 3 s.f.
+// Stretch was Core with a side to 1 d.p., the same question with a decimal
+// (the difficulty band audit, December 2026, option B). The shared side is
+// kept exact through the working, as Haese asks: rounding it first moves the
+// answer.
+const pairStretch = (difficulty) => {
+  const angleA = _.random(25, 65);
+  const angleC = _.random(25, 70);
+  const given = _.sample(['AB', 'AD']);    // the hypotenuse or the base, left triangle
+  const unknown = _.sample(['BC', 'DC']);  // the hypotenuse or the base, right triangle
+  const g = _.random(5, 30);
+  const f1 = given === 'AB' ? 'sin' : 'tan';
+  const f2 = unknown === 'BC' ? 'sin' : 'tan';
+  const h = g * RATIO_FN[f1](toRad(angleA));
+  const x = toSig3(h / RATIO_FN[f2](toRad(angleC)));
+  const hTex = `${g} \\times \\text{${f1}}(${angleA}^\\circ)`;
+  return {
+    instruction: 'Find the length of the marked side',
+    answer: `x = ${x}`,
+    answerUnits: '\\text{cm}',
+    workingOut: [
+      `h = ${hTex}`,
+      `\\text{${f2}}(${angleC}^\\circ) = \\frac{h}{x}`,
+      `x = \\frac{${hTex}}{\\text{${f2}}(${angleC}^\\circ)}`,
+      `x = ${x} \\text{ (3 s.f.)}`,
+    ].join(NL),
+    visualization: {
+      type: 'right-triangle-pair',
+      [given]: `${g} cm`,
+      [unknown]: 'x',
+      BD: 'h',
+      angleA: `${angleA}^\\circ`,
+      angleC: `${angleC}^\\circ`,
+      unknown,
+      mirror: _.sample([true, false]),
+    },
+    metadata: { topic: 'sohcahtoa-find-side', difficulty },
+  };
+};
+
 export const generateSohcahtoaFindSide = (options = {}) => {
   const { difficulty = 'core' } = options;
+  if (difficulty === 'stretch') return pairStretch(difficulty);
   const angleAt = _.sample(['top', 'bottomRight']);
   const roles = sideRoles(angleAt);
 
@@ -52,8 +92,7 @@ export const generateSohcahtoaFindSide = (options = {}) => {
   const unknownRole = difficulty === 'foundation' ? num : _.sample([num, den]);
   const givenRole = unknownRole === num ? den : num;
 
-  const oneDp = difficulty === 'stretch';
-  const givenValue = oneDp ? round1(_.random(5, 30, true)) : _.random(5, 30);
+  const givenValue = _.random(5, 30);
 
   const r = RATIO_FN[ratio](toRad(angle));
   const unknownValue = toSig3(unknownRole === num ? givenValue * r : givenValue / r);

@@ -18,7 +18,7 @@ const SAMPLES = 6000;
 
 // The kinds of question each band serves, as the checker names them.
 const KINDS = {
-  'sohcahtoa-find-side': { foundation: ['cos x on top', 'sin x on top'], core: ['cos x below', 'cos x on top', 'sin x below', 'sin x on top', 'tan x below', 'tan x on top'], stretch: ['cos x below', 'cos x below 1 d.p.', 'cos x on top', 'cos x on top 1 d.p.', 'sin x below', 'sin x below 1 d.p.', 'sin x on top', 'sin x on top 1 d.p.', 'tan x below', 'tan x below 1 d.p.', 'tan x on top', 'tan x on top 1 d.p.'] },
+  'sohcahtoa-find-side': { foundation: ['cos x on top', 'sin x on top'], core: ['cos x below', 'cos x on top', 'sin x below', 'sin x on top', 'tan x below', 'tan x on top'], stretch: ['AB to BC', 'AB to DC', 'AD to BC', 'AD to DC'] },
   'sohcahtoa-find-angle': { foundation: ['tan'], core: ['cos', 'sin', 'tan'] },
 };
 

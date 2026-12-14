@@ -225,11 +225,20 @@ describe('standard-form-ordinary', () => {
   it.each(BANDS)('is correct at %s', (difficulty) => {
     const n = runSf(generateStandardFormOrdinary, 'standard-form-ordinary', difficulty, (q) => {
       expect(q.instruction).toBe('Write as an ordinary number');
-      const e = mantissaOk(q.questionMath);
+      const lines = q.questionMath.split('\n');
+      // Stretch reads the number off a sentence, with a unit to carry.
+      const numberLine = difficulty === 'stretch' ? lines[1] : lines[0];
+      expect(lines.length, q.questionMath).toBe(difficulty === 'stretch' ? 2 : 1);
+      const unit = numberLine.match(/ \\text\{ (\w+)\}$/)?.[1];
+      const e = mantissaOk(numberLine.replace(/ \\text\{ \w+\}$/, ''));
+      expect(q.answerUnits, q.questionMath).toBe(unit);
       expect(q.answer, q.questionMath).toMatch(/^\d+(\.\d*[1-9])?$/); // no trailing zero after a point
       if (difficulty === 'foundation') expect(e >= 1 && e <= 6).toBe(true);
       if (difficulty === 'core') expect(e <= -1 && e >= -6).toBe(true);
-      if (difficulty === 'stretch') expect(Math.abs(e) >= 8).toBe(true);
+      if (difficulty === 'stretch') {
+        expect(lines[0], q.questionMath).toMatch(/^\\text\{[A-Z][a-z' ]+\}$/);
+        expect(Math.abs(e) >= 8 && Math.abs(e) <= 12).toBe(true);
+      }
     });
     expect(n).toBeGreaterThan(SAMPLES / 3);
   });

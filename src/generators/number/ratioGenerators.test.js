@@ -22,7 +22,7 @@ const check = (q, band) => CHECKS[q.metadata?.topic]?.(q, band) ?? (() => { thro
 
 const KINDS = {
   'ratio-simplify': { foundation: ['three parts', 'two parts'], core: ['different units'], stretch: ['decimals', 'fractions'] },
-  'ratio-proportion': { foundation: ['scaled down', 'scaled up'], core: ['cost', 'recipe'], stretch: ['bigger is better', 'smaller is better'] },
+  'ratio-proportion': { foundation: ['scaled down', 'scaled up'], core: ['cost', 'rate'], stretch: ['bigger is better', 'smaller is better'] },
   'ratio-share': { foundation: ['three parts', 'two parts'], core: ['find a share', 'find the total'], stretch: ['find a share', 'find the total'] },
   'map-scale': { foundation: ['real distance'], core: ['map distance'], stretch: ['the scale'] },
 };

@@ -91,12 +91,16 @@ function toPercentage(q, band) {
     const m = /^\\times ([\d.]+) \\text\{ then \} \\times ([\d.]+)$/.exec(q.questionMath);
     must(m, 'two multipliers');
     mult = mulR(asRatio(m[1]), asRatio(m[2]));
+  } else if (band === 'core') {
+    const m = /^\\times \\frac\{(\d+)\}\{(\d+)\}$/.exec(q.questionMath);
+    must(m, 'Core: a fraction as the multiplier');
+    must(m[1] !== m[2], 'a change');
+    mult = [BigInt(m[1]), BigInt(m[2])];
   } else {
     const m = /^\\times ([\d.]+)$/.exec(q.questionMath);
     must(m, 'a multiplier');
     mult = asRatio(m[1]);
-    if (band === 'foundation') must(/^\d+$/.test(c.t) && Number(c.t) < 100, 'Foundation: a whole percentage');
-    else must(!/^\d+$/.test(c.t) || Number(c.t) >= 100, 'Core: an awkward percentage');
+    must(/^\d+$/.test(c.t) && Number(c.t) < 100, 'Foundation: a whole percentage');
   }
   must(eqRatio(multiplierOf(c), mult), `answer ${q.answer}`);
   return { kind: band === 'stretch' ? 'two multipliers' : c.up ? 'increase' : 'decrease' };

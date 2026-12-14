@@ -228,6 +228,80 @@ function checkSimultaneous(q, band, method) {
   return { kind: 'multiply both' };
 }
 
+/* ---------------------------------------------- simultaneous problem solving */
+
+// Each kind is read from its words or figure, the two equations solved here,
+// and the answer and working checked against that solution.
+function checkProblemSolving(q, band) {
+  const w = lines(q.workingOut);
+  const solve = (a1, b1, k1, a2, b2, k2) => {
+    const det = a1 * b2 - a2 * b1;
+    must(det !== 0, 'one solution');
+    return [(k1 * b2 - k2 * b1) / det, (a1 * k2 - a2 * k1) / det];
+  };
+  const whole = (...v) => v.forEach((n) => must(Number.isInteger(n) && n > 0, `a positive whole answer: ${v}`));
+  let m;
+  if ((m = /^Two numbers have a sum of (\d+) and a difference of (\d+)\. Find the numbers\.$/.exec(q.questionText ?? ''))) {
+    must(band === 'foundation', 'sum and difference is Foundation');
+    const [s, d] = [Number(m[1]), Number(m[2])];
+    const [x, y] = solve(1, 1, s, 1, -1, d);
+    whole(x, y);
+    must(q.answer === `${x} \\text{ and } ${y}`, `answer ${q.answer}`);
+    must(w.join('|') === [`x + y = ${s}`, `x - y = ${d}`, `2x = ${s + d} \\ \\text{(adding)}`, `x = ${x}, \\ y = ${y}`].join('|'), 'working');
+    return { kind: 'sum and difference' };
+  }
+  if ((m = /^A jar holds (\d+) coins, all (\d+)p or (\d+)p\. Their total value is (\d+)p\. How many of each coin are there\?$/.exec(q.questionText ?? ''))) {
+    must(band === 'foundation', 'coins is Foundation');
+    const [n, da, db, v] = m.slice(1).map(Number);
+    must(da !== db, 'two kinds of coin');
+    const [x, y] = solve(1, 1, n, da, db, v);
+    whole(x, y);
+    must(q.answer === `${x} \\times ${da}\\text{p}, \\ ${y} \\times ${db}\\text{p}`, `answer ${q.answer}`);
+    must(w.join('|') === [`x + y = ${n}`, `${da}x + ${db}y = ${v}`, `x = ${x}, \\ y = ${y}`].join('|'), 'working');
+    return { kind: 'coins' };
+  }
+  if ((m = /^(\d+) (\w+) and (\d+) (\w+) cost (\d+)p\. (\d+) (\w+) and (\d+) (\w+) cost (\d+)p\. Find the cost of each\.$/.exec(q.questionText ?? ''))) {
+    must(band === 'core', 'two shopping trips is Core');
+    const [a1, A, b1, B, k1, a2, A2, b2, B2, k2] = m.slice(1);
+    must(A === A2 && B === B2 && A !== B, 'the same two items');
+    const [x, y] = solve(+a1, +b1, +k1, +a2, +b2, +k2);
+    whole(x, y);
+    must(q.answer === `\\text{${A}: } ${x}\\text{p}, \\ \\text{${B}: } ${y}\\text{p}`, `answer ${q.answer}`);
+    must(w.join('|') === [`${a1}x + ${b1}y = ${k1}`, `${a2}x + ${b2}y = ${k2}`, `x = ${x}, \\ y = ${y}`].join('|'), 'working');
+    return { kind: 'shopping' };
+  }
+  if ((m = /^Angle y is (\d+)° more than angle x\. Find x and y\.$/.exec(q.questionText ?? ''))) {
+    must(band === 'stretch', 'the triangle is Stretch');
+    const d = Number(m[1]);
+    const f = q.visualization;
+    must(f?.type === 'triangle' && f.labels?.[0] === 'x' && f.labels?.[1] === 'y', 'a triangle with x and y');
+    const gm = /^(\d+)\^\\circ$/.exec(f.labels[2] ?? '');
+    must(gm, `the third angle: ${f.labels[2]}`);
+    const g = Number(gm[1]);
+    const [x, y] = solve(1, 1, 180 - g, -1, 1, d);
+    whole(x, y);
+    must(q.answer === `x = ${x}^\\circ, \\ y = ${y}^\\circ`, `answer ${q.answer}`);
+    must(w.join('|') === [
+      `x + y + ${g}^\\circ = 180^\\circ \\ \\text{(angle sum of a triangle)}`,
+      `y = x + ${d}^\\circ`,
+      `x + (x + ${d}) = ${180 - g}`,
+      `x = ${x}^\\circ, \\ y = ${y}^\\circ`,
+    ].join('|'), 'working');
+    return { kind: 'triangle' };
+  }
+  const lm = /^y = mx \+ c\n\\text\{passes through \} \((-?\d+), (-?\d+)\) \\text\{ and \} \((-?\d+), (-?\d+)\)$/.exec(q.questionMath ?? '');
+  must(lm, `an unknown kind of problem: ${q.questionText ?? q.questionMath}`);
+  must(band === 'stretch' && q.instruction === 'Find m and c', 'the line is Stretch');
+  const [x1, y1, x2, y2] = lm.slice(1).map(Number);
+  must(x1 < x2, 'two different points, left to right');
+  const [mm, c] = solve(x1, 1, y1, x2, 1, y2);
+  must(Number.isInteger(mm) && Number.isInteger(c) && mm !== 0 && c !== 0, 'whole m and c');
+  must(q.answer === `m = ${mm}, \\ c = ${c}`, `answer ${q.answer}`);
+  const eq = (x, y) => `${y} = ${x === 1 ? '' : x === -1 ? '-' : x}m + c`;
+  must(w.join('|') === [eq(x1, y1), eq(x2, y2), `${y2 - y1} = ${x2 - x1}m \\ \\text{(subtracting)}`, `m = ${mm}, \\ c = ${c}`].join('|'), 'working');
+  return { kind: 'line through two points' };
+}
+
 /* ------------------------------------------------------------------- all */
 
 export function checkFormula(q, band) {
@@ -239,5 +313,6 @@ export function checkFormula(q, band) {
   if (topic === 'formula-rearrangement') return checkRearrangement(q, band);
   if (topic === 'simultaneous-substitution') return checkSimultaneous(q, band, 'substitution');
   if (topic === 'simultaneous-elimination') return checkSimultaneous(q, band, 'elimination');
+  if (topic === 'simultaneous-problem-solving') return checkProblemSolving(q, band);
   throw new Error(`unknown topic ${topic}`);
 }

@@ -36,7 +36,7 @@ const FLOOR = {
   'percentage-of-amount': { foundation: 300, core: 5300, stretch: 1000 },
   'reverse-percentages': { foundation: 2800, core: 4400, stretch: 3600 },
   'percentage-multiplier': { foundation: 170, core: 1800, stretch: 3500 },
-  'multiplier-to-percentage': { foundation: 170, core: 1800, stretch: 1400 },
+  'multiplier-to-percentage': { foundation: 170, core: 430, stretch: 1400 },
   'percentage-change': { foundation: 4600, core: 5300, stretch: 5300 },
   'percentage-change-find': { foundation: 5000, core: 5300, stretch: 4200 },
 };

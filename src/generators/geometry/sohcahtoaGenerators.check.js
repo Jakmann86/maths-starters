@@ -48,7 +48,44 @@ function checkCommon(q, topic, band) {
 
 /* ------------------------------------------------------------ find a side */
 
+// Stretch: two right triangles sharing BD, right angles at D. One side of
+// triangle ABD and the angle at A give BD; BD and the angle at C give the
+// marked side of triangle CBD. Recomputed here from the labels alone.
+function checkPair(q) {
+  must(q.metadata?.topic === 'sohcahtoa-find-side' && q.metadata?.difficulty === 'stretch', 'metadata', q);
+  must(q.questionMath === undefined, 'a forward question', q);
+  must(q.instruction === 'Find the length of the marked side' && q.answerUnits === '\\text{cm}', 'instruction and units', q);
+  [q.answer, q.workingOut].forEach((s) => compiles(s));
+  const f = q.visualization;
+  must(f?.type === 'right-triangle-pair', 'two right triangles', q);
+  const given = ['AB', 'AD'].filter((k) => f[k] !== undefined);
+  const asked = ['BC', 'DC'].filter((k) => f[k] !== undefined);
+  must(given.length === 1 && asked.length === 1, 'one side given on the left, one asked on the right', q);
+  must(f[asked[0]] === 'x' && f.unknown === asked[0] && f.BD === 'h', 'x marked and coloured, the shared side h', q);
+  const g = length(f[given[0]], q);
+  must(g.dp === 0, 'a whole-number side', q);
+  const angle = (lbl) => { const m = /^(\d+)\^\\circ$/.exec(lbl ?? ''); must(m, `an angle label: ${lbl}`, q); return Number(m[1]); };
+  const [A, C] = [angle(f.angleA), angle(f.angleC)];
+  must(A > 0 && A < 90 && C > 0 && C < 90, 'acute angles', q);
+  // In ABD the shared side BD is opposite A: with the hypotenuse AB, sin; with AD, tan.
+  const f1 = given[0] === 'AB' ? 'sin' : 'tan';
+  const f2 = asked[0] === 'BC' ? 'sin' : 'tan';
+  const F = { sin: Math.sin, tan: Math.tan };
+  const h = g.v * F[f1](rad(A));
+  const shown = (h / F[f2](rad(C))).toPrecision(3);
+  must(q.answer === `x = ${shown}`, `answer ${q.answer}, expected x = ${shown}`, q);
+  const hTex = `${g.text} \\times \\text{${f1}}(${A}^\\circ)`;
+  must(q.workingOut === [
+    `h = ${hTex}`,
+    `\\text{${f2}}(${C}^\\circ) = \\frac{h}{x}`,
+    `x = \\frac{${hTex}}{\\text{${f2}}(${C}^\\circ)}`,
+    `x = ${shown} \\text{ (3 s.f.)}`,
+  ].join('\n'), `working: ${q.workingOut}`, q);
+  return { kind: `${given[0]} to ${asked[0]}` };
+}
+
 function checkFindSide(q, band) {
+  if (band === 'stretch') return checkPair(q);
   const f = checkCommon(q, 'sohcahtoa-find-side', band);
   must(q.instruction === 'Find the length of the marked side', 'instruction', q);
   must(q.answerUnits === '\\text{cm}', 'answer in cm', q);
@@ -77,14 +114,14 @@ function checkFindSide(q, band) {
   must(lines[2] === `x = ${shown} \\text{ (3 s.f.)}`, `working line 3 "${lines[2]}"`, q);
 
   // Foundation: sin or cos with the hypotenuse given, a leg to find, an
-  // angle from 20 to 70. Core: any ratio, either side, 10 to 80. Stretch:
-  // as Core, and the given side may be to 1 d.p.
+  // angle from 20 to 70. Core: any ratio, either side, 10 to 80, whole
+  // numbers.
   if (band === 'foundation') {
     must(R.ratio !== 'tan' && roles[gSide] === 'hypotenuse', 'Foundation gives the hypotenuse for sin or cos', q);
     must(angle >= 20 && angle <= 70, 'Foundation angle 20-70', q);
   } else must(angle >= 10 && angle <= 80, 'angle 10-80', q);
-  must(band === 'stretch' || g.dp === 0, 'only Stretch gives a side to 1 d.p.', q);
-  return { kind: `${R.ratio} ${xOnTop ? 'x on top' : 'x below'}${g.dp ? ' 1 d.p.' : ''}` };
+  must(g.dp === 0, 'a whole-number side', q);
+  return { kind: `${R.ratio} ${xOnTop ? 'x on top' : 'x below'}` };
 }
 
 /* ----------------------------------------------------------- find an angle */

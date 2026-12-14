@@ -211,6 +211,10 @@ export const generateFormulaSubstitution = (options = {}) => {
 //   core        a negative coefficient, the answer tidied so its top leads
 //               with a positive term: y = (4x - 20)/3, never (20 - 4x)/-3
 //   stretch     the subject in a denominator, or under a root
+// The difficulty band audit (December 2026) read Core as Foundation's shape
+// because its measure merges + and -. The negative coefficient, and tidying
+// the answer so nothing sits over a negative, are the Core step, and Core
+// never asks a Foundation question, so the ladder stands.
 const signedTerm = (n, letter) => `${n < 0 ? '-' : '+'} ${Math.abs(n) === 1 ? '' : Math.abs(n)}${letter}`;
 const leadTerm = (n, letter) => `${n === 1 ? '' : n === -1 ? '-' : n}${letter}`;
 
@@ -637,13 +641,23 @@ export const generateSimultaneousGraphical = (options = {}) => {
 
 // ---------------------------------------------------------------------------
 // generateSimultaneousProblemSolving (Haese 7F + Rayner 3.25#10) — topic
-// 'Simultaneous equations'.
+// 'Simultaneous equations'. Each band a kind of problem the band below never
+// shows (the difficulty band audit, December 2026, option G):
+//   foundation  two numbers from their sum and difference, or a jar of two
+//               kinds of coin: one equation is x + y = n
+//   core        two shopping trips: neither equation is x + y, so both have
+//               to be formed from the prices
+//   stretch     a triangle with the second fact in words, or a line
+//               y = mx + c through two points: find m and c
+const SPS_TAGS = ['algebra', 'simultaneous', 'problem-solving'];
 export const generateSimultaneousProblemSolving = (options = {}) => {
   const { difficulty = 'core' } = options;
-  const pool = difficulty === 'foundation' ? ['numbers', 'coins']
-    : difficulty === 'core' ? ['numbers', 'coins', 'items']
-    : ['coins', 'items', 'triangle-angles'];
-  const scenario = _.sample(pool);
+  const meta = (extra = []) => ({ topic: 'simultaneous-problem-solving', difficulty, tags: [...SPS_TAGS, ...extra] });
+  const scenario = _.sample({
+    foundation: ['numbers', 'coins'],
+    core: ['items'],
+    stretch: ['triangle-angles', 'line'],
+  }[difficulty] ?? ['items']);
 
   if (scenario === 'numbers') {
     const a = _.random(15, 60), b = _.random(5, a - 5);
@@ -654,13 +668,13 @@ export const generateSimultaneousProblemSolving = (options = {}) => {
       answer: `${a} \\text{ and } ${b}`,
       workingOut: [`x + y = ${sum}`, `x - y = ${diff}`, `2x = ${sum + diff} \\ \\text{(adding)}`, `x = ${a}, \\ y = ${b}`].join(NL),
       visualization: null,
-      metadata: { topic: 'simultaneous-problem-solving', difficulty, tags: ['algebra', 'simultaneous', 'problem-solving'] },
+      metadata: meta(),
     };
   }
 
   if (scenario === 'coins') {
     const denomA = _.sample([1, 2, 5]);
-    const denomB = _.sample([10, 20, 50].filter((d) => d !== denomA));
+    const denomB = _.sample([10, 20, 50]);
     const countA = _.random(5, 20), countB = _.random(5, 20);
     const totalCoins = countA + countB;
     const totalValue = denomA * countA + denomB * countB;
@@ -670,17 +684,14 @@ export const generateSimultaneousProblemSolving = (options = {}) => {
       answer: `${countA} \\times ${denomA}\\text{p}, \\ ${countB} \\times ${denomB}\\text{p}`,
       workingOut: [`x + y = ${totalCoins}`, `${denomA}x + ${denomB}y = ${totalValue}`, `x = ${countA}, \\ y = ${countB}`].join(NL),
       visualization: null,
-      metadata: { topic: 'simultaneous-problem-solving', difficulty, tags: ['algebra', 'simultaneous', 'problem-solving'] },
+      metadata: meta(),
     };
   }
 
   if (scenario === 'items') {
     const priceA = _.random(2, 12) * 5, priceB = _.random(2, 12) * 5;
-    // Reject quantity pairs whose two equations are linearly dependent
-    // (proportional coefficients) — without this, the "system" can have
-    // no unique solution (or infinitely many), even though priceA/priceB
-    // was chosen up front, because a second equation that's just a scaled
-    // copy of the first pins down nothing new.
+    // Reject quantity pairs whose two equations are linearly dependent:
+    // a second equation that's a scaled copy of the first pins down nothing.
     let qty1A, qty1B, qty2A, qty2B;
     do {
       qty1A = _.random(2, 8); qty1B = _.random(2, 8);
@@ -689,20 +700,40 @@ export const generateSimultaneousProblemSolving = (options = {}) => {
     const total1 = qty1A * priceA + qty1B * priceB;
     const total2 = qty2A * priceA + qty2B * priceB;
     const itemA = _.sample(['apples', 'pens', 'mangoes', 'notebooks']);
-    const itemB = _.sample(['oranges', 'rulers', 'papayas', 'pencils'].filter((i) => i !== itemA));
+    const itemB = _.sample(['oranges', 'rulers', 'papayas', 'pencils']);
     return {
       instruction: 'Form two equations and solve',
       questionText: `${qty1A} ${itemA} and ${qty1B} ${itemB} cost ${total1}p. ${qty2A} ${itemA} and ${qty2B} ${itemB} cost ${total2}p. Find the cost of each.`,
       answer: `\\text{${itemA}: } ${priceA}\\text{p}, \\ \\text{${itemB}: } ${priceB}\\text{p}`,
       workingOut: [`${qty1A}x + ${qty1B}y = ${total1}`, `${qty2A}x + ${qty2B}y = ${total2}`, `x = ${priceA}, \\ y = ${priceB}`].join(NL),
       visualization: null,
-      metadata: { topic: 'simultaneous-problem-solving', difficulty, tags: ['algebra', 'simultaneous', 'problem-solving'] },
+      metadata: meta(),
     };
   }
 
-  // Two angles labelled x and y (related by a stated difference), the third
-  // given numerically - a genuine two-equation system, reusing the
-  // existing triangle figure.
+  if (scenario === 'line') {
+    // y = mx + c through two points with whole coordinates.
+    let m, c, x1, x2;
+    do {
+      m = _.sample([-4, -3, -2, -1, 1, 2, 3, 4, 5]);
+      c = _.random(-8, 10);
+      [x1, x2] = _.sortBy(_.sampleSize([-3, -2, -1, 1, 2, 3, 4, 5, 6], 2));
+    } while (c === 0);
+    const [y1, y2] = [m * x1 + c, m * x2 + c];
+    const pt = (x, y) => `(${x}, ${y})`;
+    const eq = (x, y) => `${y} = ${x === 1 ? '' : x === -1 ? '-' : x}m + c`;
+    return {
+      instruction: 'Find m and c',
+      questionMath: `y = mx + c${NL}\\text{passes through } ${pt(x1, y1)} \\text{ and } ${pt(x2, y2)}`,
+      answer: `m = ${m}, \\ c = ${c}`,
+      workingOut: [eq(x1, y1), eq(x2, y2), `${y2 - y1} = ${x2 - x1}m \\ \\text{(subtracting)}`, `m = ${m}, \\ c = ${c}`].join(NL),
+      visualization: null,
+      metadata: meta(['line']),
+    };
+  }
+
+  // A triangle with two angles x and y and the third given; the second fact
+  // is a sentence, so both equations are the student's to write.
   let given, diff, remainderSum, x, y;
   do {
     given = _.random(30, 90);
@@ -713,19 +744,16 @@ export const generateSimultaneousProblemSolving = (options = {}) => {
   } while (!Number.isInteger(x) || !Number.isInteger(y) || x < 5 || y < 5);
 
   return {
-    // The two equations on two lines: on one, beside the triangle, the line
-    // was too long to hold any step. The difference is in the second, so
-    // the instruction needs no number.
-    instruction: 'Use the two equations to find x and y',
-    questionMath: `x + ${given}^\\circ + y = 180^\\circ${NL}y = x + ${diff}^\\circ`,
+    instruction: 'Form two equations and solve',
+    questionText: `Angle y is ${diff}° more than angle x. Find x and y.`,
     answer: `x = ${x}^\\circ, \\ y = ${y}^\\circ`,
     workingOut: [
-      `x + y = ${remainderSum}^\\circ \\ \\text{(angle sum of a triangle)}`,
+      `x + y + ${given}^\\circ = 180^\\circ \\ \\text{(angle sum of a triangle)}`,
       `y = x + ${diff}^\\circ`,
       `x + (x + ${diff}) = ${remainderSum}`,
       `x = ${x}^\\circ, \\ y = ${y}^\\circ`,
     ].join(NL),
     visualization: { type: 'triangle', labels: ['x', 'y', `${given}^\\circ`] },
-    metadata: { topic: 'simultaneous-problem-solving', difficulty, tags: ['algebra', 'simultaneous', 'problem-solving', 'angles'] },
+    metadata: meta(['angles']),
   };
 };

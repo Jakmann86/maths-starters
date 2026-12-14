@@ -6,7 +6,7 @@
 // singular coefficient matrix has infinitely many solutions and looks fine.
 
 import { describe, expect, it } from 'vitest';
-import { generateMagicSquare } from './magicSquareGenerators';
+import { generateMagicSquare, __test as ms } from './magicSquareGenerators';
 import { generateSymbolPuzzle, __test as sp } from './symbolPuzzleGenerators';
 
 const BANDS = ['foundation', 'core', 'stretch'];
@@ -149,6 +149,36 @@ describe('magic square', () => {
       expect(generateMagicSquare({ difficulty: 'foundation' }).visualization.n).toBe(3);
       expect(generateMagicSquare({ difficulty: 'core' }).visualization.n).toBe(3);
       expect(generateMagicSquare({ difficulty: 'stretch' }).visualization.n).toBe(4);
+    }
+  });
+
+  // Generated, not listed: eight 3x3 squares and the 4x4s, scaled and
+  // shifted, with every solvable one-per-row blank pattern.
+  it('generates its squares and has a pool worth regenerating', () => {
+    ms.SQUARES3.forEach((g) => expect(isMagic(g.flat(), 3)).toBe(true));
+    ms.SQUARES4.forEach((g) => expect(isMagic(g.flat(), 4)).toBe(true));
+    expect(ms.SQUARES3.length).toBe(8);
+    expect(ms.SQUARES4.length).toBeGreaterThan(8);
+    expect(ms.HIDDEN[3].length).toBeGreaterThan(1);
+    expect(ms.HIDDEN[4].length).toBeGreaterThan(2);
+    const counts = Object.fromEntries(BANDS.map((difficulty) => {
+      const seen = new Set();
+      for (let i = 0; i < 4000; i += 1) seen.add(JSON.stringify(generateMagicSquare({ difficulty }).visualization.cells));
+      return [difficulty, seen.size];
+    }));
+    console.log('magic squares distinct of 4000:', counts, 'patterns', ms.HIDDEN[3].length, ms.HIDDEN[4].length, '4x4 squares', ms.SQUARES4.length);
+    expect(counts.foundation).toBeGreaterThan(400);
+    expect(counts.core).toBeGreaterThan(300);
+    expect(counts.stretch).toBeGreaterThan(1000);
+  });
+
+  it('a wrong completion is not magic', () => {
+    for (let i = 0; i < 300; i += 1) {
+      const { visualization: v } = generateMagicSquare({ difficulty: BANDS[i % 3] });
+      const blank = v.cells.indexOf(null);
+      const broken = [...v.solution];
+      broken[blank] += 1;
+      expect(isMagic(broken, v.n)).toBe(false);
     }
   });
 

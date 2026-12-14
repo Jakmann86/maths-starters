@@ -146,14 +146,18 @@ export const generateRatioSimplify = (options = {}) => {
 /* ----------------------------------------------------- ratio-proportion */
 //
 //   foundation  a recipe for n people, scaled up or down by a whole number
-//   core        the unitary method: a recipe or a price, through one
+//   core        the unitary method: a price, or a machine's rate, through one
 //   stretch     which of two packs is the better value, per 100 g or ml
+// Core's recipe went (the difficulty band audit, December 2026, option G): it
+// was Foundation's sentence with numbers that don't divide, so a Core box
+// could look exactly like a Foundation one.
 
 const INGREDIENTS = [['flour', 'g'], ['sugar', 'g'], ['butter', 'g'], ['rice', 'g'], ['milk', 'ml'], ['stock', 'ml']];
 const people = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
 const ITEMS = [['pens', 'pen'], ['notebooks', 'notebook'], ['bus tickets', 'bus ticket'], ['apples', 'apple'], ['batteries', 'battery']];
 // "An 800 g bag", "A 750 g bag".
 const an = (v) => (String(v).startsWith('8') ? 'An' : 'A');
+const MACHINES = [['badges', 'machine'], ['bottles', 'filling machine'], ['bricks', 'press'], ['cards', 'printer'], ['bolts', 'machine']];
 const PACKS = [['cereal', 'box', 'g'], ['rice', 'bag', 'g'], ['coffee', 'jar', 'g'], ['juice', 'carton', 'ml'], ['shampoo', 'bottle', 'ml'], ['washing-up liquid', 'bottle', 'ml']];
 
 export const generateRatioProportion = (options = {}) => {
@@ -188,12 +192,12 @@ export const generateRatioProportion = (options = {}) => {
       // Neither a whole multiple of the other: that is Foundation.
       if (n === m || m % n === 0 || n % m === 0) continue;
       if (pick === 0) {
-        const [food, unit] = _.sample(INGREDIENTS);
-        const each = _.random(1, 30) * 5;
+        const [thing, machine] = _.sample(MACHINES);
+        const each = _.random(3, 40);
         return {
-          instruction: 'Find the amount needed',
-          questionText: `A recipe for ${people(n)} uses ${each * n} ${unit} of ${food}. How much ${food} is needed for ${people(m)}?`,
-          answer: String(each * m), answerUnits: unit,
+          instruction: 'Find how many',
+          questionText: `A ${machine} makes ${each * n} ${thing} in ${n} minutes. How many does it make in ${m} minutes?`,
+          answer: String(each * m),
           workingOut: [`${each * n} \\div ${n} = ${each}`, `${each} \\times ${m} = ${each * m}`].join(NL),
           metadata,
         };

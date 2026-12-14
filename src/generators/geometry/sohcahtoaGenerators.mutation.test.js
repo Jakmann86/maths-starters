@@ -2,10 +2,9 @@
 // generator output; the checker must reject every broken copy.
 //
 // Equivalent mutants are skipped by rule:
-// - Find a side's bands nest (a Foundation question is a valid Core or
-//   Stretch one, and Stretch may give a whole-number side), so it moves
-//   only down to Foundation, and only a question Foundation cannot ask
-//   (tan, or a leg given, or a side to 1 d.p.).
+// - Find a side's Foundation is a valid Core question, so a Core question
+//   moves down to Foundation only if Foundation cannot ask it (tan, or a
+//   leg given); Stretch, two triangles, moves to Foundation.
 // - Find an angle's Foundation (tan, small whole numbers) is a valid Core
 //   question, so only a Core question Foundation cannot ask (sin or cos,
 //   or a side over 14) moves down.
@@ -37,6 +36,7 @@ const OPS = {
   },
   'the angle moved to the other corner': (q) => {
     const f = q.visualization;
+    if (f.type !== 'right-triangle') return false;
     if (f.a !== undefined && f.a === f.b) return false;
     f.angleAt = f.angleAt === 'top' ? 'bottomRight' : 'top';
   },
@@ -50,6 +50,18 @@ const OPS = {
     if (given.length !== 1 || free.length !== 1) return false;
     f[free[0]] = f[given[0]];
     delete f[given[0]];
+  },
+  'the two angles of the pair swapped': (q) => {
+    const f = q.visualization;
+    if (f.type !== 'right-triangle-pair' || f.angleA === f.angleC) return false;
+    [f.angleA, f.angleC] = [f.angleC, f.angleA];
+  },
+  'the given side moved to the other side of its triangle': (q) => {
+    const f = q.visualization;
+    if (f.type !== 'right-triangle-pair') return false;
+    const [from, to] = f.AB !== undefined ? ['AB', 'AD'] : ['AD', 'AB'];
+    f[to] = f[from];
+    delete f[from];
   },
   'the angle answer rounded to a whole degree': (q) => {
     const m = /^x = (\d+\.\d)\^\\circ$/.exec(q.answer);
