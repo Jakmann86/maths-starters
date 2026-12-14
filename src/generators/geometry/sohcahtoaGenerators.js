@@ -16,9 +16,6 @@ import _ from 'lodash';
 const NL = '\n';
 const toSig3 = (n) => n.toPrecision(3); // string, so a significant trailing zero survives
 const round1 = (n) => Math.round(n * 10) / 10;
-// A value to 1 d.p. that really has a tenths digit: 12.0 would print as 12
-// and give Stretch a Core question.
-const oneDpValue = (lo, hi) => { for (;;) { const v = round1(_.random(lo, hi, true)); if (!Number.isInteger(v) && v < hi) return v; } };
 const toRad = (deg) => (deg * Math.PI) / 180;
 
 const RATIO_FN = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
@@ -100,14 +97,17 @@ export const generateSohcahtoaFindSide = (options = {}) => {
 // marker itself is always slot-coloured regardless (see Figure.jsx).
 //   Foundation  opposite & adjacent only (tan), both integers under 15      answer 1 d.p.
 //   Core        any two sides, any ratio, values up to 30                   answer 1 d.p.
-//   Stretch     as Core, with one given side to 1 d.p.
+// Two bands only. Stretch was Core with one side given to 1 d.p.: the same
+// question with a decimal in it, which the difficulty band audit (December
+// 2026) marked a fix. It returns when Stretch has a shape of its own (an
+// angle of elevation, or two triangles sharing a side); until then a Stretch
+// board is served Core (nearestBand).
 export const generateSohcahtoaFindAngle = (options = {}) => {
   const { difficulty = 'core' } = options;
   const angleAt = _.sample(['top', 'bottomRight']);
   const roles = sideRoles(angleAt);
 
   const ratio = difficulty === 'foundation' ? 'tan' : _.sample(['sin', 'cos', 'tan']);
-  const oneDp = difficulty === 'stretch';
   const { num, den } = RATIO_ROLES[ratio];
   let numValue, denValue;
 
@@ -115,19 +115,11 @@ export const generateSohcahtoaFindAngle = (options = {}) => {
     const maxV = difficulty === 'foundation' ? 14 : 30;
     numValue = _.random(2, maxV);
     denValue = _.random(2, maxV);
-    if (oneDp) {
-      if (_.sample([true, false])) numValue = oneDpValue(2, maxV);
-      else denValue = oneDpValue(2, maxV);
-    }
   } else {
     // sin/cos: the leg (numerator) must stay strictly under the hypotenuse
     // (denominator) so the ratio is < 1 and the inverse trig is defined.
     denValue = _.random(6, 30);
     numValue = _.random(2, denValue - 1);
-    if (oneDp) {
-      if (numValue + 1 < 30 && _.sample([true, false])) denValue = oneDpValue(numValue + 1, 30);
-      else numValue = oneDpValue(2, denValue - 1);
-    }
   }
 
   // To 1 d.p. with the decimal always shown: 66.0, not 66.

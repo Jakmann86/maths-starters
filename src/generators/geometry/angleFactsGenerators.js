@@ -14,6 +14,15 @@
 //
 // Haese states a reason alongside every line of working in this chapter
 // (e.g. "angles on a line"), so workingOut carries that through here too.
+//
+// A number ladder at Foundation, on purpose. In triangle-angle-sum,
+// angles-problem-solving and parallel-line-angles, Foundation and Core ask
+// the same question: Foundation's angles are multiples of 5, so the
+// subtraction is mental, and Core's are any angles. That is an allowed
+// number-type ladder (CLAUDE.md convention 4), confirmed by the difficulty
+// band audit of December 2026: these are KS3 skills where easier arithmetic
+// is the whole point of Foundation. The structural step is at Stretch,
+// where the angles become expressions in x or two facts are chained.
 
 import _ from 'lodash';
 import { evenEnough } from '../../lib/polygonFromAngles.js';

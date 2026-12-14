@@ -450,7 +450,7 @@ export const skills = {
     label: 'SOHCAHTOA: find an angle',
     topic: 'Pythagoras and trigonometry',
     generate: (opts) => sohcahtoa.generateSohcahtoaFindAngle(opts),
-    difficulties: ['foundation', 'core', 'stretch'],
+    difficulties: ['foundation', 'core'],
   },
 
   // --- Haese 29B-F: the sine and cosine rules ---

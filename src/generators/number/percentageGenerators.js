@@ -45,6 +45,13 @@ const changeStyle = () => _.sample(['abstract', 'money', 'population']);
  *   multiplier-to-percentage F × 1.15         C × 1.075, × 0.925         S two multipliers
  *   percentage-change        F one step       C two steps                S compound, n years
  *   percentage-change-find   F a whole %      C an awkward %             S profit or loss, reversed
+ *
+ * percentage-of-amount and percentage-multiplier climb by the kind of
+ * percentage, not by a new shape: one a class works out in their heads,
+ * then one that needs a written method or a calculator, then halves (and,
+ * for the multiplier, two changes). That is an allowed number-type ladder
+ * (CLAUDE.md convention 4), confirmed by the difficulty band audit of
+ * December 2026, because the method changes with the number.
  */
 
 /* ------------------------------------------------------- percentage of an amount */

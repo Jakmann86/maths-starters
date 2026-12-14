@@ -47,6 +47,13 @@ const decStr = (k, places) => {
 //
 // "Simplest form" always has something to do: the numerator shares a factor
 // with the power of ten.
+//
+// Both are number-type ladders: the question is the same in every band and
+// the denominator decides how hard it is (a power of ten that cancels in one
+// step, then one that takes several, then a half percentage or a mixed
+// number). That is allowed (CLAUDE.md convention 4), confirmed by the
+// difficulty band audit of December 2026, because the method changes with
+// the number.
 
 const toFraction = (difficulty, questionMath, k, P, viaPercent) => ({
   instruction: 'Write as a fraction in its simplest form',
