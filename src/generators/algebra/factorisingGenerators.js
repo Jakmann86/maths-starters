@@ -157,12 +157,20 @@ export const generateFactoriseCommonFactor = (options = {}) => {
 
 // ---------------------------------------------------------------------------
 // 1K  —  x^2 + bx + c        (x + p)(x + q) = x^2 + (p+q)x + pq
+//   foundation  every term positive
+//   core        a negative term: a factor pair of opposite signs, or both
+//               negative; never a Foundation question
+//   stretch     a common number factor first, now and then negative
+// The difficulty band audit (December 2026) read Core as Foundation's shape
+// because its measure merges + and -; the signs are the Core step here, and
+// the two bands share no question.
 // ---------------------------------------------------------------------------
 
 const pickMonicRoots = (difficulty) => {
   if (difficulty === 'foundation') {
-    // both positive, small — mental factorisation (Haese 1K Q1–3)
-    return { p: _.random(1, 7), q: _.random(1, 7) };
+    // both positive, up to 9 — mental factorisation (Haese 1K Q1–3); about
+    // 45 questions, every unordered pair
+    return { p: _.random(1, 9), q: _.random(1, 9) };
   }
   // core and stretch: modest magnitude, at least one negative (Haese 1K
   // Q4–5). Stretch puts a common number factor in front (below).
@@ -207,20 +215,22 @@ export const generateFactoriseMonic = (options = {}) => {
 //        (mx + n)(rx + s) = mr x^2 + (ms + rn) x + ns
 // ---------------------------------------------------------------------------
 
+// The leading coefficient decides how many factor pairs there are to try.
+//   foundation  a prime (2, 3, 5 or 7), every term positive        (one pair)
+//   core        a prime, a negative term                            (one pair)
+//   stretch     a composite, both brackets with x-coefficient > 1   (several)
+// Foundation was a = 2 only, eight questions (the difficulty band audit,
+// December 2026); a prime leading coefficient keeps one pair to try and
+// gives it about 110 (Core about 320, Stretch about 230).
+const PRIMES = [2, 3, 5, 7];
 const pickSplittingFactors = (difficulty) => {
-  if (difficulty === 'foundation') {
-    // a = 2, all positive (Haese 1L Q1, easy rows)
-    const [m, r] = _.sample([[2, 1], [1, 2]]);
-    return { m, r, n: _.random(1, 4), s: _.random(1, 4) };
-  }
   if (difficulty === 'stretch') {
-    // a up to 9, mixed signs (Haese 1L Q2–3)
-    const [m, r] = _.sample([[2, 3], [3, 2], [2, 2], [3, 3]]);
+    const [m, r] = _.sample([[2, 2], [2, 3], [3, 2], [3, 3], [2, 5], [5, 2], [3, 4], [4, 3], [2, 4], [4, 2]]);
     return { m, r, n: randNonZero(-5, 5), s: randNonZero(-5, 5) };
   }
-  // core: a in {2, 3}, mixed signs (Haese 1L Q1–2)
-  const [m, r] = _.sample([[2, 1], [1, 2], [3, 1], [1, 3]]);
-  return { m, r, n: randNonZero(-4, 4), s: randNonZero(-4, 4) };
+  const [m, r] = _.shuffle([_.sample(PRIMES), 1]);
+  if (difficulty === 'foundation') return { m, r, n: _.random(1, 6), s: _.random(1, 6) };
+  return { m, r, n: randNonZero(-6, 6), s: randNonZero(-6, 6) };
 };
 
 export const generateFactoriseSplittingMiddle = (options = {}) => {
@@ -232,7 +242,8 @@ export const generateFactoriseSplittingMiddle = (options = {}) => {
   } while (
     gcd(m, n) !== 1 || // no common factor lurking inside a bracket
     gcd(r, s) !== 1 ||
-    m * s + r * n === 0 // avoid a vanishing middle term
+    m * s + r * n === 0 || // avoid a vanishing middle term
+    (difficulty === 'core' && n > 0 && s > 0) // Core keeps off Foundation's all-positive case
   );
 
   const a = m * r;
@@ -298,18 +309,15 @@ export const generateDifferenceOfTwoSquares = (options = {}) => {
 //        mr x^2 + (ms) x + (rn) x + ns   (middle deliberately left uncombined)
 // ---------------------------------------------------------------------------
 
+// Each band a shape the band below never shows (the difficulty band audit,
+// December 2026, option G):
+//   foundation  monic, all positive (Haese 1J Q1)          x^2 + 3x + 2x + 6
+//   core        x^2 with a coefficient, a negative term     2x^2 - 6x + x - 3
+//   stretch     the two-letter and four-letter forms only (below)
 const pickGroupingFactors = (difficulty) => {
-  if (difficulty === 'foundation') {
-    // monic, all positive (Haese 1J Q1)
-    return { m: 1, r: 1, n: _.random(2, 8), s: _.random(2, 8) };
-  }
-  if (difficulty === 'stretch') {
-    // non-monic, mixed signs (Haese 1J Q2 harder rows)
-    const [m, r] = _.sample([[2, 1], [1, 2], [3, 1], [1, 3], [2, 3], [3, 2]]);
-    return { m, r, n: randNonZero(-5, 5), s: randNonZero(-5, 5) };
-  }
-  // core: monic, mixed signs (Haese 1J Q2)
-  return { m: 1, r: 1, n: randNonZero(-9, 9), s: randNonZero(-9, 9) };
+  if (difficulty === 'foundation') return { m: 1, r: 1, n: _.random(2, 8), s: _.random(2, 8) };
+  const [m, r] = _.sample([[2, 1], [1, 2], [3, 1], [1, 3], [2, 3], [3, 2]]);
+  return { m, r, n: randNonZero(-5, 5), s: randNonZero(-5, 5) };
 };
 
 // The Y9 do-nows group two different letters as often as a split quadratic:
@@ -317,7 +325,7 @@ const pickGroupingFactors = (difficulty) => {
 // second form of this skill rather than a skill of its own, drawn half the
 // time in every band.
 //   foundation  (u + n)(v + s), all positive              ax + 2a + 3x + 6
-//   core        (mu + n)(v + s), mixed signs              3xy + 6x - 2y - 4
+//   core        (mu + n)(v + s), m 2 or 3, a negative     3xy + 6x - 2y - 4
 //   stretch     (mu + n)(rv + s), both coefficients > 1   4ab - 6a + 10b - 15
 const LETTER_PAIRS = [['a', 'x'], ['x', 'y'], ['a', 'b'], ['m', 'x'], ['p', 'q'], ['m', 'n']];
 
@@ -329,7 +337,7 @@ const pickTwoLetterFactors = (difficulty) => {
     const [m, r] = _.sample([[2, 2], [2, 3], [3, 2], [3, 4], [4, 3], [2, 5], [5, 2]]);
     return { m, r, n: randNonZero(-7, 7), s: randNonZero(-7, 7) };
   }
-  return { m: _.sample([1, 2, 3]), r: 1, n: randNonZero(-6, 6), s: randNonZero(-6, 6) };
+  return { m: _.sample([2, 3]), r: 1, n: randNonZero(-6, 6), s: randNonZero(-6, 6) };
 };
 
 const twoLetterGrouping = (difficulty) => {
@@ -406,10 +414,9 @@ export const generateFactoriseGrouping = (options = {}) => {
   const { difficulty = 'core' } = options;
 
   if (difficulty === 'stretch') {
-    const kind = _.random(0, 2);
-    if (kind === 0) return twoLetterGrouping(difficulty);
-    if (kind === 1) return fourLetterGrouping(difficulty);
-  } else if (_.random(0, 1)) return twoLetterGrouping(difficulty);
+    return _.random(0, 1) ? twoLetterGrouping(difficulty) : fourLetterGrouping(difficulty);
+  }
+  if (_.random(0, 1)) return twoLetterGrouping(difficulty);
 
   let m, r, n, s;
   do {
@@ -417,7 +424,8 @@ export const generateFactoriseGrouping = (options = {}) => {
   } while (
     gcd(m, n) !== 1 ||
     gcd(r, s) !== 1 ||
-    m * s === r * n // keep the two middle terms distinct so grouping is non-trivial
+    m * s === r * n || // keep the two middle terms distinct so grouping is non-trivial
+    (difficulty === 'core' && n > 0 && s > 0) // Core has a negative term
   );
 
   const questionMath = joinTerms(

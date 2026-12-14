@@ -112,39 +112,68 @@ export const generateExpandFurther = (options = {}) => {
 //
 //   foundation  x^2 + 2ax + a^2                  -> (x + a)^2
 //   core        p^2x^2 + 2pqx + q^2, p > 1        -> (px + q)^2
-//   stretch     a common factor first, which may be negative
-//                                                -> -2(2x + 3)^2, 3(x - 4)^2
+//   stretch     a square that is not a quadratic in one letter: two letters,
+//               or a square in x^2
+//                 4x^2 - 12xy + 9y^2  -> (2x - 3y)^2
+//                 x^4 + 10x^2 + 25    -> (x^2 + 5)^2
+// Stretch used to take a number out first, k(px + q)^2. The difficulty band
+// audit (December 2026) found that half of it read as Core, and the common
+// factor is factorise-fully's job, so Stretch now prints a shape of its own.
 
 const LETTERS = ['x', 'x', 'x', 'y', 'm', 't', 'a'];
+const LETTER_PAIRS = [['x', 'y'], ['a', 'b'], ['m', 'n'], ['s', 't']];
+
+// "2x", "x", "3y" and so on; n is a coefficient, v a letter or letter^power.
+const mono = (n, v) => `${n === 1 ? '' : n}${v}`;
+
+const perfectSquareStretch = (meta) => {
+  let p, q;
+  do { p = _.random(1, 4); q = nz(-9, 9); } while (gcd(p, Math.abs(q)) !== 1);
+  const sign = q < 0 ? '-' : '+';
+  const Q = Math.abs(q);
+  if (_.random(0, 1)) {
+    const [u, w] = _.sample(LETTER_PAIRS);
+    const [A, B] = [mono(p, u), mono(Q, w)];
+    const ans = `(${A} ${sign} ${B})^2`;
+    return {
+      instruction: 'Fully factorise',
+      questionMath: `${mono(p * p, `${u}^2`)} ${sign} ${2 * p * Q}${u}${w} + ${mono(Q * Q, `${w}^2`)}`,
+      answer: ans,
+      workingOut: [`${p === 1 ? `${u}^2` : `(${A})^2`} ${sign} 2 \\times ${A} \\times ${B} + ${Q === 1 ? `${w}^2` : `(${B})^2`}`, ans].join(NL),
+      metadata: { ...meta, tags: ['two letters'] },
+    };
+  }
+  const v = _.sample(LETTERS);
+  const A = mono(p, `${v}^2`);
+  const ans = `(${A} ${sign} ${Q})^2`;
+  return {
+    instruction: 'Fully factorise',
+    questionMath: `${mono(p * p, `${v}^4`)} ${sign} ${2 * p * Q}${v}^2 + ${Q * Q}`,
+    answer: ans,
+    workingOut: [`(${A})^2 ${sign} 2 \\times ${A} \\times ${Q} + ${Q}^2`, ans].join(NL),
+    metadata: { ...meta, tags: ['a square in x^2'] },
+  };
+};
 
 export const generateFactorisePerfectSquare = (options = {}) => {
   const { difficulty = 'core' } = options;
   const meta = { topic: 'factorise-perfect-square', difficulty };
+  if (difficulty === 'stretch') return perfectSquareStretch(meta);
   const v = _.sample(LETTERS);
-  let p = 1, q, k = 1;
+  let p = 1, q;
   if (difficulty === 'foundation') q = nz(-10, 10);
-  else if (difficulty === 'core') {
+  else {
     p = _.random(2, 5); q = nz(-7, 7);
     if (gcd(p, Math.abs(q)) !== 1) return generateFactorisePerfectSquare(options);
-  } else {
-    p = _.random(1, 3); q = nz(-6, 6);
-    if (gcd(p, Math.abs(q)) !== 1) return generateFactorisePerfectSquare(options);
-    k = _.sample([2, 3, 4, 5, -1, -2, -3]);
   }
   const L = lin(p, q);
-  const e = mul(L, L).map((c) => c * k);
-  const kTex = k === 1 ? '' : k === -1 ? '-' : `${k}`;
-  const inner = mul(L, L);
-  const steps = [];
-  if (k !== 1) steps.push(`${kTex}${br(inner, v)}`);
   const pTex = p === 1 ? v : `${p}${v}`;
-  steps.push(`${kTex}${k === 1 ? '' : '('}${p === 1 ? `${v}^2` : `(${pTex})^2`} ${q < 0 ? '-' : '+'} 2 \\times ${pTex} \\times ${Math.abs(q)} + ${Math.abs(q)}^2${k === 1 ? '' : ')'}`);
-  const ans = `${kTex}${br(L, v)}^2`;
+  const ans = `${br(L, v)}^2`;
   return {
     instruction: 'Fully factorise',
-    questionMath: polyTex(e, v),
+    questionMath: polyTex(mul(L, L), v),
     answer: ans,
-    workingOut: [...steps, ans].join(NL),
+    workingOut: [`${p === 1 ? `${v}^2` : `(${pTex})^2`} ${q < 0 ? '-' : '+'} 2 \\times ${pTex} \\times ${Math.abs(q)} + ${Math.abs(q)}^2`, ans].join(NL),
     metadata: meta,
   };
 };

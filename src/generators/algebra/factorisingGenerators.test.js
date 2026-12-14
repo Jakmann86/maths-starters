@@ -1,7 +1,7 @@
 // src/generators/algebra/factorisingGenerators.test.js
 //
-// Substitute-the-answer-back for factorise-common-factor, factorise-monic and
-// the letter forms of factorise-grouping: the printed answer is expanded by an
+// Substitute-the-answer-back for factorise-common-factor, factorise-monic,
+// factorise-splitting-middle and factorise-grouping: the printed answer is expanded by an
 // independent reader (polynomial.check.js) and must equal the printed
 // question term for term, and every bracket in it must have nothing left to
 // take out — otherwise the answer is right but not "fully" factorised.
@@ -9,7 +9,8 @@
 // Run: npx vitest run src/generators/algebra/factorisingGenerators.test.js
 
 import { describe, expect, it } from 'vitest';
-import { generateFactoriseCommonFactor, generateFactoriseGrouping, generateFactoriseMonic } from './factorisingGenerators';
+import _ from 'lodash';
+import { generateFactoriseCommonFactor, generateFactoriseGrouping, generateFactoriseMonic, generateFactoriseSplittingMiddle } from './factorisingGenerators';
 import { samePoly, splitFactors, noCommonFactor, expand } from './polynomial.check';
 import { compiles } from '../number/latexArithmetic.check';
 
@@ -87,6 +88,15 @@ describe('factorise-grouping', () => {
         const share = (a, b) => [...a].some((ch) => b.includes(ch));
         if (!share(t[0], t[1])) { regrouped += 1; expect(w.length).toBe(3); }
       }
+      if (letters.size === 1) {
+        // The split quadratic: monic and positive at Foundation; at Core x^2
+        // has a coefficient and a term is negative. Never at Stretch.
+        expect(difficulty).not.toBe('stretch');
+        const lead = expand(q.questionMath).get('x2');
+        const coeffs = [...expand(q.questionMath).values()];
+        if (difficulty === 'foundation') { expect(lead).toBe(1); expect(coeffs.every((c) => c > 0)).toBe(true); }
+        else { expect(lead, q.questionMath).toBeGreaterThan(1); expect(q.questionMath, q.questionMath).toMatch(/-/); }
+      }
       if (letters.size === 2) {
         twoLetter += 1;
         // the working's second line is the answer; its first expands to it too
@@ -97,16 +107,16 @@ describe('factorise-grouping', () => {
         if (difficulty === 'foundation') expect(coeffs.every((c) => c > 0)).toBe(true);
         else expect(coeffs.some((c) => c < 0), q.questionMath).toBe(true);
         if (difficulty === 'stretch') factors.forEach((f) => expect(f, q.answer).toMatch(/^\d/));
+        if (difficulty === 'core') expect(factors.filter((f) => /^\d/.test(f)).length, q.answer).toBe(1);
       }
     }
     console.log(`factorise-grouping ${difficulty}: ${distinct.size} distinct, ${twoLetter} two-letter, ${fourLetter} four-letter (${regrouped} regrouped) of ${SAMPLES}`);
-    // A half each below Stretch; a third each of split, two-letter and
+    // A half each: split and two-letter below Stretch, two-letter and
     // four-letter at Stretch.
-    const share = difficulty === 'stretch' ? 1 / 3 : 1 / 2;
-    expect(twoLetter).toBeGreaterThan(SAMPLES * (share - 0.05));
-    expect(twoLetter).toBeLessThan(SAMPLES * (share + 0.05));
+    expect(twoLetter).toBeGreaterThan(SAMPLES * 0.45);
+    expect(twoLetter).toBeLessThan(SAMPLES * 0.55);
     if (difficulty === 'stretch') {
-      expect(fourLetter).toBeGreaterThan(SAMPLES * 0.28);
+      expect(fourLetter).toBe(SAMPLES - twoLetter);
       expect(regrouped).toBeGreaterThan(fourLetter * 0.4);
     } else expect(fourLetter).toBe(0);
   });
@@ -144,8 +154,48 @@ describe('factorise-monic', () => {
       else expect(coeffs.some((c) => c < 0), q.questionMath).toBe(true);
     }
     console.log(`factorise-monic ${difficulty}: ${distinct.size} distinct, ${negative} with a negative factor`);
-    // Core is every pair from -9 to 9 with a negative (about 117): its real size.
-    expect(distinct.size).toBeGreaterThan({ foundation: 25, core: 100, stretch: 400 }[difficulty]);
+    // Foundation is every positive pair to 9 (45); Core every pair from -9
+    // to 9 with a negative (about 117): their real sizes.
+    expect(distinct.size).toBeGreaterThan({ foundation: 44, core: 100, stretch: 400 }[difficulty]);
     if (difficulty === 'stretch') expect(negative).toBeGreaterThan(SAMPLES * 0.15);
+  });
+});
+
+describe('factorise-splitting-middle', () => {
+  it.each(BANDS)('the answer expands to the question at %s', (difficulty) => {
+    const distinct = new Set();
+    for (let i = 0; i < SAMPLES; i++) {
+      const q = generateFactoriseSplittingMiddle({ difficulty });
+      expect(q.metadata).toEqual({ topic: 'factorise-splitting-middle', difficulty });
+      if (!distinct.has(q.questionMath)) { compiles(q.questionMath); compiles(q.answer); compiles(q.workingOut); }
+      distinct.add(q.questionMath);
+      expect(samePoly(q.answer, q.questionMath), `${q.questionMath} vs ${q.answer}`).toBe(true);
+      const e = expand(q.questionMath);
+      const [a, b, c] = [e.get('x2'), e.get('x1') ?? 0, e.get('') ?? 0];
+      expect(b !== 0 && c !== 0, q.questionMath).toBe(true);
+      expect(q.workingOut).toBe(`\\text{split the middle term: } ac = ${a * c}`);
+      const factors = splitFactors(q.answer);
+      expect(factors.length).toBe(2);
+      factors.forEach((f) => expect(noCommonFactor(f), q.answer).toBe(true));
+      const leads = factors.map((f) => Number((/^(\d*)x/.exec(f) ?? [, ''])[1] || 1));
+      const prime = [2, 3, 5, 7].includes(a);
+      if (difficulty === 'stretch') {
+        expect(leads.every((k) => k > 1), q.answer).toBe(true);
+      } else {
+        expect(prime, q.questionMath).toBe(true);
+        expect(leads.sort()).toEqual([1, a]);
+        expect(b > 0 && c > 0, q.questionMath).toBe(difficulty === 'foundation');
+      }
+    }
+    console.log(`factorise-splitting-middle ${difficulty}: ${distinct.size} distinct`);
+    expect(distinct.size).toBeGreaterThan({ foundation: 100, core: 300, stretch: 220 }[difficulty]);
+  });
+
+  it('a wrong answer does not expand to the question', () => {
+    for (let i = 0; i < 500; i++) {
+      const q = generateFactoriseSplittingMiddle({ difficulty: _.sample(BANDS) });
+      const broken = q.answer.replace(/(\d+)\)/, (m, d) => `${Number(d) + 1})`);
+      expect(samePoly(broken, q.questionMath), broken).toBe(false);
+    }
   });
 });
