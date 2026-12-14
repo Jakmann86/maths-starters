@@ -563,6 +563,43 @@ function drawFigure({ fig, color, shown }) {
     return svgWrap(nodes, 230, 168, 'rt');
   }
 
+  if (fig.type === 'right-triangle-pair') {
+    // Two right-angled triangles side by side, sharing the vertical side BD,
+    // both right angles at its foot D: A — D — C along the base, B above D.
+    // For problems solved one triangle at a time (find BD in one, then use
+    // it in the other). Schematic and fixed, like right-triangle:
+    //   AB, AD, BC, DC   side labels, or omitted
+    //   BD               the shared side's label ('h'), or omitted
+    //   angleA, angleC   angle labels ('40^\circ'), drawn with angleMarker
+    //   unknown          'AB' | 'AD' | 'BC' | 'DC': that label in the slot colour
+    //   mirror           flip left to right
+    // Drawn, the angle at A is 47° and at C 56°; the generator keeps both
+    // acute, which is all the drawing promises.
+    const W = 330;
+    const pt = { A: [24, 196], D: [176, 196], C: [290, 196], B: [176, 34] };
+    if (fig.mirror) Object.keys(pt).forEach((k) => { pt[k] = [W - pt[k][0], pt[k][1]]; });
+    const { A, B, C, D } = pt;
+    const side = fig.mirror ? -1 : 1; // +1 when A is on the left
+    const tint = (k) => (fig.unknown === k ? color : 'var(--ink)');
+    const mid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+    const nodes = [
+      <polygon key="t" points={[A, B, C].map((p) => p.join(',')).join(' ')} fill="none" stroke="var(--ink)" strokeWidth={3} strokeLinejoin="round" />,
+      <line key="bd" x1={B[0]} y1={B[1]} x2={D[0]} y2={D[1]} stroke="var(--ink)" strokeWidth={3} />,
+      <path key="ra" d={`M${D[0] - side * 18} ${D[1]} v-18 h${side * 18}`} fill="none" stroke="var(--ink)" strokeWidth={3} />,
+      <path key="rc" d={`M${D[0] + side * 18} ${D[1]} v-18 h${-side * 18}`} fill="none" stroke="var(--ink)" strokeWidth={3} />,
+    ];
+    const [ab, bc, ad, dc] = [mid(A, B), mid(B, C), mid(A, D), mid(D, C)];
+    const outer = (anchorLeft) => (anchorLeft ? 'end' : 'start');
+    if (fig.AB) nodes.push(figLabel('ab', ab[0] - side * 14, ab[1] - 6, fig.AB, outer(side > 0), tint('AB')));
+    if (fig.BC) nodes.push(figLabel('bc', bc[0] + side * 14, bc[1] - 6, fig.BC, outer(side < 0), tint('BC')));
+    if (fig.AD) nodes.push(figLabel('ad', ad[0], ad[1] + 26, fig.AD, 'middle', tint('AD')));
+    if (fig.DC) nodes.push(figLabel('dc', dc[0], dc[1] + 26, fig.DC, 'middle', tint('DC')));
+    if (fig.BD) nodes.push(figLabel('bdl', D[0] - side * 10, D[1] - 62, fig.BD, outer(side > 0), 'var(--ink)'));
+    if (fig.angleA) nodes.push(...angleMarker(A, B, D, fig.angleA, 'aa', color));
+    if (fig.angleC) nodes.push(...angleMarker(C, B, D, fig.angleC, 'ac', color));
+    return svgWrap(nodes, W, 228, 'rtp');
+  }
+
   if (fig.type === 'cuboid') {
     // Cabinet oblique: the front face is drawn as a true rectangle, and depth
     // recedes up-right at 45 degrees at half scale. Isometric was the
