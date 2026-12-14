@@ -483,6 +483,19 @@ const boxScale = (type, W, H, drop = 0) => Math.min((WIDE_FIGURES.has(type) ? BO
 // a touch bigger. Tables keep their own standard (24px text, rule 3).
 const LABEL_FLOOR = 22.1;
 const DEFAULT_LABEL = 22; // .fig-label in Figure.css
+// Figures with few labels and room round them draw their labels bigger than
+// the floor (in px at 1920 × 1080), at the user's request: a 22px number
+// looked lost beside a shape that fills the box. Crowded figures (grids,
+// charts, Venn diagrams, circle theorems) stay at the floor, and so do the
+// kite, sector and pyramid, whose labels met their lines when bigger. Each
+// entry was checked on a board before and after reveal.
+const ROOMY = 27;
+const LABEL_SIZE = Object.fromEntries([
+  'rectangle', 'right-triangle', 'right-triangle-pair', 'triangle-area', 'parallelogram',
+  'trapezium-area', 'isosceles-triangle', 'l-shape', 'circle',
+  'cuboid', 'cylinder', 'cone', 'sphere', 'prism', 'compound-solid',
+  'oblique-triangle', 'triangle', 'isosceles-angles', 'angle-rays',
+].map((t) => [t, ROOMY]));
 const liftLabels = (node, floor) => {
   if (Array.isArray(node)) return node.map((n) => liftLabels(n, floor));
   if (!isValidElement(node)) return node;
@@ -501,7 +514,8 @@ export default function Figure({ fig, color, shown }) {
   // A solid drops below the instruction (svgWrap's `drop`, in cqh): that
   // comes out of the box's height, so its labels are scaled for what is left.
   const dropOf = (e) => parseFloat(e.props.style?.marginTop ?? 0) * (SLOT_HEIGHT / 100);
-  floorNow = LABEL_FLOOR / boxScale(fig.type, w0, h0, dropOf(first));
+  const target = Math.max(LABEL_FLOOR, LABEL_SIZE[fig.type] ?? 0);
+  floorNow = target / boxScale(fig.type, w0, h0, dropOf(first));
   let el;
   try { el = drawFigure({ fig, color, shown }); } finally { floorNow = 0; }
   const [, , w, h] = String(el.props.viewBox).split(/\s+/).map(Number);
@@ -509,7 +523,7 @@ export default function Figure({ fig, color, shown }) {
   const { marginTop } = el.props.style ?? {};
   const scale = boxScale(fig.type, w, h, dropOf(el));
   return cloneElement(el, {
-    children: liftLabels(el.props.children, LABEL_FLOOR / scale),
+    children: liftLabels(el.props.children, target / scale),
     style: {
       width: `min(${slotPx(boxW)}, calc(${slotPx(BOX_H)} * ${(w / h).toFixed(4)}))`,
       maxHeight: marginTop ? `min(${slotPx(BOX_H)}, calc(100% - ${marginTop}))` : `min(${slotPx(BOX_H)}, 100%)`,
@@ -542,10 +556,11 @@ function drawFigure({ fig, color, shown }) {
       );
       if (value !== null) {
         const cx = inset + (col + 0.5) * cellSize;
-        // The numbers are the question, so they are set well above the
-        // label floor: a 22px number sat lost in a 100px cell.
-        const cy = inset + (row + 0.5) * cellSize + 6.5;
-        nodes.push(figLabel(`v${i}`, cx, cy, value, 'middle', isBlank ? color : 'var(--ink)', 18));
+        // The numbers are the question, so they are sized to the cell, not
+        // to the label floor: about 42px in a 3x3 at 1920 × 1080, 32px in a 4x4.
+        const fs = 0.42 * cellSize;
+        const cy = inset + (row + 0.5) * cellSize + 0.36 * fs;
+        nodes.push(figLabel(`v${i}`, cx, cy, value, 'middle', isBlank ? color : 'var(--ink)', fs));
       }
     }
     return svgWrap(nodes, w, h, 'ms');
@@ -2439,7 +2454,7 @@ function drawFigure({ fig, color, shown }) {
     // Right edge (TR to BR) widens going down, and starting hard against the
     // dashed line rather than 8 units clear of it buys back the room that
     // costs — at the original (111, 80) even a plain "10 cm" clipped it.
-    if (fig.h) nodes.push(figLabel('hh', 106, 100, fig.h, 'start', col('h')));
+    if (fig.h) nodes.push(figLabel('hh', 110, 100, fig.h, 'start', col('h')));
     if (fig.slant) nodes.push(figLabel('sl', 196, 80, fig.slant, 'start', col('slant')));
     // 'area' only appears in the Stretch band, where 'slant' is never set —
     // reuses that same outside-the-right-edge spot rather than the shape's
@@ -2449,7 +2464,9 @@ function drawFigure({ fig, color, shown }) {
   }
 
   if (fig.type === 'kite') {
-    const TOP = [100, 15], LEFT = [40, 80], RIGHT = [160, 80], BOT = [100, 165];
+    // Wide enough for a label in each lower quarter: at 120 wide, the
+    // diagonals' labels ran over the kite's edges.
+    const TOP = [100, 12], LEFT = [18, 80], RIGHT = [182, 80], BOT = [100, 178];
     const unknown = fig.unknown ?? null;
     const col = (k) => (k === unknown ? color : 'var(--ink)');
     const nodes = [
@@ -2462,10 +2479,13 @@ function drawFigure({ fig, color, shown }) {
       tickMark(TOP, LEFT, 'kl'),
       tickMark(TOP, RIGHT, 'kr'),
     ];
-    if (fig.d1) nodes.push(figLabel('d1', 66, 72, fig.d1, 'middle', col('d1')));
-    if (fig.d2) nodes.push(figLabel('d2', 110, 128, fig.d2, 'start', col('d2')));
-    if (fig.area) nodes.push(figLabel('ar', 100, 185, fig.area, 'middle'));
-    return svgWrap(nodes, 220, 195, 'kt');
+    // Below the horizontal diagonal, where the lower-left quarter is wide
+    // enough: above it, in the narrow upper-left quarter, the label ran
+    // over the kite's edge.
+    if (fig.d1) nodes.push(figLabel('d1', 93, 102, fig.d1, 'end', col('d1')));
+    if (fig.d2) nodes.push(figLabel('d2', 107, 114, fig.d2, 'start', col('d2')));
+    if (fig.area) nodes.push(figLabel('ar', 100, 200, fig.area, 'middle'));
+    return svgWrap(nodes, 200, 208, 'kt');
   }
 
   if (fig.type === 'parallel-transversal') {
@@ -4324,12 +4344,12 @@ function drawFigure({ fig, color, shown }) {
       nodes.push(
         <rect key={`eb${i}`} x={mx - 25} y={my - 18} width={50} height={36} rx={4} fill="var(--ground)" stroke="var(--ink)" strokeWidth={3} />
       );
-      nodes.push(figLabel(`el${i}`, mx, my + 7, fig.edges[i], 'middle'));
+      nodes.push(figLabel(`el${i}`, mx, my + 7, fig.edges[i], 'middle', 'var(--ink)', 20));
     });
     // Circles last, so they sit over both.
     [[A, va], [B, vb], [C, vc]].forEach(([p, label], i) => {
       nodes.push(<circle key={`vc${i}`} cx={p[0]} cy={p[1]} r={27} fill="var(--ground)" stroke="var(--ink)" strokeWidth={3} />);
-      nodes.push(figLabel(`vl${i}`, p[0], p[1] + 7, label, 'middle', color));
+      nodes.push(figLabel(`vl${i}`, p[0], p[1] + 7, label, 'middle', color, 20));
     });
     // The puzzle is the whole question, so it is drawn large, like a magic
     // square.
@@ -4354,7 +4374,8 @@ function drawFigure({ fig, color, shown }) {
         nodes.push(
           <rect key={`b${r}-${c}`} x={x0 + c * W} y={y} width={W} height={H} fill="none" stroke="var(--ink)" strokeWidth={2.5} />
         );
-        if (cell) nodes.push(figLabel(`l${r}-${c}`, x0 + c * W + W / 2, y + H / 2 + 6, cell, 'middle', isUnknown ? color : 'var(--ink)'));
+        // Sized to the brick (about 32px at 1920 × 1080), not to the floor.
+        if (cell) nodes.push(figLabel(`l${r}-${c}`, x0 + c * W + W / 2, y + H / 2 + 5, cell, 'middle', isUnknown ? color : 'var(--ink)', 14));
       });
     });
     return svgWrap(nodes, totalW, totalH, 'nw');

@@ -97,7 +97,8 @@ const build = (grid, k, c, difficulty) => {
   const hidden = new Set(_.sample(HIDDEN[n]));
   return {
     instruction: 'Complete the magic square',
-    answer: `\\text{Each line totals } ${magicSum}`,
+    // Braced, so a negative total reads −21, not a binary "− 21".
+    answer: `\\text{Each line totals } {${magicSum}}`,
     workingOut: `\\text{Rows, columns and diagonals all sum to } ${magicSum}`,
     visualization: { type: 'magic-square', n, cells: solution.map((v, i) => (hidden.has(i) ? null : v)), solution },
     metadata: { topic: 'magic-square', difficulty },

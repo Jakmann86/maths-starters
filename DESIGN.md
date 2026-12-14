@@ -176,7 +176,11 @@ until it does, the old behaviour stands and is not to be tuned in passing.
 6. **Label floor.** Text inside any figure is at least 22px at 1920 ×
    1080, and text in a table at least 20px. (The figure floor was 20px
    until December 2026, when the user asked for shape labels a touch
-   bigger; tables keep their own 24px standard, rule 3.) A figure that
+   bigger; tables keep their own 24px standard, rule 3.) Figures with
+   few labels and room round them (simple shapes and solids, triangles,
+   `LABEL_SIZE` in Figure.jsx) draw them at 27px, and the puzzles size
+   their numbers to the cell: about 42px in a 3 × 3 magic square, 32px in
+   a 4 × 4 and in a number wall, 30px in an arithmagon. A figure that
    cannot meet it is redrawn with fewer labels, not shrunk. *Status:
    built*, in one place: `Figure` draws a figure once to learn its size,
    works out from its box how big a label must be in the drawing's own

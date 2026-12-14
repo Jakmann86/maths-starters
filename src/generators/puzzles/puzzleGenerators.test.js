@@ -131,7 +131,7 @@ describe('magic square', () => {
       const q = generateMagicSquare({ difficulty });
       const { n, solution } = q.visualization;
       const trueSum = linesOf(n)[0].reduce((s, idx) => s + solution[idx], 0);
-      expect(q.answer).toBe(`\\text{Each line totals } ${trueSum}`);
+      expect(q.answer).toBe(`\\text{Each line totals } {${trueSum}}`);
     }
   });
 

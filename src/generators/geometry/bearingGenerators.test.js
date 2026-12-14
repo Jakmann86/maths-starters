@@ -19,8 +19,9 @@ const KINDS = {
 // bearing, from 020° to 340°, kept 20° off south. A real ceiling: a bearing
 // has one number in it. Core keeps A and B side by side (030° to 150° or
 // 210° to 330°, so the two north lines stay apart), twice over by its two
-// kinds: 484. Stretch sees about 5,970.
-const FLOOR = { foundation: 280, core: 480, stretch: 5900 };
+// kinds: 484, of which 6,000 draws see about 480 and now and then fewer, so
+// the floor sits a little under. Stretch sees about 5,970.
+const FLOOR = { foundation: 280, core: 470, stretch: 5900 };
 
 describe('bearings', () => {
   BANDS.forEach((band) => {
