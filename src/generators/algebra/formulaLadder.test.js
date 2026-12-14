@@ -1,5 +1,5 @@
 // Substitute-the-answer-back harness for formula substitution, formula
-// rearrangement and the two simultaneous-equations skills
+// rearrangement and the three simultaneous-equations skills
 // (formulaGenerators.check.js), with a mutation test below it.
 //
 // Run: npx vitest run src/generators/algebra/formulaLadder.test.js
@@ -14,6 +14,7 @@ const KINDS = {
   'formula-rearrangement': { foundation: ['positive'], core: ['minus outside', 'tidied'], stretch: ['denominator', 'root', 'root of an expression'] },
   'simultaneous-substitution': { foundation: ['equating y', 'x + y'], core: ['into ax + by'], stretch: ['rearranged first'] },
   'simultaneous-elimination': { foundation: ['add', 'subtract'], core: ['multiply one'], stretch: ['multiply both'] },
+  'simultaneous-problem-solving': { foundation: ['coins', 'sum and difference'], core: ['shopping'], stretch: ['line through two points', 'triangle'] },
 };
 // The fewest distinct questions in 6,000 per band. Stretch rearrangement is
 // three formula shapes with one or two numbers each (about 500).
@@ -22,6 +23,7 @@ const FLOOR = {
   'formula-rearrangement': { foundation: 1600, core: 2700, stretch: 450 },
   'simultaneous-substitution': { foundation: 3300, core: 5300, stretch: 5300 },
   'simultaneous-elimination': { foundation: 5400, core: 5400, stretch: 5400 },
+  'simultaneous-problem-solving': { foundation: 2600, core: 5900, stretch: 3200 },
 };
 
 describe('Formulae and simultaneous equations', () => {

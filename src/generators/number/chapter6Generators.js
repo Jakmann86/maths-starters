@@ -191,23 +191,23 @@ export const generateStandardFormWrite = (options = {}) => {
 //   foundation  a positive power                      3.4 × 10^5
 //   core        a negative power                      3.4 × 10^-5
 //   stretch     a quantity in context, powers 8 to 12 either way, with its
-//               unit: "The width of a virus, 7.5 × 10^-8 m"
+//               unit: "Width of a virus, 7.5 × 10^-8 m"
 // Stretch was the same bare number with a bigger power, half of it Core's
 // shape (the difficulty band audit, December 2026, option G); reading the
 // number off a sentence, with a unit to carry, is the new step. The
 // contexts say what is measured and never assert a value, so a random
 // mantissa can't make a false statement of fact.
 const SF_CONTEXTS = [
-  { text: 'The number of grains of sand on a beach', unit: '', sign: 1 },
-  { text: 'The number of calculations a computer does in a second', unit: '', sign: 1 },
-  { text: 'The number of litres of water in a lake', unit: '', sign: 1 },
-  { text: 'The distance a spacecraft has travelled', unit: 'km', sign: 1 },
-  { text: 'The number of cells in an animal', unit: '', sign: 1 },
-  { text: 'The mass of a grain of pollen', unit: 'kg', sign: -1 },
-  { text: 'The width of a virus', unit: 'm', sign: -1 },
-  { text: 'The mass of a speck of dust', unit: 'kg', sign: -1 },
-  { text: 'The time light takes to cross a room', unit: 's', sign: -1 },
-  { text: 'The thickness of a soap bubble wall', unit: 'm', sign: -1 },
+  { text: 'Grains of sand on a beach', unit: '', sign: 1 },
+  { text: 'Calculations a computer does per second', unit: '', sign: 1 },
+  { text: 'Litres of water in a lake', unit: '', sign: 1 },
+  { text: 'Distance travelled by a space probe', unit: 'km', sign: 1 },
+  { text: 'Cells in a large animal', unit: '', sign: 1 },
+  { text: 'Mass of a grain of pollen', unit: 'kg', sign: -1 },
+  { text: 'Width of a virus', unit: 'm', sign: -1 },
+  { text: 'Mass of a speck of dust', unit: 'kg', sign: -1 },
+  { text: 'Time for light to cross a room', unit: 's', sign: -1 },
+  { text: 'Thickness of a soap bubble wall', unit: 'm', sign: -1 },
 ];
 
 export const generateStandardFormOrdinary = (options = {}) => {
