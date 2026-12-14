@@ -334,19 +334,23 @@ function checkInTerms(q, band) {
     must(line.startsWith('= '), `working line: ${line}`);
     must(close(value(line.slice(2), vars), T), `working line has the wrong value: ${line}`);
   });
+  // The number whose log is asked for: a whole number, a fraction, a decimal.
+  const arg = target.replace(/^\\log(?:_\{\d+\})? ?/, '').replace(/^\\left\(|\\right\)$/g, '').replace(/^\((.*)\)$/, '$1');
   if (band === 'foundation') {
+    must(/^\d+$/.test(arg), `Foundation asks for the log of a whole number: ${target}`);
     must(c0 === 0, 'Foundation has no constant');
     if (cp === 1 && cq === 1) return { kind: 'product' };
-    if (cp * cq === -1) return { kind: 'quotient' };
     must(cp * cq === 0 && [2, 3].includes(Math.abs(cp + cq)), 'Foundation is one law');
     return { kind: 'power' };
   }
   if (band === 'core') {
+    must(/^\\frac\{\d+\}\{\d+\}$/.test(arg), `Core asks for the log of a fraction: ${target}`);
     must(c0 === 0 && cp !== 0 && cq !== 0 && Math.max(Math.abs(cp), Math.abs(cq)) >= 2, 'Core is powers of both');
-    return { kind: cp * cq > 0 ? 'product of powers' : 'quotient of powers' };
+    return { kind: cp > 0 || cq > 0 ? 'quotient of powers' : 'a reciprocal' };
   }
-  must(c0 !== 0, 'Stretch folds in a power of the base');
-  return { kind: /^\\log(_\{\d+\})? \d+$/.test(target) ? 'whole number' : 'fraction or decimal' };
+  must(/^\d*\.\d+$/.test(arg), `Stretch asks for the log of a decimal: ${target}`);
+  must(c0 < 0, 'Stretch divides by a power of the base');
+  return { kind: cp && cq ? 'both letters' : 'one letter' };
 }
 
 /* --------------------------------------------------------- log-remove */
@@ -434,8 +438,8 @@ function checkSolveExponential(q, band) {
     const m = /^(?:(\d) \\times )?(\d+|\(\d\.\d+\))\^\{(.+)\}$/.exec(l);
     must(m, `left side: ${l}`);
     const [, k, base, e] = m;
-    if (band === 'foundation') must(!k && base === '10' && e === 'x', 'Foundation is 10^x');
-    else if (band === 'core') must(!k && base !== '10' && e === 'x', 'Core is a^x');
+    if (band === 'foundation') must(!k && /^\d+$/.test(base) && e === 'x', 'Foundation is a whole-number base to the x');
+    else if (band === 'core') must(!k && /^\(\d\.\d+\)$/.test(base) && e === 'x', 'Core is a decimal base to the x');
     else must(Boolean(k) !== (e !== 'x'), 'Stretch has a coefficient or a linear index');
     if (band === 'stretch') kind = k ? 'coefficient' : 'linear index';
   }

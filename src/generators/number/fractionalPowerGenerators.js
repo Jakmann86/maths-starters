@@ -89,9 +89,13 @@ for (let k = 2; k <= 15; k += 1) {
 // writing a root as a power is a skill of its own (roots-as-powers).
 //
 //   fractional-powers
-//     foundation  a unit fraction          8^(1/3), 25^(1/2)          -> 2, 5
-//     core        a numerator, or negative 32^(3/5), 16^(-3/4)        -> 8, 1/8
+//     foundation  a whole-number base       8^(1/3), 32^(3/5)          -> 2, 8
+//     core        a negative index, or a    16^(-3/4), (8/27)^(2/3)    -> 1/8, 4/9
+//                 fraction for the base
 //     stretch     a coefficient and letters (27x^6/8)^(-2/3)          -> 4/(9x^4)
+//   The difficulty band audit (December 2026) found two thirds of Core was
+//   Foundation's shape (a power of a whole number), so the numerator moved
+//   down and Core is now only shapes Foundation never shows.
 //   roots-as-powers
 //     foundation  a root as a power        \sqrt[5]{x^2}              -> x^(2/5)
 //     core        with a coefficient       \sqrt[3]{8x^2}             -> 2x^(2/3)
@@ -99,8 +103,8 @@ for (let k = 2; k <= 15; k += 1) {
 
 export const generateFractionalPowers = (options = {}) => {
   const { difficulty = 'core' } = options;
-  if (difficulty === 'foundation') return unitBand();
-  if (difficulty === 'core') return _.random(0, 2) ? numeratorBand() : negativeBand();
+  if (difficulty === 'foundation') return _.random(0, 1) ? unitBand() : numeratorBand();
+  if (difficulty === 'core') return _.random(0, 1) ? negativeBand() : fractionBaseBand();
   return lettersBand();
 };
 
@@ -129,7 +133,7 @@ function numeratorBand() {
       `${fracPow(base, m, n)} = \\left(${rootTex(n, base)}\\right)^{${m}}${NL}` +
       `= ${k}^{${m}}${NL}` +
       `= ${answer}`,
-    metadata: meta('core'),
+    metadata: meta('foundation'),
   };
 }
 
@@ -149,6 +153,35 @@ function negativeBand() {
       `= \\frac{1}{${answer}}`,
     metadata: meta('core'),
   };
+}
+
+/* (p^n / q^n)^(±m/n) = (p/q)^(±m): the root of top and bottom, then the
+   power, then (for a negative index) the fraction turned over. */
+function fractionBaseBand() {
+  for (;;) {
+    const n = _.sample([2, 2, 3, 3, 4]);
+    const m = _.sample([1, 2, 3].filter((x) => gcd(x, n) === 1));
+    const negative = _.random(0, 1) === 1;
+    if (!negative && m === 1 && n === 2 && _.random(0, 1)) continue; // fewer plain square roots
+    const p = _.random(1, n === 2 ? 12 : n === 3 ? 6 : 3);
+    const q = _.random(2, n === 2 ? 12 : n === 3 ? 6 : 3);
+    if (p === q || gcd(p, q) !== 1) continue;
+    const [a, b] = [p ** n, q ** n];
+    const [pm, qm] = [p ** m, q ** m];
+    if (a > 1000 || b > 1000 || pm > 400 || qm > 400) continue;
+    const index = `${negative ? '-' : ''}\\frac{${m}}{${n}}`;
+    const questionMath = `\\left(\\frac{${a}}{${b}}\\right)^{${index}}`;
+    const [top, bot] = negative ? [qm, pm] : [pm, qm];
+    const answer = bot === 1 ? `${top}` : `\\frac{${top}}{${bot}}`;
+    const rooted = `\\left(\\frac{${p}}{${q}}\\right)^{${negative ? '-' : ''}${m}}`;
+    return {
+      instruction: 'Evaluate',
+      questionMath,
+      answer,
+      workingOut: [`${questionMath} = ${rooted}`, `= ${answer}`].join(NL),
+      metadata: meta('core'),
+    };
+  }
 }
 
 // c x^e, coefficient 1 dropped and x^1 written as x.

@@ -282,81 +282,73 @@ describe('standard-form-add-subtract', () => {
 });
 
 describe('rationalise-denominator', () => {
+  // Each band a shape the band below never shows: Foundation a/sqrt(b);
+  // Core a/(k sqrt b), (a ± sqrt b)/sqrt b or a/sqrt(d) to simplify first;
+  // Stretch the conjugate. The shape is read from the printed question.
+  const shapeOf = (tex) => {
+    if (/^\\frac\{\d+\}\{\\sqrt\{(\d+)\}\}$/.test(tex)) {
+      const d = Number(tex.match(/\\sqrt\{(\d+)\}/)[1]);
+      return isSquareFree(d) ? 'over a surd' : 'simplify first';
+    }
+    if (/^\\frac\{\d+\}\{\d+\\sqrt\{\d+\}\}$/.test(tex)) return 'multiple of a surd';
+    if (/^\\frac\{\d+ [+-] \\sqrt\{(\d+)\}\}\{\\sqrt\{\1\}\}$/.test(tex)) return 'two-term top';
+    if (/^\\frac\{\d+\}\{\d+ [+-] \\sqrt\{\d+\}\}$/.test(tex)) return 'conjugate';
+    return null;
+  };
+  const KINDS = {
+    foundation: ['over a surd'],
+    core: ['multiple of a surd', 'simplify first', 'two-term top'],
+    stretch: ['conjugate'],
+  };
+  const FLOOR = { foundation: 340, core: 1900, stretch: 1450 };
+
   it.each(BANDS)('is correct at %s', (difficulty) => {
     const distinct = new Set();
-    let conjugates = 0, negatives = 0, binomial = 0;
+    const mix = {};
+    let negatives = 0;
     for (let i = 0; i < SAMPLES; i += 1) {
       const q = generateRationaliseDenominator({ difficulty });
+      expect(q.metadata).toEqual({ topic: 'rationalise-denominator', difficulty });
       checkNoForbiddenTokens(q);
       checkAnswersItsOwnQuestion(q);
-      distinct.add(q.answer);
+      distinct.add(q.questionMath);
+      const kind = shapeOf(q.questionMath);
+      expect(kind, q.questionMath).toBeTruthy();
+      mix[kind] = (mix[kind] ?? 0) + 1;
 
       // No rationalised answer still has a surd in its denominator.
       const asFrac = q.answer.match(/^-?\\frac\{([^{}]*)\}\{([^{}]*)\}$/);
       if (asFrac) expect(asFrac[2]).not.toMatch(/\\sqrt/);
-
-      // A coefficient of 1 is never written out — `\sqrt{14}`, not
-      // `1\sqrt{14}` — whether the surd stands alone or sits in a fraction's
-      // numerator.
-      expect(q.answer).not.toMatch(/(^|\{)1\\sqrt/);
-
-      const conj = q.questionMath.match(/^\\frac\{(\d+)\}\{(\d+) ([+-]) \\sqrt\{(\d+)\}\}$/);
-      if (difficulty === 'stretch' && conj) {
-        // b ± sqrt(c) denominator: the answer is already checked equal to the
-        // question; also check a fractional answer is fully reduced — no
-        // integer divides every numerator coefficient and the denominator.
-        conjugates += 1;
-        const [b, c] = [Number(conj[2]), Number(conj[4])];
+      expect(q.answer, q.answer).not.toMatch(/\\frac\{[^{}]*\}\{1\}/);
+      // A coefficient of 1 is never written out.
+      expect(q.answer).not.toMatch(/(^|\{|\s)1\\sqrt/);
+      // Every surd in the answer is simplified.
+      [...q.answer.matchAll(/\\sqrt\{(\d+)\}/g)].forEach((m) => expect(isSquareFree(Number(m[1])), q.answer).toBe(true));
+      // Fully reduced: no integer divides every number in a fractional answer.
+      if (asFrac) {
+        const ints = [...q.answer.replace(/\\sqrt\{\d+\}/g, 's').matchAll(/\d+/g)].map((mm) => Number(mm[0]));
+        const sqrtCoeff = /(^|[^\d])\\sqrt/.test(q.answer) ? [1] : [];
+        expect(ints.concat(sqrtCoeff).reduce(gcd), q.answer).toBe(1);
+      }
+      if (kind === 'conjugate') {
+        const [, b, c] = q.questionMath.match(/\{(\d+) [+-] \\sqrt\{(\d+)\}\}$/).map(Number);
         if (b * b < c) negatives += 1;
-        const ints = [...q.answer.replace(/\\sqrt\{\d+\}/g, 's').matchAll(/\d+/g)].map((mm) => Number(mm[0]));
-        const sqrtCoeff = /(^|[^\d])\\sqrt/.test(q.answer) ? [1] : [];
-        if (asFrac) expect(ints.concat(sqrtCoeff).reduce(gcd), q.answer).toBe(1);
-        continue;
       }
+      // The working ends on the answer.
+      const w = q.workingOut.split('\n');
+      expect(w[w.length - 1].split('= ').pop(), q.workingOut).toBe(q.answer);
+    }
+    console.log(`rationalise ${difficulty}: ${distinct.size} distinct; ${JSON.stringify(mix)}`);
+    expect(Object.keys(mix).sort()).toEqual(KINDS[difficulty]);
+    expect(distinct.size).toBeGreaterThan(FLOOR[difficulty]);
+    if (difficulty === 'stretch') expect(negatives).toBeGreaterThan(SAMPLES / 10);
+  });
 
-      if (difficulty === 'stretch') {
-        const d = q.questionMath.match(/\\sqrt\{(\d+)\}\}$/);
-        expect(d, q.questionMath).toBeTruthy();
-        // The denominator must be simplified before it can be rationalised —
-        // so it always starts out with a square factor to extract.
-        let m = Number(d[1]);
-        let squareFactor = false;
-        for (let k = 2; k * k <= m; k++) if (m % (k * k) === 0) squareFactor = true;
-        expect(squareFactor, `${d[1]} has no square factor`).toBe(true);
-      } else if (difficulty === 'core' && /^\\frac\{\d+ [+-] /.test(q.questionMath)) {
-        // Core's two-term numerator, (a ± sqrt b) / sqrt b: the answer is
-        // already checked equal; it must also be fully reduced.
-        binomial += 1;
-        const ints = [...q.answer.replace(/\\sqrt\{\d+\}/g, 's').matchAll(/\d+/g)].map((mm) => Number(mm[0]));
-        const sqrtCoeff = /(^|[^\d])\\sqrt/.test(q.answer) ? [1] : [];
-        if (asFrac) expect(ints.concat(sqrtCoeff).reduce(gcd), q.answer).toBe(1);
-      } else {
-        // Foundation and core split on whether a/b cancel. Recover a and b
-        // from the question and check the split directly rather than
-        // inferring it from the answer's shape.
-        const m = q.questionMath.match(/^\\frac\{(\d+)\}\{\\sqrt\{(\d+)\}\}$/);
-        expect(m, q.questionMath).toBeTruthy();
-        const [a, b] = [Number(m[1]), Number(m[2])];
-        if (difficulty === 'foundation') expect(gcd(a, b)).toBe(1);
-        if (difficulty === 'core') expect(gcd(a, b)).toBeGreaterThan(1);
-      }
-    }
-    expect(distinct.size).toBeGreaterThan(1);
-    // Stretch splits evenly between a b ± sqrt(c) denominator and one that
-    // needs simplifying first; the conjugate kind includes negative b^2 - c.
-    if (difficulty === 'stretch') {
-      expect(conjugates / SAMPLES).toBeGreaterThan(0.45);
-      expect(conjugates / SAMPLES).toBeLessThan(0.55);
-      expect(negatives).toBeGreaterThan(conjugates / 10);
-      console.log(`rationalise stretch: ${conjugates} conjugate (${negatives} negative), distinct answers ${distinct.size}`);
-    } else {
-      expect(conjugates).toBe(0);
-    }
-    if (difficulty === 'core') {
-      expect(binomial / SAMPLES).toBeGreaterThan(0.45);
-      expect(binomial / SAMPLES).toBeLessThan(0.55);
-    } else {
-      expect(binomial).toBe(0);
+  it('a wrong answer does not equal its question', () => {
+    for (let i = 0; i < 600; i += 1) {
+      const q = generateRationaliseDenominator({ difficulty: BANDS[i % 3] });
+      const broken = { ...q, answer: q.answer.replace(/(\d+)(?!.*\d)/, (m) => `${Number(m) + 1}`) };
+      expect(closeEnough(evalLatex(q.questionMath), evalLatex(broken.answer)), broken.answer).toBe(false);
     }
   });
 });

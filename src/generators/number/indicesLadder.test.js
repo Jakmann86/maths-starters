@@ -49,10 +49,19 @@ const SHAPE = {
   'fractional-powers': (q, band) => {
     // The answer has no fractional or negative index left in it.
     expect(q.answer, q.answer).not.toMatch(/\^\{-|\^\{\\frac/);
-    if (band === 'foundation') { expect(q.questionMath).toMatch(/^\d+\^\{\\frac\{1\}\{\d\}\}$/); return 'unit fraction'; }
+    if (band === 'foundation') {
+      expect(q.questionMath).toMatch(/^\d+\^\{\\frac\{\d\}\{\d\}\}$/);
+      expect(q.answer).toMatch(/^\d+$/);
+      return q.questionMath.includes('frac{1}') ? 'unit fraction' : 'numerator';
+    }
     if (band === 'core') {
       expect(lettersOf(q.questionMath)).toEqual([]);
-      return q.questionMath.includes('^{-') ? 'negative' : 'numerator';
+      if (q.questionMath.startsWith('\\left(\\frac')) {
+        expect(q.questionMath).toMatch(/^\\left\(\\frac\{\d+\}\{\d+\}\\right\)\^\{-?\\frac\{\d\}\{\d\}\}$/);
+        return 'a fraction for the base';
+      }
+      expect(q.questionMath).toMatch(/^\d+\^\{-\\frac/);
+      return 'negative';
     }
     expect(q.instruction).toBe('Simplify');
     expect(lettersOf(q.questionMath).length).toBe(1);
@@ -70,17 +79,17 @@ const SHAPE = {
 const KINDS = {
   'index-laws-multiply-divide': { foundation: ['number'], core: ['one law'], stretch: ['four terms', 'three terms'] },
   'index-laws-power': { foundation: ['one letter'], core: ['coefficient'], stretch: ['fraction', 'two letters'] },
-  'fractional-powers': { foundation: ['unit fraction'], core: ['negative', 'numerator'], stretch: ['letters', 'negative, letters'] },
+  'fractional-powers': { foundation: ['numerator', 'unit fraction'], core: ['a fraction for the base', 'negative'], stretch: ['letters', 'negative, letters'] },
   'roots-as-powers': { foundation: ['root'], core: ['coefficient'], stretch: ['reciprocal', 'reciprocal, coefficient'] },
 };
 // The fewest distinct questions in 4,000 per band. Small ones are honest:
-// Foundation fractional powers is every unit-fraction root of a perfect
-// power (29); Foundation roots-as-powers is the 17 index pairs in lowest
+// Foundation fractional powers is every root of a perfect power under 1000,
+// with or without a numerator (73); Foundation roots-as-powers is the 17 index pairs in lowest
 // terms on six letters (102).
 const FLOOR = {
   'index-laws-multiply-divide': { foundation: 250, core: 900, stretch: 2500 },
   'index-laws-power': { foundation: 260, core: 400, stretch: 1500 },
-  'fractional-powers': { foundation: 28, core: 70, stretch: 400 },
+  'fractional-powers': { foundation: 70, core: 300, stretch: 400 },
   'roots-as-powers': { foundation: 95, core: 290, stretch: 500 },
 };
 
@@ -104,5 +113,21 @@ describe('Indices, reworked ladders', () => {
       expect(Object.keys(mix).sort()).toEqual(KINDS[id][band]);
       expect(distinct.size).toBeGreaterThanOrEqual(FLOOR[id][band]);
     });
+  });
+});
+
+describe('Indices, reworked ladders: the check fails when it should', () => {
+  it('a nudged answer no longer equals the question', () => {
+    let tried = 0;
+    Object.keys(KINDS).forEach((id) => BANDS.forEach((band) => {
+      for (let i = 0; i < 100; i += 1) {
+        const q = getSkill(id).generate({ difficulty: band });
+        const answer = q.answer.replace(/(\d+)(?!.*\d)/, (m) => `${Number(m) + 1}`);
+        if (answer === q.answer) continue;
+        tried += 1;
+        expect(() => sameValue({ ...q, answer }), `${id} ${band}: ${answer}`).toThrow();
+      }
+    }));
+    expect(tried).toBeGreaterThan(1000);
   });
 });

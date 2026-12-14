@@ -186,9 +186,12 @@ alone.
 - **Index laws** split by law. Multiplying and dividing: F a number base,
   evaluated; C a letter, one law; S three or four terms. A power of a power:
   F `(t⁸)²`; C `(4a³)²`; S two letters or a fraction inside.
-- **Fractional powers** evaluate in every band: F a unit fraction
-  (`8^(1/3)`); C a numerator or a negative (`32^(3/5)`, `16^(−3/4)`); S a
-  coefficient and a letter (`(27x⁶/8)^(−2/3)`). Writing a root as a power
+- **Fractional powers** evaluate in every band: F a whole-number base,
+  with or without a numerator (`8^(1/3)`, `32^(3/5)`); C a negative index or
+  a fraction for the base (`16^(−3/4)`, `(8/27)^(2/3)`); S a coefficient and
+  a letter (`(27x⁶/8)^(−2/3)`). (The numerator moved down to F after the
+  difficulty band audit of December 2026, so Core only shows shapes F
+  never does.) Writing a root as a power
   is now its own skill: F `∛(p²)`; C a perfect power under the root
   (`∛(8x²)`); S the reciprocal of a root, sometimes with a number on top.
 
@@ -763,6 +766,10 @@ Changes Joakim decided in the November 2026 skill-ladder review. Rows still
 - **Simplifying surds** already held one task after Joakim's own surds
   rework (prime square factor, composite square factor, a coefficient), so
   its bands were kept as he wrote them.
+- **Rationalising the denominator** (difficulty band audit, December
+  2026): F a/√b, cancelling or not; C a multiple of a surd below
+  (6/(2√3)), a two-term top ((a ± √b)/√b), or a surd to simplify first
+  (a/√12); S the conjugate, a/(b ± √c), which IGCSE E1.17 asks for.
 
 ## Profit and interest — Haese 10B, 10C, 10F
 
@@ -1114,9 +1121,11 @@ or three terms. Stretch: a whole number to write as a log first
 is never a power of the base, which would simplify to a number.
 
 **Logarithms in terms of p and q** — Haese 31C question 2, Example 5.
-Foundation: one law (log 21 = p + q, log(3/7) = q − p, log 49 = 2p). Core:
-powers of both (log(7/9) = p − 2q). Stretch: a power of the base folded in
-(log_2 56 = p + 3, log(0.21) = p + q − 2). The given numbers are primes that
+Each band asks for the log of a different kind of number (difficulty band
+audit, December 2026). Foundation: a whole number, one law (log 21 = p + q,
+log 49 = 2p). Core: a fraction, a power in it (log(7/9) = p − 2q,
+log(1/63)). Stretch: a decimal, a power of the base divided in
+(log_2 5.25 = p + q − 2, log 0.63 = 2p + q − 2). The given numbers are primes that
 don't divide the base, so p, q and 1 are independent and the answer is the
 only one.
 
@@ -1130,9 +1139,11 @@ logs (log_7 y = 1 + 2 log_7 v → y = 7v^2), or ½ or ⅓ in front
 
 **Solving exponential equations with logarithms** — Haese 31E questions
 1–4. Every answer to 3 significant figures (the IGCSE default; Haese's
-exercise asks for 4). Foundation: 10^x = b, so x = log b. Core: a^x = b by
-x = log b / log a, with decimal bases bracketed as Haese prints them,
-(1.05)^x, and negative answers. Stretch: half equations (k × a^x = b,
+exercise asks for 4). Foundation: a whole-number base, 10^x = b (x =
+log b) or a^x = b (x = log b / log a). Core: a decimal base, as in growth
+and decay, bracketed as Haese prints it, (1.05)^x, often with a negative
+answer. (Whole bases moved down from Core after the difficulty band audit
+of December 2026.) Stretch: half equations (k × a^x = b,
 a^(mx + c) = b) and half worded growth and decay models (bees, bacteria,
 savings, a car's value, a medicine): find t when P reaches a value.
 

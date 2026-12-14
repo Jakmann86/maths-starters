@@ -682,71 +682,87 @@ const rationaliseConjugate = (difficulty) => {
   };
 };
 
-export const generateRationaliseDenominator = (options = {}) => {
-  const { difficulty = 'core' } = options;
-
-  if (difficulty === 'stretch' && _.random(0, 1)) return rationaliseConjugate(difficulty);
-
-  if (difficulty === 'stretch') {
-    // The denominator has to be simplified before it can be rationalised.
-    let d, k, m;
-    do {
-      d = _.sample(SIMPLIFIABLE.filter((v) => v <= 300));
-      [k, m] = simplifySurd(d);
-    } while (k === 1 || m === 1);
-    const a = _.random(2, 15);
-    const den = k * m;
-    const g = gcd(a, den);
-    // surd() (defined above for surds-simplify) drops a coefficient of 1 —
-    // `\sqrt{14}` rather than `1\sqrt{14}` — which the inline template this
-    // replaced didn't: a/g reduces to 1 whenever the original numerator a
-    // was itself a multiple of den, and did on a real board.
-    const answer = den / g === 1 ? surd(a / g, m) : `\\frac{${surd(a / g, m)}}{${den / g}}`;
-    return {
-      instruction: 'Write with a rational denominator',
-      questionMath: `\\frac{${a}}{\\sqrt{${d}}}`,
-      answer,
-      workingOut: `\\sqrt{${d}} = ${surd(k, m)}${NL}\\frac{${a}}{${surd(k, m)}} = \\frac{${a}\\sqrt{${m}}}{${den}}${NL}= ${answer}`,
-      metadata: { topic: 'rationalise-denominator', difficulty },
-    };
-  }
-
-  // Core, half the time: a two-term numerator, (a ± sqrt(b)) / sqrt(b). The
-  // multiply is the same; expanding the top is the extra step. Reduced by any
-  // factor a shares with b, so (6 + sqrt(3)) / sqrt(3) ends as 2 sqrt(3) + 1.
-  if (difficulty === 'core' && _.random(0, 1)) {
-    const b = _.sample(SQUAREFREE.filter((v) => v <= 15));
-    const a = _.random(1, 9);
-    const minus = _.random(0, 1) === 1;
-    const g = gcd(a, b);
-    const top = `${surd(a / g, b)} ${minus ? '-' : '+'} ${b / g}`;
-    const answer = b / g === 1 ? top : `\\frac{${top}}{${b / g}}`;
-    return {
-      instruction: 'Write with a rational denominator',
-      questionMath: `\\frac{${a} ${minus ? '-' : '+'} \\sqrt{${b}}}{\\sqrt{${b}}}`,
-      answer,
-      workingOut: `\\text{multiply top and bottom by } \\sqrt{${b}}${NL}= \\frac{${surd(a, b)} ${minus ? '-' : '+'} ${b}}{${b}}${g === 1 ? '' : `${NL}= ${answer}`}`,
-      metadata: { topic: 'rationalise-denominator', difficulty },
-    };
-  }
-
-  // Foundation and core differ by whether the result cancels. Multiplying top
-  // and bottom by sqrt(b) is the same move either way; spotting that 6/sqrt(3)
-  // finishes as 2 sqrt(3) rather than 6 sqrt(3) / 3 is the extra step.
-  const wantCancel = difficulty === 'core';
-  let a, b;
-  do {
-    b = _.sample(SQUAREFREE);
-    a = _.random(2, 15);
-  } while ((gcd(a, b) > 1) !== wantCancel);
-
+// Rationalising the denominator, each band a shape the band below never
+// shows (the difficulty band audit, December 2026, options G and B):
+//   Foundation  a / sqrt(b)                       5/sqrt(3), 6/sqrt(3)
+//   Core        a multiple of a surd below, a / (k sqrt(b));
+//               a two-term numerator, (a ± sqrt(b)) / sqrt(b);
+//               or a surd to simplify first, a / sqrt(d)
+//   Stretch     the conjugate, a / (b ± sqrt(c))        (IGCSE E1.17)
+const rationaliseOverSurd = (difficulty) => {
+  const b = _.sample(SQUAREFREE.filter((v) => v <= 30));
+  const a = _.random(1, 20);
   const g = gcd(a, b);
   const answer = b / g === 1 ? surd(a / g, b) : `\\frac{${surd(a / g, b)}}{${b / g}}`;
   return {
     instruction: 'Write with a rational denominator',
     questionMath: `\\frac{${a}}{\\sqrt{${b}}}`,
     answer,
-    workingOut: `\\text{multiply top and bottom by } \\sqrt{${b}}${NL}= \\frac{${a}\\sqrt{${b}}}{${b}}${g === 1 ? '' : `${NL}= ${answer}`}`,
+    workingOut: `\\text{multiply top and bottom by } \\sqrt{${b}}${NL}= \\frac{${surd(a, b)}}{${b}}${g === 1 ? '' : `${NL}= ${answer}`}`,
     metadata: { topic: 'rationalise-denominator', difficulty },
   };
+};
+
+// a / (k sqrt(b)) = a sqrt(b) / (k b), reduced.
+const rationaliseMultiple = (difficulty) => {
+  const b = _.sample(SQUAREFREE.filter((v) => v <= 15));
+  const k = _.random(2, 5);
+  const a = _.random(1, 20);
+  const den = k * b;
+  const g = gcd(a, den);
+  const answer = den / g === 1 ? surd(a / g, b) : `\\frac{${surd(a / g, b)}}{${den / g}}`;
+  return {
+    instruction: 'Write with a rational denominator',
+    questionMath: `\\frac{${a}}{${k}\\sqrt{${b}}}`,
+    answer,
+    workingOut: `\\text{multiply top and bottom by } \\sqrt{${b}}${NL}= \\frac{${surd(a, b)}}{${k} \\times ${b}} = \\frac{${surd(a, b)}}{${den}}${g === 1 ? '' : `${NL}= ${answer}`}`,
+    metadata: { topic: 'rationalise-denominator', difficulty },
+  };
+};
+
+// (a ± sqrt(b)) / sqrt(b): the multiply is the same; expanding the top is the
+// extra step. Reduced by any factor a shares with b, so (6 + sqrt(3)) /
+// sqrt(3) ends as 2 sqrt(3) + 1.
+const rationaliseBinomialTop = (difficulty) => {
+  const b = _.sample(SQUAREFREE.filter((v) => v <= 15));
+  const a = _.random(1, 12);
+  const minus = _.random(0, 1) === 1;
+  const g = gcd(a, b);
+  const top = `${surd(a / g, b)} ${minus ? '-' : '+'} ${b / g}`;
+  const answer = b / g === 1 ? top : `\\frac{${top}}{${b / g}}`;
+  return {
+    instruction: 'Write with a rational denominator',
+    questionMath: `\\frac{${a} ${minus ? '-' : '+'} \\sqrt{${b}}}{\\sqrt{${b}}}`,
+    answer,
+    workingOut: `\\text{multiply top and bottom by } \\sqrt{${b}}${NL}= \\frac{${surd(a, b)} ${minus ? '-' : '+'} ${b}}{${b}}${g === 1 ? '' : `${NL}= ${answer}`}`,
+    metadata: { topic: 'rationalise-denominator', difficulty },
+  };
+};
+
+// a / sqrt(d) where d has a square factor: simplify the surd first.
+const rationaliseSimplifyFirst = (difficulty) => {
+  let d, k, m;
+  do {
+    d = _.sample(SIMPLIFIABLE.filter((v) => v <= 300));
+    [k, m] = simplifySurd(d);
+  } while (k === 1 || m === 1);
+  const a = _.random(2, 15);
+  const den = k * m;
+  const g = gcd(a, den);
+  // surd() drops a coefficient of 1 — `\sqrt{14}` rather than `1\sqrt{14}`.
+  const answer = den / g === 1 ? surd(a / g, m) : `\\frac{${surd(a / g, m)}}{${den / g}}`;
+  return {
+    instruction: 'Write with a rational denominator',
+    questionMath: `\\frac{${a}}{\\sqrt{${d}}}`,
+    answer,
+    workingOut: `\\sqrt{${d}} = ${surd(k, m)}${NL}\\frac{${a}}{${surd(k, m)}} = \\frac{${a}\\sqrt{${m}}}{${den}}${NL}= ${answer}`,
+    metadata: { topic: 'rationalise-denominator', difficulty },
+  };
+};
+
+export const generateRationaliseDenominator = (options = {}) => {
+  const { difficulty = 'core' } = options;
+  if (difficulty === 'foundation') return rationaliseOverSurd(difficulty);
+  if (difficulty === 'stretch') return rationaliseConjugate(difficulty);
+  return _.sample([rationaliseMultiple, rationaliseBinomialTop, rationaliseSimplifyFirst])(difficulty);
 };
