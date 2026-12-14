@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import { gcd } from '../shared';
 
 const NL = '\n';
 
@@ -42,7 +43,7 @@ const changeStyle = () => _.sample(['abstract', 'money', 'population']);
  *   percentage-of-amount     F 25%, 10%       C any whole %, over 100%   S 12.5%, 7.5%
  *   reverse-percentages      F 50% or 10%     C any friendly %           S after a change
  *   percentage-multiplier    F a whole %      C an awkward %             S two changes
- *   multiplier-to-percentage F × 1.15         C × 1.075, × 0.925         S two multipliers
+ *   multiplier-to-percentage F × 1.15         C × 7/8, × 9/4 (a fraction) S two multipliers
  *   percentage-change        F one step       C two steps                S compound, n years
  *   percentage-change-find   F a whole %      C an awkward %             S profit or loss, reversed
  *
@@ -232,13 +233,32 @@ export const generateMultiplierToPercentage = (options = {}) => {
   const meta = { topic: 'multiplier-to-percentage', difficulty };
   const instruction = 'What percentage change does this represent?';
 
-  if (difficulty !== 'stretch') {
-    const up = _.random(0, 1) === 1;
-    let t;
-    if (difficulty === 'foundation') t = 10 * _.random(1, 90);
-    else {
-      do { t = up ? _.random(5, 1500) : _.random(5, 950); } while (t % 10 === 0 && t < 1000);
+  // Core reads a fraction as a multiplier, × 7/8 or × 9/4: it has to become
+  // a decimal before it becomes a percentage, and the percentage is often
+  // awkward (12.5%, 125%). Core was a decimal like Foundation's with an
+  // awkward percentage, the same question with harder numbers (the
+  // difficulty band audit, December 2026, option B).
+  if (difficulty === 'core') {
+    for (;;) {
+      const qd = _.sample([2, 4, 5, 8, 10, 20, 25, 40, 50, 200]);
+      const pn = _.random(1, 3 * qd);
+      if (pn === qd || gcd(pn, qd) !== 1) continue;
+      const m = (1000 * pn) / qd;
+      const up = m > 1000;
+      const t = Math.abs(m - 1000);
+      return {
+        instruction,
+        questionMath: `\\times \\frac{${pn}}{${qd}}`,
+        answer: changeWords(t, up),
+        workingOut: `\\frac{${pn}}{${qd}} = ${dec(m, 3)} = ${dec(m, 1)}\\%${NL}${up ? `${dec(m, 1)}\\% - 100\\%` : `100\\% - ${dec(m, 1)}\\%`} = ${pctStr(t)}\\%`,
+        metadata: meta,
+      };
     }
+  }
+
+  if (difficulty === 'foundation') {
+    const up = _.random(0, 1) === 1;
+    const t = 10 * _.random(1, 90);
     const m = up ? 1000 + t : 1000 - t;
     return {
       instruction,

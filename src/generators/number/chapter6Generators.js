@@ -187,23 +187,49 @@ export const generateStandardFormWrite = (options = {}) => {
   };
 };
 
+// As an ordinary number:
+//   foundation  a positive power                      3.4 × 10^5
+//   core        a negative power                      3.4 × 10^-5
+//   stretch     a quantity in context, powers 8 to 12 either way, with its
+//               unit: "The width of a virus, 7.5 × 10^-8 m"
+// Stretch was the same bare number with a bigger power, half of it Core's
+// shape (the difficulty band audit, December 2026, option G); reading the
+// number off a sentence, with a unit to carry, is the new step. The
+// contexts say what is measured and never assert a value, so a random
+// mantissa can't make a false statement of fact.
+const SF_CONTEXTS = [
+  { text: 'The number of grains of sand on a beach', unit: '', sign: 1 },
+  { text: 'The number of calculations a computer does in a second', unit: '', sign: 1 },
+  { text: 'The number of litres of water in a lake', unit: '', sign: 1 },
+  { text: 'The distance a spacecraft has travelled', unit: 'km', sign: 1 },
+  { text: 'The number of cells in an animal', unit: '', sign: 1 },
+  { text: 'The mass of a grain of pollen', unit: 'kg', sign: -1 },
+  { text: 'The width of a virus', unit: 'm', sign: -1 },
+  { text: 'The mass of a speck of dust', unit: 'kg', sign: -1 },
+  { text: 'The time light takes to cross a room', unit: 's', sign: -1 },
+  { text: 'The thickness of a soap bubble wall', unit: 'm', sign: -1 },
+];
+
 export const generateStandardFormOrdinary = (options = {}) => {
   const { difficulty = 'core' } = options;
   const meta = sfMeta('standard-form-ordinary', difficulty);
   const num = _.random(11, 999);
   const digits = String(num).length;
+  const context = difficulty === 'stretch' ? _.sample(SF_CONTEXTS) : null;
   // The standard-form exponent wanted, then the raw one that gives it.
   const target = {
     foundation: _.random(1, 6),
     core: -_.random(1, 6),
-    stretch: _.sample([1, -1]) * _.random(8, 12),
+    stretch: (context?.sign ?? 1) * _.random(8, 12),
   }[difficulty];
   const e = target - (digits - 1);
   const { exponent } = toStandard(num, e);
+  const unit = context?.unit ? ` \\text{ ${context.unit}}` : '';
   return {
     instruction: 'Write as an ordinary number',
-    questionMath: sf(num, e),
+    questionMath: context ? `\\text{${context.text}}${NL}${sf(num, e)}${unit}` : sf(num, e),
     answer: plain(num, e),
+    ...(context?.unit ? { answerUnits: context.unit } : {}),
     workingOut: `\\text{move the decimal point } ${Math.abs(exponent)} \\text{ place${Math.abs(exponent) === 1 ? '' : 's'} to the ${exponent < 0 ? 'left' : 'right'}}${NL}= ${plain(num, e)}`,
     metadata: meta,
   };
