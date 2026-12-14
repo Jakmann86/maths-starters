@@ -1,48 +1,84 @@
 // src/generators/algebra/sequencesGenerators.js
 // Geometric sequences — Haese Ch26C convention: a_n = a × r^(n-1)
+//
+// Bands after the difficulty band audit (December 2026):
+//   find the nth term   F whole ratio 2 to 5     C a fractional ratio      S a negative ratio
+//   use the nth term    F whole ratio 2 to 5     C a fractional ratio      S a negative ratio
+//   is it a term?       F the rule given         C the terms given         S terms, negative ratio
+//   branching pattern   F how many in gen N      C which gen has N         S the rule, then a term
+// Every "is it a term?" band asks Yes and No equally, so the band never
+// gives the answer away.
 
 import _ from 'lodash';
+import { gcd } from '../shared';
 
 const NL = '\n';
 
-// Foundation/Core: positive integer ratio (growth reads as "times by").
-// Stretch: negative integer ratio — forces tracking sign alternation as
-// well as magnitude, same escalation pattern as the negative-d Stretch
-// case in the arithmetic batch.
-const RATIO_BANDS = {
-  foundation: [2, 3],
-  core: [2, 3, 4],
-  stretch: [-2, -3],
+// A ratio is held as p/q in lowest terms, q > 0; values are kept exact.
+const ratio = (p, q = 1) => ({ p, q });
+const ratioTex = ({ p, q }) => (q === 1 ? `${p}` : `${p < 0 ? '-' : ''}\\frac{${Math.abs(p)}}{${q}}`);
+const baseTex = (r) => (r.q === 1 ? (r.p < 0 ? `(${r.p})` : `${r.p}`) : `\\left(${ratioTex(r)}\\right)`);
+const fracTex = (n, d) => {
+  const g = gcd(Math.abs(n), d) || 1;
+  const [a, b] = [n / g, d / g];
+  return b === 1 ? `${a}` : `${a < 0 ? '-' : ''}\\frac{${Math.abs(a)}}{${b}}`;
 };
+const bracket = (v) => (String(v).startsWith('-') ? `(${v})` : `${v}`);
+// The value asked about sits after words, where a bare minus would be set as
+// a binary one ("is − 12"); braces keep it a sign.
 
 const formatRuleLatex = (a, r) => {
-  const base = r < 0 ? `(${r})` : `${r}`;
-  // a === 1 reads oddly as "1 × 2^(n-1)" — special-cased so it prints
-  // as a_n = 2^{n-1} instead. Only matters for the pattern skill below,
-  // which fixes a = 1, but kept general in case that changes later.
+  // a === 1 reads oddly as "1 × 2^(n-1)", so it prints as a_n = 2^{n-1}.
   const coeff = a === 1 ? '' : `${a} \\times `;
-  return `a_n = ${coeff}${base}^{n-1}`;
+  return `a_n = ${coeff}${baseTex(r)}^{n-1}`;
 };
 
-const nthTerm = (a, r, n) => a * Math.pow(r, n - 1);
+// The nth term as an exact fraction [numerator, denominator].
+const termFrac = (a, r, n) => [a * r.p ** (n - 1), r.q ** (n - 1)];
+const termTex = (a, r, n) => fracTex(...termFrac(a, r, n));
+const nthTerm = (a, r, n) => { const [x, y] = termFrac(a, r, n); return x / y; };
+
+// Fractional ratios for Core. The first term is a multiple of q^(k-1), so
+// the first k terms are whole, and every term stays within 500 so the list
+// is legible.
+const FRACTION_RATIOS = [[1, 2], [1, 3], [1, 4], [3, 2], [2, 3]];
+const fractionalStarts = (k) => {
+  const pairs = [];
+  FRACTION_RATIOS.forEach(([p, q]) => {
+    const r = ratio(p, q);
+    for (let m = 1; ; m += 1) {
+      const a = m * q ** (k - 1);
+      if (_.range(1, k + 1).some((n) => Math.abs(nthTerm(a, r, n)) > 500)) break;
+      pairs.push([a, r], [-a, r]);
+    }
+  });
+  return pairs;
+};
+const FRACTIONAL = { 4: fractionalStarts(4), 5: fractionalStarts(5) };
+
+// The first term and ratio for a band of the two rule skills.
+const ruleFor = (difficulty, wholeTerms) => {
+  if (difficulty === 'foundation') return [_.random(1, wholeTerms === 4 ? 12 : 9), ratio(_.random(2, wholeTerms === 4 ? 5 : 4))];
+  if (difficulty === 'stretch') return [_.sample([-1, 1]) * _.random(2, 9), ratio(-_.random(2, wholeTerms === 4 ? 5 : 4))];
+  return _.sample(FRACTIONAL[wholeTerms]);
+};
 
 // generateSequenceFindNthTermGeometric --------------------------------------
 // Given the first 4 terms, find a and r, state a_n = a × r^(n-1).
+// Foundation a whole ratio 2 to 5 and a first term 1 to 12 (48 questions);
+// Core a fractional ratio, so the terms shrink or grow by halves, thirds and
+// quarters; Stretch a negative ratio, so the signs alternate (64).
 export const generateSequenceFindNthTermGeometric = (options = {}) => {
   const { difficulty = 'core' } = options;
-  const ratios = RATIO_BANDS[difficulty] || RATIO_BANDS.core;
-  const r = _.sample(ratios);
-  const a = difficulty === 'core' ? _.random(2, 12) : _.random(2, 9);
-
+  const [a, r] = ruleFor(difficulty, 4);
   const terms = [1, 2, 3, 4].map((k) => nthTerm(a, r, k));
-  const termsStr = terms.join(', ');
 
   return {
     instruction: 'Find a formula for the nth term of the sequence',
-    questionMath: `${termsStr}, ...`,
+    questionMath: `${terms.join(', ')}, ...`,
     answer: formatRuleLatex(a, r),
     workingOut:
-      `\\text{ratio } r = ${terms[1]} \\div ${terms[0]} = ${r}` + NL +
+      `\\text{ratio } r = ${terms[1]} \\div ${bracket(terms[0])} = ${ratioTex(r)}` + NL +
       `\\text{first term } a = ${a}` + NL +
       formatRuleLatex(a, r),
     metadata: { topic: 'sequences-geometric-nth-term', difficulty },
@@ -51,104 +87,89 @@ export const generateSequenceFindNthTermGeometric = (options = {}) => {
 
 // generateSequenceUseNthTermGeometric ----------------------------------------
 // Given a_n = a × r^(n-1), find the first 5 terms and one further term.
-// a and target index kept modest by design — values grow fast, that's the
-// point, but a wall of digits stops being legible on a board.
+// Values grow fast, that's the point, but a wall of digits stops being
+// legible on a board, so the further term stays at 6 to 8 and within
+// 50,000. At Core the first five terms are whole and the further term may
+// be a fraction.
 export const generateSequenceUseNthTermGeometric = (options = {}) => {
   const { difficulty = 'core' } = options;
-  const ratios = RATIO_BANDS[difficulty] || RATIO_BANDS.core;
-  const r = _.sample(ratios);
-  const a = _.random(2, 9);
-  const targetN = { foundation: _.random(5, 6), core: _.random(5, 7), stretch: _.random(6, 8) }[difficulty] || _.random(5, 7);
+  let a, r, targetN;
+  do {
+    [a, r] = ruleFor(difficulty, 5);
+    targetN = { foundation: _.random(6, 7), core: _.random(6, 7), stretch: _.random(6, 8) }[difficulty] ?? 6;
+  } while (Math.abs(nthTerm(a, r, targetN)) > 50000);
 
   const firstFive = [1, 2, 3, 4, 5].map((k) => nthTerm(a, r, k));
-  const targetValue = nthTerm(a, r, targetN);
+  const targetValue = termTex(a, r, targetN);
 
   return {
     instruction: 'Find these terms',
     questionMath: `${formatRuleLatex(a, r)}${NL}a_1 \\text{ to } a_5 \\text{ and } a_{${targetN}}`,
-    // Two lines, not one joined with "\quad" — same unsupported-command
-    // fallback as the ellipsis above, and a clean line break reads better
-    // here anyway (matches how every multi-step workingOut in this file
-    // already separates lines with NL).
     answer: `${firstFive.join(', ')}` + NL + `a_{${targetN}} = ${targetValue}`,
     workingOut:
       firstFive.map((t, i) => `a_{${i + 1}} = ${t}`).join(NL) + NL +
-      `a_{${targetN}} = ${a} \\times ${r}^{${targetN - 1}} = ${targetValue}`,
+      `a_{${targetN}} = ${a} \\times ${baseTex(r)}^{${targetN - 1}} = ${targetValue}`,
     metadata: { topic: 'sequences-geometric-use-nth-term', difficulty },
   };
 };
 
 // generateSequenceIsInSequenceGeometric --------------------------------------
-// Is a target value a term of a_n = a × r^(n-1)? Checked by repeated
-// multiplication (matches how you teach it), not logs. "Yes" and "no"
-// outcomes are both constructed deliberately, never left to chance:
-// "yes" plants the target as a real term; "no" places it strictly between
-// two consecutive real terms so it's genuinely unreachable — true
-// regardless of sign, since |terms| is strictly increasing once |r| ≥ 2,
-// so no other term (earlier or later, whatever its sign) can land inside
-// that gap.
+// Is a target value a term? Checked by repeated multiplication (matches how
+// you teach it), not logs. "Yes" and "no" are both constructed, half each in
+// every band: "yes" plants the target as a real term; "no" places it
+// strictly between two consecutive terms, retried until it matches none of
+// the terms being checked (with a negative ratio the gap straddles zero and
+// can be wide enough to hold an earlier term).
+//   Foundation  the rule given, ratio 2 or 3
+//   Core        the first four terms given, ratio 2 to 4: find r first
+//   Stretch     the first four terms given, ratio -2 or -3
+// Where the terms are given, the target lies beyond them, so it is never
+// settled just by looking at the list.
 const MAX_CHECK_TERMS = 8;
 
 export const generateSequenceIsInSequenceGeometric = (options = {}) => {
   const { difficulty = 'core' } = options;
-  const ratios = RATIO_BANDS[difficulty] || RATIO_BANDS.core;
-  const r = _.sample(ratios);
+  const r = ratio({ foundation: _.sample([2, 3]), core: _.random(2, 4), stretch: _.sample([-2, -3]) }[difficulty] ?? 2);
   const a = _.random(2, 9);
+  const fromTerms = difficulty !== 'foundation';
 
   const terms = [];
   for (let k = 1; k <= MAX_CHECK_TERMS; k++) terms.push(nthTerm(a, r, k));
 
-  // Stretch only ever asks a "no" case — verifying "yes" with a negative
-  // ratio needs no extra care here (the target is just planted on a real
-  // term either way), but keeping stretch to "no" matches how this file's
-  // other Stretch bands escalate by adding a genuinely new demand (tracking
-  // sign alternation into unreachability) rather than by combining two.
-  const wantYes = difficulty === 'foundation' ? true
-    : difficulty === 'stretch' ? false
-    : Math.random() < 0.5;
-
-  let target, isIn, matchedN, stopAt;
-
-  if (wantYes) {
-    matchedN = _.random(3, 6);
+  let target, matchedN, stopAt, between;
+  if (Math.random() < 0.5) {
+    matchedN = fromTerms ? _.random(5, 7) : _.random(3, 6);
     target = terms[matchedN - 1];
-    isIn = true;
     stopAt = matchedN;
   } else {
-    // With a negative ratio the gap between consecutive terms straddles
-    // zero and can be wide — wide enough that an offset placed "strictly
-    // between term n and term n+1" can still coincidentally land exactly
-    // on an *earlier* term's value (e.g. a=2, r=-2: a_5=32, a_6=-64, and an
-    // offset in that gap can land on 8 — which is a_3). Checking only the
-    // immediate neighbours isn't enough, so retry until target matches
-    // none of the terms actually being checked against.
-    let n, lower, upper;
+    // Between two terms of the same sign: the next term, or with a negative
+    // ratio the one after, since the terms in between change sign.
+    const step = r.p < 0 ? 2 : 1;
+    let n;
     do {
-      n = _.random(2, 5);
-      lower = terms[n - 1];
-      upper = terms[n];
+      n = fromTerms ? _.random(4, 6) : _.random(2, 5);
+      const [lower, upper] = [terms[n - 1], terms[n - 1 + step]];
       const gap = Math.abs(upper - lower);
-      // offset strictly inside (0, gap) so target can't land on either
-      // neighbouring term — 0.2–0.6 of the gap keeps it clearly "between".
       const offset = Math.max(1, Math.round(gap * (0.2 + Math.random() * 0.4)));
       target = lower + (upper > lower ? offset : -offset);
     } while (terms.includes(target));
-    isIn = false;
     matchedN = null;
-    stopAt = Math.min(MAX_CHECK_TERMS, n + 1); // show just enough to bracket it, not all 8
+    stopAt = n + step; // just enough to bracket it
+    between = [n, stopAt];
   }
 
-  const workingLines = [];
+  const shown = terms.slice(0, 4);
+  const workingLines = fromTerms ? [`r = ${shown[1]} \\div ${bracket(shown[0])} = ${r.p}`] : [];
   for (let k = 1; k <= stopAt; k++) workingLines.push(`a_{${k}} = ${terms[k - 1]}`);
 
   return {
     instruction: 'Is this a term of the sequence?',
-    questionMath: `${formatRuleLatex(a, r)},\\quad \\text{is } ${target} \\text{ a term?}`,
-    answer: isIn ? `\\text{Yes} - a_{${matchedN}} = ${target}` : `\\text{No}`,
+    questionMath: `${fromTerms ? `${shown.join(', ')}, ...` : formatRuleLatex(a, r)}${NL}\\text{is } {${target}} \\text{ a term?}`,
+    answer: matchedN ? `\\text{Yes} - a_{${matchedN}} = ${target}` : `\\text{No}`,
     workingOut: workingLines.join(NL) + NL +
-      (isIn
-        ? `\\text{keep multiplying by } ${r} \\text{ until we reach } ${target}`
-        : `\\text{${target} lies strictly between } a_{${stopAt - 1}} \\text{ and } a_{${stopAt}} \\text{ above, so it's never reached}`),
+      (matchedN
+        ? `\\text{keep multiplying by } ${r.p} \\text{ until we reach } ${target}`
+        : `\\text{${target} lies strictly between } a_{${between[0]}} \\text{ and } a_{${between[1]}}${r.p < 0 ? ' \\text{, the terms of its sign either side}' : ''} \\text{, so it's never reached}`),
     visualization: null,
     metadata: { topic: 'sequences-geometric-is-term', difficulty },
   };
@@ -156,30 +177,34 @@ export const generateSequenceIsInSequenceGeometric = (options = {}) => {
 
 // generateSequencePatternGeometric -------------------------------------------
 // "Continue the pattern" for geometric growth — shown as branching, not
-// dots. Literal counts explode too fast to draw honestly (ratio 3 from a
-// start of 2 is 18 by term 3), so each node at generation k grows r
-// children at generation k+1. a is fixed at 1 (one root) and only 3
-// generations are shown, keeping term 3 to 4 or 9 nodes — still countable.
+// dots. Literal counts explode too fast to draw honestly, so each node at
+// generation k grows r children at generation k+1, and only 3 generations
+// are shown. Four trees keep the third generation countable (at most 12
+// nodes): one root doubling or tripling, two or three roots doubling.
 // Figure.jsx's 'branching-pattern' case lays the tree out from the counts.
-const BRANCH_RATIOS = { foundation: [2], core: [2, 3], stretch: [2, 3] };
+//
+// A real ceiling (convention 8): four trees, and the generation asked runs
+// 4 to 6 at Foundation, 4 to 7 at Core and 6 to 9 at Stretch, so 12, 16 and
+// 16 questions. Generations past those stop being numbers a class can find
+// by doubling in their heads.
+const BRANCH_TREES = [[1, 2], [1, 3], [2, 2], [3, 2]];
+const ASK_GENERATION = { foundation: [4, 6], core: [4, 7], stretch: [6, 9] };
 
 export const generateSequencePatternGeometric = (options = {}) => {
   const { difficulty = 'core' } = options;
-  const r = _.sample(BRANCH_RATIOS[difficulty] || [2, 3]);
-  const a = 1;
+  const [a, rr] = _.sample(BRANCH_TREES);
+  const r = ratio(rr);
   const generationCounts = [1, 2, 3].map((k) => nthTerm(a, r, k));
+  const askN = _.random(...(ASK_GENERATION[difficulty] ?? ASK_GENERATION.core));
 
   let instruction, answer;
   if (difficulty === 'foundation') {
-    const askN = 4;
     instruction = `How many nodes are in generation ${askN}?`;
     answer = `${nthTerm(a, r, askN)}`;
   } else if (difficulty === 'core') {
-    const askN = _.random(4, 5);
     instruction = `Which generation has ${nthTerm(a, r, askN)} nodes?`;
     answer = `\\text{Generation } ${askN}`;
   } else {
-    const askN = _.random(6, 8);
     instruction = `Write the general rule for the nth term, then find term number ${askN}`;
     answer = `${formatRuleLatex(a, r)}` + NL + `a_{${askN}} = ${nthTerm(a, r, askN)}`;
   }
@@ -189,8 +214,8 @@ export const generateSequencePatternGeometric = (options = {}) => {
     questionText: instruction,
     answer,
     workingOut: `\\text{generations shown: } ${generationCounts.join(', ')}` + NL +
-      `\\text{each node branches into } ${r} \\text{ more}`,
-    visualization: { type: 'branching-pattern', ratio: r, generations: 3, counts: generationCounts },
+      `\\text{each node branches into } ${rr} \\text{ more}`,
+    visualization: { type: 'branching-pattern', ratio: rr, generations: 3, counts: generationCounts },
     metadata: { topic: 'sequences-geometric-pattern', difficulty },
   };
 };
@@ -206,26 +231,57 @@ const formatArithmeticRule = (d, c) => {
   return `a_n = ${dPart} ${cPart}`;
 };
 
-const randomFirstTerm = (allowNegative) => {
-  const v = allowNegative ? _.random(-12, 12) : _.random(1, 12);
-  return v === 0 ? 1 : v; // 0 is a valid term but reads like a mistake on a board
-};
 
 // generateSequenceFindNthTermArithmetic --------------------------------------
-// Sequence -> a_n = dn + c. Presentation is randomised each call: either
-// the first 4 terms, or a_1 and d stated directly (the slides' Type 1 vs
-// Type 4) - same skill, different starting information.
+// Sequence -> a_n = dn + c. Each band is a shape the band below never shows
+// (the difficulty band audit, December 2026, option G):
+//   Foundation  increasing, whole numbers: the first four terms, or a_1 and
+//               d stated directly (the slides' Type 1 vs Type 4)
+//   Core        decreasing: the first four terms with d from -2 to -9, so
+//               the rule reads "-3n + 20" and the terms may cross zero
+//   Stretch     a step of a half: d is ±0.5 to ±4.5 and the terms go up or
+//               down in halves, so the rule has a decimal coefficient
+const decimal = (halves) => {
+  const v = halves / 2;
+  return Number.isInteger(v) ? `${v}` : v.toFixed(1);
+};
+const formatHalfRule = (dh, ch) => {
+  const dPart = `${decimal(dh)}n`;
+  if (ch === 0) return `a_n = ${dPart}`;
+  return `a_n = ${dPart} ${ch > 0 ? '+' : '-'} ${decimal(Math.abs(ch))}`;
+};
+
 export const generateSequenceFindNthTermArithmetic = (options = {}) => {
   const { difficulty = 'core' } = options;
+  const meta = { topic: 'sequences-arithmetic-nth-term', difficulty };
 
-  const d = difficulty === 'stretch'
-    ? _.sample([-9, -8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9])
-    : _.random(2, 9);
-  const firstTerm = randomFirstTerm(difficulty !== 'foundation');
+  if (difficulty === 'stretch') {
+    // Everything in halves: d = dh/2 with dh odd, a_1 a whole or a half.
+    let dh, firstH;
+    do {
+      dh = _.sample([-9, -7, -5, -3, -1, 1, 3, 5, 7, 9]);
+      firstH = _.random(-12, 24);
+    } while (firstH - dh === 0);
+    const ch = firstH - dh;
+    const terms = [1, 2, 3, 4].map((n) => decimal(dh * n + ch));
+    const rule = formatHalfRule(dh, ch);
+    return {
+      instruction: 'Find a formula for the nth term of the sequence',
+      questionMath: `${terms.join(', ')}, ...`,
+      answer: rule,
+      workingOut:
+        `\\text{common difference } d = ${terms[1]} - ${bracket(terms[0])} = ${decimal(dh)}` + NL +
+        `\\text{first term } a_1 = ${terms[0]}` + NL +
+        rule,
+      metadata: meta,
+    };
+  }
+
+  const d = difficulty === 'core' ? -_.random(2, 9) : _.random(2, 9);
+  const firstTerm = difficulty === 'core' ? _.random(4, 30) : _.random(1, 12);
   const c = firstTerm - d; // a_1 = d(1) + c  =>  c = a_1 - d
-
   const terms = [1, 2, 3, 4].map((n) => d * n + c);
-  const givenAsTerms = Math.random() < 0.5;
+  const givenAsTerms = difficulty === 'core' || Math.random() < 0.5;
 
   return {
     instruction: givenAsTerms
@@ -237,11 +293,11 @@ export const generateSequenceFindNthTermArithmetic = (options = {}) => {
     answer: formatArithmeticRule(d, c),
     workingOut:
       (givenAsTerms
-        ? `\\text{common difference } d = ${terms[1]} - ${terms[0]} = ${d}`
+        ? `\\text{common difference } d = ${terms[1]} - ${bracket(terms[0])} = ${d}`
         : `\\text{common difference } d = ${d}`) + NL +
       `\\text{first term } a_1 = ${firstTerm}` + NL +
       formatArithmeticRule(d, c),
-    metadata: { topic: 'sequences-arithmetic-nth-term', difficulty },
+    metadata: meta,
   };
 };
 
@@ -319,56 +375,52 @@ export const generateSequenceUseNthTermArithmetic = (options = {}) => {
   };
 };
 
-// Is a target value a term of a_n = dn + c? "Yes" and "no" outcomes are
-// both constructed deliberately (never left to chance): "yes" plants the
-// target as a real term; "no" offsets from a real term by an amount less
-// than |d|, so n is guaranteed non-integer — and, unlike the geometric
-// version of this skill, that's the whole story: the step size here is
-// constant, so any offset strictly inside (0, |d|) rules out every term,
-// not just the two immediate neighbours. Stretch nudges the offset off the
-// exact half so it doesn't land on the too-obvious "16.5" case, except
-// when |d| = 2, where 1 is the *only* valid offset and there's nothing to
-// nudge to — forcing it there would overshoot to |d| itself and land back
-// on a genuine term (found by the verification pass: |d|=2 in Stretch was
-// answering "No" to a target that was actually in the sequence).
+// Is a target value a term of a_n = dn + c? "Yes" and "no" are both
+// constructed, half each in every band, so the band never gives the answer
+// away: "yes" plants the target as a real term; "no" offsets from a real
+// term by less than |d|, so n is not a whole number. The step is constant,
+// so an offset strictly inside (0, |d|) rules out every term, not just the
+// two neighbours. The offset avoids the exact half where it can, so n is
+// not always a tidy ".5" (when |d| = 2, 1 is the only offset there is).
+//   Foundation  the rule given, increasing
+//   Core        the first four terms given, increasing: find the rule first
+//   Stretch     the first four terms given, decreasing
 export const generateSequenceIsInSequenceArithmetic = (options = {}) => {
   const { difficulty = 'core' } = options;
+  const fromTerms = difficulty !== 'foundation';
 
-  const d = difficulty === 'stretch'
-    ? _.sample([-9, -7, -5, -4, -3, 2, 3, 4, 5, 6, 7])
-    : _.random(2, 9);
-  const c = _.random(-10, 10);
+  let d, c;
+  do {
+    d = difficulty === 'stretch' ? -_.random(2, 9) : _.random(2, 9);
+    c = difficulty === 'stretch' ? _.random(10, 40) : _.random(-10, 10);
+  } while (d + c === 0); // a first term of 0 reads like a mistake on a board
 
-  const wantYes = difficulty === 'foundation' ? true
-    : difficulty === 'stretch' ? false
-    : Math.random() < 0.5;
-
-  let target, isIn, matchedN;
-
-  if (wantYes) {
-    matchedN = _.random(8, 20);
-    target = d * matchedN + c;
-    isIn = true;
+  let target, matchedN;
+  const n = _.random(8, 20);
+  if (Math.random() < 0.5) {
+    matchedN = n;
+    target = d * n + c;
   } else {
-    const n = _.random(8, 20);
-    const termAtN = d * n + c;
-    let offset = _.random(1, Math.abs(d) - 1) || 1;
-    if (difficulty === 'stretch' && Math.abs(d) > 2 && Math.abs(d) % 2 === 0 && offset === Math.abs(d) / 2) {
-      offset = offset === 1 ? offset + 1 : offset - 1; // avoid the exact-half decimal
-    }
-    target = termAtN + (d > 0 ? offset : -offset);
-    isIn = false;
-    matchedN = Number(((target - c) / d).toFixed(2));
+    let offset = _.random(1, Math.abs(d) - 1);
+    if (Math.abs(d) > 2 && 2 * offset === Math.abs(d)) offset += _.sample([-1, 1]);
+    target = d * n + c + (d > 0 ? offset : -offset);
+    matchedN = null;
   }
+  const nValue = (target - c) / d;
+  const nText = Number.isInteger(nValue) ? `${nValue}` : `${Number(nValue.toFixed(2))}`;
+  const terms = [1, 2, 3, 4].map((k) => d * k + c);
+  const rule = formatArithmeticRule(d, c);
 
   return {
     instruction: 'Is this a term of the sequence?',
-    questionMath: `${formatArithmeticRule(d, c)},\\quad \\text{is } ${target} \\text{ a term?}`,
-    answer: isIn ? `\\text{Yes} - a_{${matchedN}} = ${target}` : '\\text{No}',
-    workingOut:
-      `${target} = ${d}n ${c >= 0 ? '+' : '-'} ${Math.abs(c)}` + NL +
-      `n = ${matchedN}` + NL +
-      (isIn ? '\\text{whole number, so yes}' : '\\text{not a whole number, so no}'),
+    questionMath: `${fromTerms ? `${terms.join(', ')}, ...` : rule}${NL}\\text{is } {${target}} \\text{ a term?}`,
+    answer: matchedN ? `\\text{Yes} - a_{${matchedN}} = ${target}` : '\\text{No}',
+    workingOut: [
+      ...(fromTerms ? [`d = ${terms[1]} - ${bracket(terms[0])} = ${d}`, rule] : []),
+      `${target} = ${d}n ${c >= 0 ? '+' : '-'} ${Math.abs(c)}`,
+      `n = ${nText}`,
+      matchedN ? '\\text{whole number, so yes}' : '\\text{not a whole number, so no}',
+    ].join(NL),
     visualization: null,
     metadata: { topic: 'sequences-arithmetic-is-term', difficulty },
   };
