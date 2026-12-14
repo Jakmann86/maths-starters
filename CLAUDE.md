@@ -192,6 +192,13 @@ bigger numbers" is not a band. Worked examples of the principle:
 - Volume of a cuboid: three lengths → cross-sectional area × length → volume
   given, find the missing length.
 
+One exception, kept narrow: a **number-type ladder** is allowed where the
+kind of number changes the method a class uses — mental, then written or
+calculator — and not just its size. Fractions to decimals and percentages,
+percentage of an amount, finding a multiplier, and the Foundation → Core step
+of the KS3 angle facts are the cases so far. Each says so in its generator,
+and the band that follows still changes shape.
+
 Where π appears, every band mixes the two answer forms at random: exact in π
 (`45\pi`) or to 3 significant figures, with the instruction always saying
 which. A class should not settle into only ever seeing one form, and the

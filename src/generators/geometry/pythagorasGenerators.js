@@ -24,6 +24,16 @@ const TRIPLES = pythagoreanTriples(30);
 const toSig3 = (n) => n.toPrecision(3); // string, so a significant trailing zero survives (12.0, not 12)
 const isSquare = (n) => Number.isInteger(Math.sqrt(n));
 
+// Core and Stretch share their triangles and differ in the answer's form,
+// so the instruction says which form (the difficulty band audit, December
+// 2026, option C): otherwise a Core box and a Stretch box can show the same
+// question with nothing to tell a class which answer is wanted.
+export const ANSWER_FORM = {
+  foundation: '',
+  core: '. Give your answer as a surd',
+  stretch: '. Give your answer to 3 significant figures',
+};
+
 export const generatePythagorasHypotenuse = (options = {}) => {
   const { difficulty = 'core' } = options;
   let a, b, answer, steps;
@@ -46,7 +56,7 @@ export const generatePythagorasHypotenuse = (options = {}) => {
   }
 
   return {
-    instruction: 'Find the length of the hypotenuse',
+    instruction: `Find the length of the hypotenuse${ANSWER_FORM[difficulty]}`,
     answer,
     answerUnits: '\\text{cm}',
     workingOut: steps.join(NL),
@@ -94,7 +104,7 @@ export const generatePythagorasMissingSide = (options = {}) => {
   }
 
   return {
-    instruction: 'Find the length of the missing side',
+    instruction: `Find the length of the missing side${ANSWER_FORM[difficulty]}`,
     answer: `x = ${answerExpr}`,
     answerUnits: '\\text{cm}',
     workingOut: steps.join(NL),
@@ -137,7 +147,7 @@ export const generatePythagorasIsosceles = (options = {}) => {
   }
 
   return {
-    instruction: 'Find the height of the isosceles triangle',
+    instruction: `Find the height of the isosceles triangle${ANSWER_FORM[difficulty]}`,
     answer,
     answerUnits: '\\text{cm}',
     workingOut: steps.join(NL),

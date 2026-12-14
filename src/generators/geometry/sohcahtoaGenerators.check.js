@@ -118,7 +118,7 @@ function checkFindAngle(q, band) {
   const dps = s1.dp + s2.dp;
   if (band === 'foundation') must(R.ratio === 'tan' && s1.v <= 14 && s2.v <= 14 && dps === 0, 'Foundation is tan from two small whole-number legs', q);
   if (band === 'core') must(dps === 0 && s1.v <= 30 && s2.v <= 30, 'Core sides are whole numbers up to 30', q);
-  if (band === 'stretch') must(dps === 1 && s1.v <= 30 && s2.v <= 30, 'Stretch gives exactly one side to 1 d.p.', q);
+  must(band !== 'stretch', 'find an angle declares Foundation and Core only', q);
   return { kind: `${R.ratio}${dps ? ' 1 d.p.' : ''}` };
 }
 

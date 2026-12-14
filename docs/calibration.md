@@ -254,6 +254,14 @@ Keep the intermediate value in surd form through a two-stage question. Haese
 says this explicitly — rounding the middle step loses accuracy in the final
 answer. The `workingOut` string should model that.
 
+**As built** (hypotenuse, missing side, isosceles): Foundation a triple,
+Core the same non-triple triangles as Stretch with the answer as a surd,
+Stretch to 3 s.f. Core and Stretch share their triangles, so the
+instruction says which form ("Give your answer as a surd" / "to 3
+significant figures"), after the difficulty band audit of December 2026.
+That makes the difference visible; it does not make Stretch a new shape.
+The Stretch above (algebraic sides, or a decimal side) is the next step.
+
 **Separate skill: triple recognition** — Haese 8A.2.
 Foundation: is {8, 15, 17} a triple? Core: find k if {k, 24, 26} is a triple.
 

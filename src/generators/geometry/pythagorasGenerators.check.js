@@ -38,7 +38,10 @@ function expectedRoot(s, band, q) {
 
 function checkCommon(q, topic, band, instruction) {
   must(q.metadata?.topic === topic && q.metadata?.difficulty === band, 'metadata', q);
-  must(q.instruction === instruction, `instruction "${q.instruction}"`, q);
+  // Core and Stretch say the answer's form; Foundation's whole-number
+  // answer needs no saying.
+  const form = { foundation: '', core: '. Give your answer as a surd', stretch: '. Give your answer to 3 significant figures' }[band];
+  must(q.instruction === instruction + form, `instruction "${q.instruction}"`, q);
   must(q.answerUnits === '\\text{cm}', 'answer in cm', q);
   must(q.questionMath === undefined, 'a forward question: everything is on the figure', q);
   must(typeof q.workingOut === 'string' && !q.workingOut.includes('\\n'), 'working uses real newlines', q);

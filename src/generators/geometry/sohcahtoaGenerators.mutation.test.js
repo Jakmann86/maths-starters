@@ -7,7 +7,8 @@
 //   only down to Foundation, and only a question Foundation cannot ask
 //   (tan, or a leg given, or a side to 1 d.p.).
 // - Find an angle's Foundation (tan, small whole numbers) is a valid Core
-//   question, so Foundation moves to Stretch.
+//   question, so only a Core question Foundation cannot ask (sin or cos,
+//   or a side over 14) moves down.
 // - Moving the angle to the other corner of a triangle whose legs are equal
 //   changes nothing.
 //
@@ -23,7 +24,11 @@ const OPS = {
   ...generic('answer nudged', 'a working number nudged', 'the working stops short', 'metadata changed', 'a working line dropped', 'units changed'),
   'a figure label nudged': figureNudge(),
   'moved to another band': (q) => {
-    if (q.metadata.topic === 'sohcahtoa-find-angle') return bandMove({ foundation: 'stretch', core: 'stretch', stretch: 'core' })(q);
+    if (q.metadata.topic === 'sohcahtoa-find-angle') {
+      const sides = [q.visualization.a, q.visualization.b, q.visualization.c].filter(Boolean).map(parseFloat);
+      if (/tan/.test(q.workingOut) && sides.every((v) => v <= 14)) return false;
+      return bandMove({ core: 'foundation' })(q);
+    }
     if (q.metadata.difficulty === 'foundation') return false;
     const f = q.visualization;
     const foundationShaped = !/tan/.test(q.workingOut) && f.c !== undefined && f.c !== 'x' && !/\./.test(f.c);

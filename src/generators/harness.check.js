@@ -12,9 +12,13 @@
 // does not apply to a question; a copy that comes out unchanged is skipped.
 
 import _ from 'lodash';
-import { generateForSkill } from '../curriculum/skills';
+import { generateForSkill, skills as catalogue } from '../curriculum/skills';
 
 export const BANDS = ['foundation', 'core', 'stretch'];
+
+// The bands a skill declares. A band it leaves out is served from the
+// nearest declared one (nearestBand), so there is nothing new to check there.
+export const bandsOf = (skillId) => BANDS.filter((b) => catalogue[skillId].difficulties.includes(b));
 
 const signature = (q) => JSON.stringify([q.instruction, q.questionMath, q.questionText, q.visualization]);
 
@@ -104,7 +108,7 @@ export const bandMove = (pairs = { foundation: 'core', core: 'stretch', stretch:
 
 export function mutants({ skills, check, ops, perBand = 150 }) {
   const tally = {};
-  skills.forEach((id) => BANDS.forEach((band) => {
+  skills.forEach((id) => bandsOf(id).forEach((band) => {
     for (let t = 0; t < perBand; t += 1) {
       const q = generateForSkill(id, band);
       check(q, band);
