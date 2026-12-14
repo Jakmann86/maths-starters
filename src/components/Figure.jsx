@@ -45,8 +45,13 @@ const LABEL_TOKEN = /(?<![A-Za-z°]|[A-Za-z\d] )[A-Za-z](?![A-Za-z])|°/g;
 // draws ^\circ: a raised ∘ (.fig-deg), with the text after it dropped back
 // to the baseline. The dy values are in each tspan's own em, and .fig-deg is
 // 0.7em, so both move by 0.35 of the label size.
-function labelRuns(text) {
-  if (typeof text !== 'string') return text;
+function labelRuns(label) {
+  // A number passed straight through (a magic square's cells) is a label too.
+  if (typeof label === 'number') label = String(label);
+  if (typeof label !== 'string') return label;
+  // A minus sign, not a hyphen: "-2" is set as "−2", as KaTeX sets it in the
+  // question and answer beside the figure.
+  const text = label.replace(/(^|[\s(=,])-(?=[\d.])/g, '$1\u2212');
   const out = [];
   let last = 0;
   let raised = false;
